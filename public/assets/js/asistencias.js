@@ -155,9 +155,8 @@
 
                 const turnos = row.Turnos ? row.Turnos.split(',').join(', ') : (row.Turno || '-');
 
-                const f = new Date(row.Fecha);
-                const fechaFormateada = `${String(f.getDate()).padStart(2,'0')}-${String(f.getMonth()+1).padStart(2,'0')}-${f.getFullYear()}`;
-
+                const fechaFormateada = this.convertirFecha(row.Fecha);
+                
                 const permitirRegistro = this.esHoy(row.Fecha);
                 
                 // Validar fecha de inicio de prácticas
@@ -177,7 +176,7 @@
                     : (permitirRegistro ? 'Registrar asistencia' : 'Solo se puede registrar en el día actual');
 
                 tr.innerHTML = `
-                    <td>${row.Fecha}</td>
+                    <td>${fechaFormateada}</td>
                     <td>${row.NombreCompleto}</td>
                     <td>${turnos}</td>
                     <td>${row.HoraEntrada || '-'}</td>
@@ -887,7 +886,7 @@
             
             const fechaLabel = document.getElementById('asistenciaFechaID');
             if (fechaLabel) {
-                fechaLabel.textContent = `Registro de Asistencia - ${fecha}`;
+                fechaLabel.textContent = `Registro de Asistencia - ${this.convertirFecha(fecha)}`;
             }
             
             await this.cargarAsistencias();
@@ -976,6 +975,12 @@
             if (presentesEl) presentesEl.textContent = presentes;
             if (ausentesEl) ausentesEl.textContent = ausentes;
         }
+
+        convertirFecha(fecha) {
+            const [year, month, day] = fecha.split("-");
+            return `${day}-${month}-${year}`;
+        }
+
 
         // ============ API PÚBLICA ============
         

@@ -217,8 +217,7 @@
                                class="form-control" 
                                placeholder="••••••••">
                         <i class="fas fa-eye-slash toggle-password" 
-                           id="togglePassword1"
-                           onclick="togglePasswordVisibility('password', 'togglePassword1')"
+                           id="verPassword1"
                            ></i>
                     </div>
                     <small class="text-muted">
@@ -242,8 +241,8 @@
                                placeholder="••••••••"
                                >
                         <i class="fas fa-eye-slash toggle-password" 
-                           id="togglePassword2"
-                           onclick="togglePasswordVisibility('confirmarPassword', 'togglePassword2')"></i>
+                           id="verPassword2"
+                        ></i>
                     </div>
                     <div id="passwordMatch" class="mt-2 hidden"></div>
                 </div>

@@ -62,7 +62,7 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->get('/documentos', 'SolicitudController@obtenerDocumentosPorPracticante');
         $router->post('/crearSolicitud', 'SolicitudController@crearSolicitud');
         $router->post('/subirDocumento', 'SolicitudController@subirDocumento');
-        $router->put('/actualizarDocumento', 'SolicitudController@actualizarDocumento');
+        $router->post('/actualizarDocumento', 'SolicitudController@actualizarDocumento');
         $router->get('/obtenerPorTipoYPracticante', 'SolicitudController@obtenerDocumentoPorTipoYPracticante');
         $router->get('/obtenerSolicitud', 'SolicitudController@obtenerSolicitudPorID');
         $router->post('/generarCartaAceptacion', 'SolicitudController@generarCartaAceptacion');

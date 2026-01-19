@@ -63,13 +63,13 @@
     <form id="formPracticante">
       <input type="hidden" id="practicanteID" name="ID">
       
-      <input type="text" id="DNI" name="DNI" placeholder="Ej: 12345678" required maxlength="8" pattern="\d{8}" title="Ingrese exactamente 8 dígitos">
+      <input type="text" id="DNI" name="DNI" placeholder="Ingrese DNI" required maxlength="8" pattern="\d{8}" title="Ingrese exactamente 8 dígitos">
       
-      <input type="text" id="Nombres" name="Nombres" placeholder="Ej: Juan Carlos" required>
+      <input type="text" id="Nombres" name="Nombres" placeholder="Ingrese nombres" required>
       
-      <input type="text" id="ApellidoPaterno" name="ApellidoPaterno" placeholder="Ej: García" required>
+      <input type="text" id="ApellidoPaterno" name="ApellidoPaterno" placeholder="Ingrese apellido paterno" required>
       
-      <input type="text" id="ApellidoMaterno" name="ApellidoMaterno" placeholder="Ej: Rodríguez" required>
+      <input type="text" id="ApellidoMaterno" name="ApellidoMaterno" placeholder="Ingrese apellido materno" required>
       
       <select id="genero" name="genero" required>
         <option value="">Seleccione género</option>
@@ -77,15 +77,15 @@
         <option value="F">Femenino</option>
       </select>
       
-      <input type="text" id="Carrera" name="Carrera" placeholder="Ej: Ingeniería de Sistemas, Administración" required minlength="10" title="Escriba el nombre completo de la carrera (mínimo 15 caracteres)">
+      <input type="text" id="Carrera" name="Carrera" placeholder="Ingrese carrera" required minlength="10" title="Escriba el nombre completo de la carrera (mínimo 15 caracteres)">
       
-      <input type="email" id="Email" name="Email" placeholder="Ej: correo@ejemplo.com" title="Ingrese un correo válido con @ y dominio">
+      <input type="email" id="Email" name="Email" placeholder="Ingrese correo electrónico" title="Ingrese un correo válido con @ y dominio">
       
-      <input type="tel" id="Telefono" name="Telefono" placeholder="Ej: +51 987654321" required pattern="\+51\s?\d{9}" title="Ingrese +51 seguido de 9 dígitos">
+      <input type="tel" id="Telefono" name="Telefono" placeholder="Ingrese teléfono" required pattern="\+51\s?\d{9}" title="Ingrese +51 seguido de 9 dígitos">
       
-      <input type="text" id="Direccion" name="Direccion" placeholder="Ej: Av. España 123, Urb. El Golf - Trujillo" required>
+      <input type="text" id="Direccion" name="Direccion" placeholder="Ingrese dirección" required>
       
-      <input type="text" id="Universidad" name="Universidad" placeholder="Ej: Universidad Nacional de Trujillo, Universidad Privada Antenor Orrego" required minlength="20" title="Escriba el nombre completo de la universidad (mínimo 20 caracteres)">
+      <input type="text" id="Universidad" name="Universidad" placeholder="Ingrese universidad" required minlength="20" title="Escriba el nombre completo de la universidad (mínimo 20 caracteres)">
       
       <button type="submit" id="btnGuardarPracticante">Guardar</button>
       <button type="button" class="modal-close">Cancelar</button>

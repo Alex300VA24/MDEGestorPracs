@@ -305,6 +305,15 @@
             // Cerrar modal cambiar contraseña con cancelar
             const btnCancelarPassword = document.getElementById('btnCancelarPassword');
             addListener(btnCancelarPassword, 'click', () => this.cerrarModalPassword());
+
+            // Ver password
+            const btnVerPassword = document.getElementById('verPassword1');
+            addListener(btnVerPassword, 'click', () => this.togglePasswordVisibility('password', 'verPassword1'));
+
+            // Ver confirmar password
+            const btnVerConfirmarPassword = document.getElementById('verPassword2');
+            addListener(btnVerConfirmarPassword, 'click', () => this.togglePasswordVisibility('confirmarPassword', 'verPassword2'));
+
         }
 
         configurarFortalezaPassword() {

@@ -159,15 +159,21 @@ class SolicitudController extends BaseController {
 
     /**
      * Actualizar documento existente
-     * POST: /api/solicitudes/documento/actualizar
+     * POST: /api/solicitudes/actualizarDocumento
      */
     public function actualizarDocumento() {
         try {
             $this->validateMethod('POST');
 
+            error_log('Request recibido en actualizarDocumento: ' . print_r($_POST, true));
             $solicitudID = $_POST['solicitudID'] ?? null;
             $tipoDocumento = $_POST['tipoDocumento'] ?? null;
             $observaciones = $_POST['observacionesDoc'] ?? null;
+
+            
+            error_log('solicitudID: ' . $solicitudID);
+            error_log('tipoDocumento: ' . $tipoDocumento);
+            error_log('observaciones: ' . $observaciones);
 
             $this->validateRequired(
                 ['solicitudID' => $solicitudID, 'tipoDocumento' => $tipoDocumento],

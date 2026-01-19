@@ -65,14 +65,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ==================== RESTAURAR ÚLTIMA PÁGINA ====================
     
     (function restoreLastPage() {
+
         const lastPage = localStorage.getItem("currentPage") || 'inicio';
-        
-        const option = document.querySelector(`.option[data-page="${lastPage}"]`) ||
-            document.querySelector(`#btn${capitalize(lastPage)}`);
 
         // Simular click en la opción del menú para cargar la página
-        if (option) {
-            option.click();
+        if (lastPage) {
+            showPage(lastPage);
         } else {
             // Fallback: ir a inicio
             showPage('inicio');
