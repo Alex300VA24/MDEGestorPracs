@@ -114,7 +114,7 @@
                                 <div class="empty-state">
                                     <i class="fas fa-exclamation-triangle empty-state-icon" style="color: #ef4444;"></i>
                                     <p class="empty-state-text">Error al cargar usuarios</p>
-                                    <button onclick="usuariosModule.cargarUsuarios()" class="btn btn-primary" style="margin-top: 1rem;">
+                                    <button onclick="usuariosModule.cargarUsuarios()" class="btn-primary" style="margin-top: 1rem;">
                                         <i class="fas fa-sync"></i> Reintentar
                                     </button>
                                 </div>
@@ -173,24 +173,24 @@
                         <td>${fechaRegistro}</td>
                         <td>${estadoBadge}</td>
                         <td>
-                            <div class="action-buttons" style="gap: 0.5rem;">
+                            <div class="btn-group">
                                 <button onclick="usuariosModule.verUsuario(${usuario.UsuarioID})" 
-                                        class="btn-icon btn-info" 
+                                        class="btn-view" 
                                         title="Ver detalles">
                                     <i class="fas fa-eye"></i>
                                 </button>
                                 <button onclick="usuariosModule.editarUsuario(${usuario.UsuarioID})" 
-                                        class="btn-icon btn-warning" 
+                                        class="btn-edit" 
                                         title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <button onclick="usuariosModule.cambiarPasswordUsuario(${usuario.UsuarioID})" 
-                                        class="btn-icon btn-primary" 
+                                        class="btn-warning btn-sm" 
                                         title="Cambiar contraseña">
                                     <i class="fas fa-key"></i>
                                 </button>
                                 <button onclick="usuariosModule.confirmarEliminarUsuario(${usuario.UsuarioID})" 
-                                        class="btn-icon btn-danger" 
+                                        class="btn-delete" 
                                         title="Eliminar">
                                     <i class="fas fa-trash"></i>
                                 </button>

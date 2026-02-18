@@ -202,11 +202,7 @@ class AsistenciaRepository extends BaseRepository
         $sql = "
             SELECT 
                 p.PracticanteID,
-                CONCAT(
-                    p.Nombres, ' ',
-                    p.ApellidoPaterno, ' ',
-                    p.ApellidoMaterno
-                ) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.FechaEntrada AS FechaInicioPracticas,
 
                 a.AsistenciaID,

@@ -202,14 +202,15 @@
         // ============ MOSTRAR/OCULTAR INFORMACIÓN ============
         
         mostrarInformacion(data) {
-            const infoSection = document.getElementById('infoSection');
             const emptyState = document.getElementById('emptyState');
+            const practicanteInfo = document.getElementById('practicanteInfo');
             
-            if (infoSection) {
-                infoSection.classList.add('visible');
-            }
+            // Ocultar empty state y mostrar información
             if (emptyState) {
-                emptyState.style.display = 'none';
+                emptyState.classList.add('hidden');
+            }
+            if (practicanteInfo) {
+                practicanteInfo.classList.remove('hidden');
             }
             
             // Actualizar campos de información
@@ -227,7 +228,7 @@
             const badge = document.getElementById('estadoBadge');
             if (badge) {
                 badge.textContent = data.Estado;
-                badge.className = 'badge ' + (data.Estado === 'Vigente' ? 'vigente' : 'finalizado');
+                badge.className = 'badge ' + (data.Estado === 'Vigente' ? 'badge-success' : 'badge-secondary');
             }
 
             // Habilitar/deshabilitar botón según estado
@@ -251,9 +252,15 @@
         }
 
         ocultarInformacion() {
-            const infoSection = document.getElementById('infoSection');
-            if (infoSection) {
-                infoSection.classList.remove('visible');
+            const emptyState = document.getElementById('emptyState');
+            const practicanteInfo = document.getElementById('practicanteInfo');
+            
+            // Mostrar empty state y ocultar información
+            if (emptyState) {
+                emptyState.classList.remove('hidden');
+            }
+            if (practicanteInfo) {
+                practicanteInfo.classList.add('hidden');
             }
             
             this.state.practicanteSeleccionado = null;
@@ -279,14 +286,16 @@
             // Abrir dialog
             const dialog = document.getElementById('dialogCertificado');
             if (dialog) {
-                dialog.classList.add('active');
+                dialog.classList.remove('hidden');
+                dialog.style.display = 'flex';
             }
         }
 
         cerrarDialogCertificado() {
             const dialog = document.getElementById('dialogCertificado');
             if (dialog) {
-                dialog.classList.remove('active');
+                dialog.classList.add('hidden');
+                dialog.style.display = 'none';
             }
         }
 

@@ -1383,54 +1383,32 @@
                 const areas = await api.listarAreas();
                 const listaAreas = Array.isArray(areas) ? areas : areas?.data || [];
 
-                const modalHTML = `
-                    <div class="modal fade" id="modalSeleccionArea" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Seleccionar Área</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="form-group">
-                                        <label>Área (Opcional - Dejar vacío para todas)</label>
-                                        <select class="form-control" id="selectArea">
-                                            <option value="">Todas las áreas</option>
-                                            ${listaAreas.map(a => `<option value="${a.AreaID}">${a.NombreArea}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                    <button type="button" class="btn btn-primary" id="btnConfirmarArea">Generar Reporte</button>
-                                </div>
-                            </div>
+                const { value: areaID, isConfirmed } = await Swal.fire({
+                    title: 'Seleccionar Área',
+                    html: `
+                        <div style="text-align: left;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Área (Opcional - Dejar vacío para todas)</label>
+                            <select id="swalSelectArea" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                                <option value="">Todas las áreas</option>
+                                ${listaAreas.map(a => `<option value="${a.AreaID}">${a.NombreArea}</option>`).join('')}
+                            </select>
                         </div>
-                    </div>
-                `;
-                
-                document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-                const modalElement = document.getElementById('modalSeleccionArea');
-                const modal = new bootstrap.Modal(modalElement);
-                
-                this.state.modalesAbiertos.push(modalElement);
-                
-                modal.show();
-                
-                document.getElementById('btnConfirmarArea').addEventListener('click', () => {
-                    const areaID = document.getElementById('selectArea').value;
-                    modal.hide();
-                    resolve(areaID || null);
-                });
-
-                modalElement.addEventListener('hidden.bs.modal', () => {
-                    modalElement.remove();
-                    const index = this.state.modalesAbiertos.indexOf(modalElement);
-                    if (index > -1) {
-                        this.state.modalesAbiertos.splice(index, 1);
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Generar Reporte',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#3b82f6',
+                    cancelButtonColor: '#64748b',
+                    preConfirm: () => {
+                        return document.getElementById('swalSelectArea').value;
                     }
                 });
+
+                if (isConfirmed) {
+                    resolve(areaID || null);
+                } else {
+                    resolve(null);
+                }
 
             } catch (error) {
                 console.error('❌ Error:', error);
@@ -1444,70 +1422,56 @@
             try {
                 const practicantes = await api.listarNombrePracticantes();
                 
-                const modalHTML = `
-                    <div class="modal fade" id="modalSeleccionPracticante" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Seleccionar Practicante y Periodo</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="form-group mb-3">
-                                        <label>Practicante *</label>
-                                        <select class="form-control" id="selectPracticanteReporte" required>
-                                            <option value="">Seleccione un practicante</option>
-                                            ${practicantes.data.map(p => `<option value="${p.PracticanteID}">${p.NombreCompleto}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                    <div class="form-group mb-3">
-                                        <label>Fecha Inicio (Opcional)</label>
-                                        <input type="date" class="form-control" id="fechaInicio">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Fecha Fin (Opcional)</label>
-                                        <input type="date" class="form-control" id="fechaFin">
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                    <button type="button" class="btn btn-primary" id="btnConfirmarPracticante">Generar Reporte</button>
-                                </div>
+                const { value: formValues, isConfirmed } = await Swal.fire({
+                    title: 'Seleccionar Practicante y Periodo',
+                    html: `
+                        <div style="text-align: left;">
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Practicante *</label>
+                                <select id="swalSelectPracticante" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                                    <option value="">Seleccione un practicante</option>
+                                    ${practicantes.data.map(p => `<option value="${p.PracticanteID}">${p.NombreCompleto}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha Inicio (Opcional)</label>
+                                <input type="date" id="swalFechaInicio" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha Fin (Opcional)</label>
+                                <input type="date" id="swalFechaFin" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
                             </div>
                         </div>
-                    </div>
-                `;
-                
-                document.body.insertAdjacentHTML('beforeend', modalHTML);
-                
-                const modalElement = document.getElementById('modalSeleccionPracticante');
-                const modal = new bootstrap.Modal(modalElement);
-                
-                this.state.modalesAbiertos.push(modalElement);
-                
-                modal.show();
-                
-                document.getElementById('btnConfirmarPracticante').addEventListener('click', () => {
-                    const practicanteID = document.getElementById('selectPracticanteReporte').value;
-                    const fechaInicio = document.getElementById('fechaInicio').value;
-                    const fechaFin = document.getElementById('fechaFin').value;
-                    
-                    if (!practicanteID) {
-                        mostrarAlerta({tipo:'info', mensaje:'Debe seleccionar un practicante'});
-                        return;
-                    }
-                    
-                    modal.hide();
-                    resolve({ practicanteID, fechaInicio: fechaInicio || null, fechaFin: fechaFin || null });
-                });
-                
-                modalElement.addEventListener('hidden.bs.modal', () => {
-                    modalElement.remove();
-                    const index = this.state.modalesAbiertos.indexOf(modalElement);
-                    if (index > -1) {
-                        this.state.modalesAbiertos.splice(index, 1);
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Generar Reporte',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#3b82f6',
+                    cancelButtonColor: '#64748b',
+                    preConfirm: () => {
+                        const practicanteID = document.getElementById('swalSelectPracticante').value;
+                        const fechaInicio = document.getElementById('swalFechaInicio').value;
+                        const fechaFin = document.getElementById('swalFechaFin').value;
+                        
+                        if (!practicanteID) {
+                            Swal.showValidationMessage('Debe seleccionar un practicante');
+                            return false;
+                        }
+                        
+                        return { practicanteID, fechaInicio, fechaFin };
                     }
                 });
+
+                if (isConfirmed && formValues) {
+                    resolve({ 
+                        practicanteID: formValues.practicanteID, 
+                        fechaInicio: formValues.fechaInicio || null, 
+                        fechaFin: formValues.fechaFin || null 
+                    });
+                } else {
+                    resolve(null);
+                }
+                
             } catch (error) {
                 console.error('❌ Error:', error);
                 resolve(null);
@@ -1516,176 +1480,121 @@
     }
 
     async mostrarModalSeleccionFecha() {
-        return new Promise((resolve) => {
-            const modalHTML = `
-                <div class="modal fade" id="modalSeleccionFecha" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Seleccionar Fecha</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label>Fecha (Por defecto: Hoy)</label>
-<input type="date" class="form-control" id="inputFecha" value="${new Date().toISOString().split('T')[0]}">
-</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-<button type="button" class="btn btn-primary" id="btnConfirmarFecha">Generar Reporte</button>
-</div>
-</div>
-</div>
-</div>
-`;
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        return new Promise(async (resolve) => {
+            const fechaActual = new Date().toISOString().split('T')[0];
             
-            const modalElement = document.getElementById('modalSeleccionFecha');
-            const modal = new bootstrap.Modal(modalElement);
-            
-            this.state.modalesAbiertos.push(modalElement);
-            
-            modal.show();
-            
-            document.getElementById('btnConfirmarFecha').addEventListener('click', () => {
-                const fecha = document.getElementById('inputFecha').value;
-                modal.hide();
-                resolve(fecha);
-            });
-            
-            modalElement.addEventListener('hidden.bs.modal', () => {
-                modalElement.remove();
-                const index = this.state.modalesAbiertos.indexOf(modalElement);
-                if (index > -1) {
-                    this.state.modalesAbiertos.splice(index, 1);
+            const { value: fecha, isConfirmed } = await Swal.fire({
+                title: 'Seleccionar Fecha',
+                html: `
+                    <div style="text-align: left;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha (Por defecto: Hoy)</label>
+                        <input type="date" id="swalInputFecha" value="${fechaActual}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Generar Reporte',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#64748b',
+                preConfirm: () => {
+                    return document.getElementById('swalInputFecha').value;
                 }
             });
+
+            if (isConfirmed) {
+                resolve(fecha || fechaActual);
+            } else {
+                resolve(null);
+            }
         });
     }
 
     async mostrarModalSeleccionMes() {
-        return new Promise((resolve) => {
+        return new Promise(async (resolve) => {
             const fechaActual = new Date();
             const mesActual = fechaActual.getMonth() + 1;
             const anioActual = fechaActual.getFullYear();
             
-            const modalHTML = `
-                <div class="modal fade" id="modalSeleccionMes" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Seleccionar Mes y Año</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group mb-3">
-                                    <label>Mes</label>
-                                    <select class="form-control" id="selectMes">
-                                        <option value="1" ${mesActual === 1 ? 'selected' : ''}>Enero</option>
-                                        <option value="2" ${mesActual === 2 ? 'selected' : ''}>Febrero</option>
-                                        <option value="3" ${mesActual === 3 ? 'selected' : ''}>Marzo</option>
-                                        <option value="4" ${mesActual === 4 ? 'selected' : ''}>Abril</option>
-                                        <option value="5" ${mesActual === 5 ? 'selected' : ''}>Mayo</option>
-                                        <option value="6" ${mesActual === 6 ? 'selected' : ''}>Junio</option>
-                                        <option value="7" ${mesActual === 7 ? 'selected' : ''}>Julio</option>
-                                        <option value="8" ${mesActual === 8 ? 'selected' : ''}>Agosto</option>
-                                        <option value="9" ${mesActual === 9 ? 'selected' : ''}>Septiembre</option>
-                                        <option value="10" ${mesActual === 10 ? 'selected' : ''}>Octubre</option>
-                                        <option value="11" ${mesActual === 11 ? 'selected' : ''}>Noviembre</option>
-                                        <option value="12" ${mesActual === 12 ? 'selected' : ''}>Diciembre</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Año</label>
-                                    <input type="number" class="form-control" id="inputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}">
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                <button type="button" class="btn btn-primary" id="btnConfirmarMes">Generar Reporte</button>
-                            </div>
+            const meses = [
+                { value: 1, nombre: 'Enero' },
+                { value: 2, nombre: 'Febrero' },
+                { value: 3, nombre: 'Marzo' },
+                { value: 4, nombre: 'Abril' },
+                { value: 5, nombre: 'Mayo' },
+                { value: 6, nombre: 'Junio' },
+                { value: 7, nombre: 'Julio' },
+                { value: 8, nombre: 'Agosto' },
+                { value: 9, nombre: 'Septiembre' },
+                { value: 10, nombre: 'Octubre' },
+                { value: 11, nombre: 'Noviembre' },
+                { value: 12, nombre: 'Diciembre' }
+            ];
+            
+            const { value: formValues, isConfirmed } = await Swal.fire({
+                title: 'Seleccionar Mes y Año',
+                html: `
+                    <div style="text-align: left;">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Mes</label>
+                            <select id="swalSelectMes" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                                ${meses.map(m => `<option value="${m.value}" ${m.value === mesActual ? 'selected' : ''}>${m.nombre}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Año</label>
+                            <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
                         </div>
                     </div>
-                </div>
-            `;
-            
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
-            
-            const modalElement = document.getElementById('modalSeleccionMes');
-            const modal = new bootstrap.Modal(modalElement);
-            
-            this.state.modalesAbiertos.push(modalElement);
-            
-            modal.show();
-            
-            document.getElementById('btnConfirmarMes').addEventListener('click', () => {
-                const mes = document.getElementById('selectMes').value;
-                const anio = document.getElementById('inputAnio').value;
-                modal.hide();
-                resolve({ mes, anio });
-            });
-            
-            modalElement.addEventListener('hidden.bs.modal', () => {
-                modalElement.remove();
-                const index = this.state.modalesAbiertos.indexOf(modalElement);
-                if (index > -1) {
-                    this.state.modalesAbiertos.splice(index, 1);
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Generar Reporte',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#64748b',
+                preConfirm: () => {
+                    return {
+                        mes: document.getElementById('swalSelectMes').value,
+                        anio: document.getElementById('swalInputAnio').value
+                    };
                 }
             });
+
+            if (isConfirmed && formValues) {
+                resolve({ mes: formValues.mes, anio: formValues.anio });
+            } else {
+                resolve(null);
+            }
         });
     }
 
     async mostrarModalSeleccionYear() {
-        return new Promise((resolve) => {
+        return new Promise(async (resolve) => {
             const fechaActual = new Date();
             const anioActual = fechaActual.getFullYear();
             
-            const modalHTML = `
-                <div class="modal fade" id="modalSeleccionYear" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Seleccionar Año</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label>Año</label>
-                                    <input type="number" class="form-control" id="inputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}">
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                <button type="button" class="btn btn-primary" id="btnConfirmarYear">Generar Reporte</button>
-                            </div>
-                        </div>
+            const { value: anio, isConfirmed } = await Swal.fire({
+                title: 'Seleccionar Año',
+                html: `
+                    <div style="text-align: left;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Año</label>
+                        <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
                     </div>
-                </div>
-            `;
-            
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
-            
-            const modalElement = document.getElementById('modalSeleccionYear');
-            const modal = new bootstrap.Modal(modalElement);
-            
-            this.state.modalesAbiertos.push(modalElement);
-            
-            modal.show();
-            
-            document.getElementById('btnConfirmarYear').addEventListener('click', () => {
-                const anio = document.getElementById('inputAnio').value;
-                modal.hide();
-                resolve({ anio });
-            });
-            
-            modalElement.addEventListener('hidden.bs.modal', () => {
-                modalElement.remove();
-                const index = this.state.modalesAbiertos.indexOf(modalElement);
-                if (index > -1) {
-                    this.state.modalesAbiertos.splice(index, 1);
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Generar Reporte',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#64748b',
+                preConfirm: () => {
+                    return document.getElementById('swalInputAnio').value;
                 }
             });
+
+            if (isConfirmed) {
+                resolve({ anio });
+            } else {
+                resolve(null);
+            }
         });
     }
 

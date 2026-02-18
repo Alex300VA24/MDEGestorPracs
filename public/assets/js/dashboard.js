@@ -9,7 +9,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
 
             // 1. Ocultar todas las páginas
-            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.page-content').forEach(p => {
+                p.classList.remove('active');
+                p.classList.add('hidden');
+            });
             
             const pageEl = document.getElementById('page' + capitalize(pageId));
             if (!pageEl) {
@@ -17,15 +20,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
             
+            pageEl.classList.remove('hidden');
             pageEl.classList.add('active');
 
             // 2. Actualizar menú activo
-            const optionEl = element ||
-                document.querySelector(`.option[data-page="${pageId}"]`) ||
-                document.querySelector(`#btn${capitalize(pageId)}`);
-
-            document.querySelectorAll('.option').forEach(o => o.classList.remove('active'));
-            if (optionEl) optionEl.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            
+            if (element && element.classList.contains('nav-item')) {
+                element.classList.add('active');
+            }
 
             // 3. 🔹 Cargar módulo correspondiente usando ModuleManager
             if (window.moduleManager) {
@@ -82,31 +87,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btnLogout = document.getElementById('btnLogout');
     const cancelLogout = document.getElementById('cancelLogout');
     const confirmLogout = document.getElementById('confirmLogout');
-    const logoutModal = document.getElementById('logoutModal');
 
     if (btnLogout) {
         btnLogout.addEventListener('click', () => {
-            if (logoutModal) {
-                logoutModal.classList.remove('hidden');
-                logoutModal.style.display = 'flex';
+            if (window.modalManager) {
+                window.modalManager.open('logoutModal');
             }
         });
     }
 
     if (cancelLogout) {
         cancelLogout.addEventListener('click', () => {
-            if (logoutModal) {
-                logoutModal.style.display = 'none';
-                logoutModal.classList.add('hidden');
+            if (window.modalManager) {
+                window.modalManager.close('logoutModal');
             }
         });
     }
 
     if (confirmLogout) {
         confirmLogout.addEventListener('click', async () => {
-            if (logoutModal) {
-                logoutModal.style.display = 'none';
-                logoutModal.classList.add('hidden');
+            if (window.modalManager) {
+                window.modalManager.close('logoutModal');
             }
             
             try {

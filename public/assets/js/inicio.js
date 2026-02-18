@@ -131,7 +131,7 @@
             const actividadDiv = document.getElementById('actividadReciente');
             
             if (!actividadDiv) {
-                console.warn('⚠️ Contenedor de actividad reciente no encontrado');
+                console.warn('Contenedor de actividad reciente no encontrado');
                 return;
             }
 
@@ -139,9 +139,9 @@
 
             if (!actividades || actividades.length === 0) {
                 actividadDiv.innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                        <p class="text-muted">No hay actividad reciente.</p>
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fas fa-inbox text-4xl mb-3 block"></i>
+                        <p>No hay actividad reciente.</p>
                     </div>
                 `;
                 return;
@@ -149,23 +149,21 @@
 
             actividades.forEach(act => {
                 const itemDiv = document.createElement('div');
-                itemDiv.classList.add('actividad-item');
+                itemDiv.className = 'activity-item';
                 
                 const tiempo = this.formatearTiempo(act.MinutosTranscurridos);
                 const colorClass = this.obtenerClaseColor(act.TipoActividad);
                 const iconoDefault = this.obtenerIconoDefault(act.TipoActividad);
                 
                 itemDiv.innerHTML = `
-                    <div class="d-flex align-items-start">
-                        <div class="activity-icon me-3 ${colorClass}">
-                            <i class="fas fa-${act.Icono || iconoDefault} fa-lg"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <p class="mb-1">${this.escapeHtml(act.Descripcion)}</p>
-                            <small class="text-muted">
-                                <i class="far fa-clock"></i> Hace ${tiempo}
-                            </small>
-                        </div>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center flex-shrink-0 shadow-md">
+                        <i class="fas fa-${act.Icono || iconoDefault} text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-slate-800 mb-1">${this.escapeHtml(act.Descripcion)}</p>
+                        <small class="text-slate-400">
+                            <i class="far fa-clock"></i> Hace ${tiempo}
+                        </small>
                     </div>
                 `;
                 
@@ -174,7 +172,6 @@
         }
 
         mostrarErrorCarga() {
-            // Mostrar error en estadísticas
             ['totalPracticantes', 'pendientesAprobacion', 'practicantesActivos', 'asistenciaHoy'].forEach(id => {
                 const elemento = document.getElementById(id);
                 if (elemento) {
@@ -182,12 +179,11 @@
                 }
             });
 
-            // Mostrar error en actividad reciente
             const actividadDiv = document.getElementById('actividadReciente');
             if (actividadDiv) {
                 actividadDiv.innerHTML = `
-                    <div class="alert alert-danger" role="alert">
-                        <i class="fas fa-exclamation-triangle"></i>
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
                         Error al cargar la actividad reciente
                     </div>
                 `;

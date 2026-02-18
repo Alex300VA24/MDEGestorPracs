@@ -201,69 +201,8 @@
             if (document.getElementById('modalAsistencia')) {
                 return;
             }
-
-            const modalHTML = `
-                <div id="modalAsistencia" class="modal-asistencia">
-                    <div class="modal-asistencia-content">
-                        <div class="modal-asistencia-header">
-                            <h2 id="modalTitulo">Control de Asistencia</h2>
-                            <span class="close" onclick="asistenciasModule.cerrarModal()">&times;</span>
-                        </div>
-                        <div class="modal-asistencia-body">
-                            <div class="practicante-info">
-                                <h3 id="nombrePracticante"></h3>
-                                <p id="estadoActual"></p>
-                            </div>
-
-                            <div class="cronometro-container">
-                                <div class="cronometro" id="cronometro">00:00:00</div>
-                                <div class="cronometro-label">Tiempo de práctica</div>
-                            </div>
-
-                            <div class="turno-selector">
-                                <label>Turno:</label>
-                                <div class="radio-group">
-                                    <label>
-                                        <input type="radio" name="turno" value="1" checked>
-                                        <span>Mañana (8:00 AM - 1:15 PM)</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="turno" value="2">
-                                        <span>Tarde (2:00 PM - 4:30 PM)</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="hora-manual">
-                                <label>
-                                    <input type="checkbox" id="checkHoraManual">
-                                    Registrar hora manualmente
-                                </label>
-                                <input type="time" id="inputHoraManual" step="1" disabled>
-                            </div>
-
-                            <div class="pausas-container" id="pausasContainer" style="display:none;">
-                                <h4>Pausas registradas</h4>
-                                <div id="listaPausas"></div>
-                            </div>
-
-                            <div class="modal-asistencia-actions">
-                                <button class="btn-success" id="btnRegistrarEntrada" onclick="asistenciasModule.registrarEntrada()">
-                                    <i class="fas fa-sign-in-alt"></i> Registrar Entrada
-                                </button>
-                                <button class="btn-warning" id="btnPausa" onclick="asistenciasModule.togglePausa()" style="display:none;">
-                                    <i class="fas fa-pause"></i> Pausar
-                                </button>
-                                <button class="btn-danger" id="btnRegistrarSalida" onclick="asistenciasModule.registrarSalida()" style="display:none;">
-                                    <i class="fas fa-sign-out-alt"></i> Registrar Salida
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
             
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            console.log('Modal de asistencia debe estar cargado desde el template PHP');
         }
 
         // ============ EVENT LISTENERS ============

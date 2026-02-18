@@ -28,7 +28,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.DNI,
                 p.Email,
                 p.Universidad,
@@ -62,7 +62,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.DNI,
                 p.Email,
                 p.Universidad,
@@ -128,7 +128,7 @@ class ReportesRepository extends BaseRepository {
                 )
                 SELECT 
                     p.PracticanteID,
-                    CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                    (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                     p.DNI,
                     p.Universidad,
                     e.Descripcion AS Estado,
@@ -182,7 +182,7 @@ class ReportesRepository extends BaseRepository {
                 )
                 SELECT 
                     p.PracticanteID,
-                    CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                    (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                     p.DNI,
                     p.Carrera,
                     e.Descripcion AS Estado,
@@ -259,7 +259,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.DNI,
                 p.Email,
                 p.Universidad,
@@ -288,7 +288,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 a.AsistenciaID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.DNI,
                 ar.NombreArea AS AreaNombre,
                 a.HoraEntrada,
@@ -330,7 +330,7 @@ class ReportesRepository extends BaseRepository {
                 a.AsistenciaID,
                 a.PracticanteID,
                 a.Fecha,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 ar.NombreArea AS AreaNombre,
                 a.HoraEntrada,
                 a.HoraSalida,
@@ -364,7 +364,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 ISNULL(ar.NombreArea, '') AS AreaNombre,
                 COUNT(DISTINCT a.Fecha) AS DiasAsistidos,
                 SUM(
@@ -418,7 +418,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 p.DNI,
                 ar.NombreArea AS AreaNombre,
                 COUNT(a.AsistenciaID) AS TotalAsistencias,
@@ -556,7 +556,7 @@ class ReportesRepository extends BaseRepository {
             )
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) AS NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) AS NombreCompleto,
                 us.NombreArea AS AreaNombre,
                 COUNT(a.AsistenciaID) AS TotalAsistencias,
                 COALESCE(
@@ -580,7 +580,7 @@ class ReportesRepository extends BaseRepository {
             LEFT JOIN UltimaSolicitud us ON p.PracticanteID = us.PracticanteID AND us.rn = 1
             GROUP BY 
                 p.PracticanteID, 
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno),
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno),
                 us.NombreArea
             ORDER BY PromedioHoras DESC
         ";

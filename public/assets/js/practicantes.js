@@ -521,56 +521,47 @@
                 const res = await api.getPracticante(id);
                 const p = res.data;
 
-                let genero = p.Genero === 'M' ? 'Masculino' : 'Femenino';
+                const template = document.getElementById('templateVerPracticante');
+                if (!template) {
+                    console.error('Template de ver practicante no encontrado');
+                    return;
+                }
+                
+                const clone = template.content.cloneNode(true);
+                const overlay = clone.querySelector('#modalVerPracticante');
+                
+                const genero = p.Genero === 'M' ? 'Masculino' : 'Femenino';
                 const fecha = (v) => v && v !== "0000-00-00" ? v : "-";
+                const estadoClass = p.Estado === 'Activo' || p.Estado === 'Vigente' ? 'badge-success' : 'badge-warning';
                 
-                const modalHTML = `
-                <div id="modalVerPracticante" class="modal-ver-practicante">
-                    <div class="modal-ver-container">
-                        <div class="modal-ver-header">
-                            <h3>Detalles del Practicante</h3>
-                            <button class="modal-ver-close" aria-label="Cerrar">&times;</button>
-                        </div>
-                        <div class="modal-ver-body">
-                            <h4 class="modal-ver-nombre">${p.Nombres} ${p.ApellidoPaterno} ${p.ApellidoMaterno}</h4>
-                            <div class="modal-ver-grid">
-                                <p><strong>Género:</strong> ${genero}</p>
-                                <p><strong>DNI:</strong> ${p.DNI || '-'}</p>
-                                <p><strong>Carrera:</strong> ${p.Carrera || '-'}</p>
-                                <p><strong>Universidad:</strong> ${p.Universidad || '-'}</p>
-                                <p><strong>Área:</strong> ${p.Area || p.NombreArea || '-'}</p>
-                                <p><strong>Dirección:</strong> ${p.Direccion || '-'}</p>
-                                <p><strong>Teléfono:</strong> ${p.Telefono || '-'}</p>
-                                <p class="col-span"><strong>Email:</strong> ${p.Email || '-'}</p>
-                                <p><strong>Fecha Registro:</strong> ${fecha(p.FechaRegistro)}</p>
-                                <p><strong>Fecha Entrada:</strong> ${fecha(p.FechaEntrada)}</p>
-                                <p><strong>Fecha Salida:</strong> ${fecha(p.FechaSalida)}</p>
-                                <p class="col-span estado">
-                                    <strong>Estado:</strong>
-                                    <span class="badge ${p.Estado === 'Activo' ? 'activo' : 'inactivo'}">
-                                        ${p.Estado || p.EstadoDescripcion || 'Pendiente'}
-                                    </span>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="modal-ver-footer">
-                            <button id="btnCerrarVerPracticante" class="btn btn-primary">Cerrar</button>
-                        </div>
-                    </div>
-                </div>`;
+                overlay.querySelector('[data-field="nombre"]').textContent = `${p.Nombres} ${p.ApellidoPaterno} ${p.ApellidoMaterno}`;
+                overlay.querySelector('[data-field="genero"]').textContent = genero;
+                overlay.querySelector('[data-field="dni"]').textContent = p.DNI || '-';
+                overlay.querySelector('[data-field="carrera"]').textContent = p.Carrera || '-';
+                overlay.querySelector('[data-field="universidad"]').textContent = p.Universidad || '-';
+                overlay.querySelector('[data-field="area"]').textContent = p.Area || p.NombreArea || '-';
+                overlay.querySelector('[data-field="direccion"]').textContent = p.Direccion || '-';
+                overlay.querySelector('[data-field="telefono"]').textContent = p.Telefono || '-';
+                overlay.querySelector('[data-field="email"]').textContent = p.Email || '-';
+                overlay.querySelector('[data-field="fechaRegistro"]').textContent = fecha(p.FechaRegistro);
+                overlay.querySelector('[data-field="fechaEntrada"]').textContent = fecha(p.FechaEntrada);
+                overlay.querySelector('[data-field="fechaSalida"]').textContent = fecha(p.FechaSalida);
                 
-                document.body.insertAdjacentHTML('beforeend', modalHTML);
+                const estadoEl = overlay.querySelector('[data-field="estado"]');
+                estadoEl.innerHTML = `<span class="badge ${estadoClass}">${p.Estado || p.EstadoDescripcion || 'Pendiente'}</span>`;
                 
-                const overlay = document.getElementById('modalVerPracticante');
-                const closeBtn = overlay.querySelector('.modal-ver-close');
-                const cerrarBtn = overlay.querySelector('#btnCerrarVerPracticante');
-                const removeOverlay = () => overlay && overlay.remove();
+                document.body.appendChild(clone);
                 
-                overlay.addEventListener('click', (e) => { 
-                    if (e.target === overlay) removeOverlay(); 
+                const modalOverlay = document.getElementById('modalVerPracticante');
+                const closeBtn = modalOverlay.querySelector('.modal-close');
+                const cerrarBtn = modalOverlay.querySelector('#btnCerrarVerPracticante');
+                const removeOverlay = () => modalOverlay && modalOverlay.remove();
+                
+                modalOverlay.addEventListener('click', (e) => { 
+                    if (e.target === modalOverlay) removeOverlay(); 
                 });
-                closeBtn.addEventListener('click', removeOverlay);
-                cerrarBtn.addEventListener('click', removeOverlay);
+                if (closeBtn) closeBtn.addEventListener('click', removeOverlay);
+                if (cerrarBtn) cerrarBtn.addEventListener('click', removeOverlay);
 
             } catch (err) {
                 mostrarAlerta({
@@ -650,23 +641,42 @@
             }
         }
 
-        mostrarInfoPracticante(p) {
-            const infoContainer = document.getElementById('infoPracticante');
-            
-            if (!infoContainer) {
-                console.warn('No se encontró el contenedor de información del practicante');
-                return;
-            }
-            
-            infoContainer.innerHTML = `
-                <h4>${p.Nombres} ${p.ApellidoPaterno} ${p.ApellidoMaterno}</h4>
-                <p><strong>DNI:</strong> ${p.DNI}</p>
-                <p><strong>Carrera:</strong> ${p.Carrera}</p>
-                <p><strong>Universidad:</strong> ${p.Universidad}</p>
-                <p><strong>Email:</strong> ${p.Email}</p>
-                <p><strong>Teléfono:</strong> ${p.Telefono}</p>
-            `;
+    mostrarInfoPracticante(p) {
+        const infoContainer = document.getElementById('infoPracticante');
+        
+        if (!infoContainer) {
+            console.warn('No se encontró el contenedor de información del practicante');
+            return;
         }
+        
+        infoContainer.innerHTML = `
+            <h4 class="text-lg font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">
+                <i class="fas fa-user text-blue-500 mr-2"></i>${p.Nombres} ${p.ApellidoPaterno} ${p.ApellidoMaterno}
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-3 bg-slate-50 rounded-lg">
+                    <span class="text-xs text-slate-500">DNI</span>
+                    <p class="font-medium text-slate-800">${p.DNI}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg">
+                    <span class="text-xs text-slate-500">Carrera</span>
+                    <p class="font-medium text-slate-800">${p.Carrera}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg">
+                    <span class="text-xs text-slate-500">Universidad</span>
+                    <p class="font-medium text-slate-800">${p.Universidad}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg">
+                    <span class="text-xs text-slate-500">Email</span>
+                    <p class="font-medium text-slate-800">${p.Email}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg md:col-span-2">
+                    <span class="text-xs text-slate-500">Teléfono</span>
+                    <p class="font-medium text-slate-800">${p.Telefono}</p>
+                </div>
+            </div>
+        `;
+    }
 
         manejarCambioDecision() {
             const decision = document.getElementById('decisionAceptacion');
@@ -907,48 +917,54 @@
         const container = document.getElementById('listaMensajes');
         
         if (!container) {
-            console.warn('⚠️ Contenedor de mensajes no encontrado');
+            console.warn('Contenedor de mensajes no encontrado');
             return;
         }
+        
+        container.innerHTML = '';
         
         if (!mensajes || mensajes.length === 0) {
-            container.innerHTML = '<p class="empty-message">No hay mensajes disponibles</p>';
+            container.innerHTML = '<div class="text-center py-8 text-slate-400"><i class="fas fa-inbox text-3xl mb-3"></i><p>No hay mensajes disponibles</p></div>';
             return;
         }
         
-        container.innerHTML = mensajes.map(msg => this.crearMensajeHTML(msg)).join('');
+        mensajes.forEach(msg => {
+            const msgElement = this.crearMensajeHTML(msg);
+            container.appendChild(msgElement);
+        });
     }
 
     crearMensajeHTML(msg) {
         const estadoSolicitud = msg.EstadoSolicitud || 'En revisión';
         const estadoClass = this.obtenerClaseEstado(estadoSolicitud);
         
-        return `
-            <div class="mensaje-item" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; position: relative;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong>${msg.NombrePracticante}</strong>
-                    <div>
-                        <span class="badge ${estadoClass}">${estadoSolicitud}</span>
-                        <button class="btn-eliminar" 
-                                title="Eliminar mensaje" 
-                                data-mensaje-id="${msg.MensajeID}"
-                                style="margin-left: 10px; background: none; border: none; cursor: pointer; font-size: 1.2em;">
-                            🗑️
-                        </button>
-                    </div>
+        const div = document.createElement('div');
+        div.className = 'p-4 mb-3 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-colors';
+        
+        div.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+                <strong class="text-slate-800">${msg.NombrePracticante}</strong>
+                <div class="flex items-center gap-2">
+                    <span class="badge ${estadoClass}">${estadoSolicitud}</span>
+                    <button class="btn-eliminar text-slate-400 hover:text-red-500 transition-colors p-1" 
+                            title="Eliminar mensaje" 
+                            data-mensaje-id="${msg.MensajeID}">
+                        <i class="fas fa-trash text-sm"></i>
+                    </button>
                 </div>
-                <p><strong>De:</strong> ${msg.AreaRemitente} <strong>Para:</strong> ${msg.AreaDestino}</p>
-                <p>${msg.Contenido}</p>
-                <small>${new Date(msg.FechaEnvio).toLocaleString()}</small>
-                ${msg.TipoMensaje === 'solicitud' && !msg.Leido ? 
-                    `<button class="btn-primary responder-solicitud" 
-                            data-mensaje-id="${msg.MensajeID}" 
-                            data-solicitud-id="${msg.SolicitudID}"
-                            style="margin-top: 10px;">
-                        Responder
-                    </button>` : ''}
             </div>
+            <p class="text-sm text-slate-600 mb-2"><strong>De:</strong> ${msg.AreaRemitente} <strong>Para:</strong> ${msg.AreaDestino}</p>
+            <p class="text-sm text-slate-700 mb-2">${msg.Contenido}</p>
+            <small class="text-slate-400">${new Date(msg.FechaEnvio).toLocaleString()}</small>
+            ${msg.TipoMensaje === 'solicitud' && !msg.Leido ? 
+                `<button class="btn-primary btn-sm mt-3 responder-solicitud" 
+                        data-mensaje-id="${msg.MensajeID}" 
+                        data-solicitud-id="${msg.SolicitudID}">
+                    <i class="fas fa-reply"></i> Responder
+                </button>` : ''}
         `;
+        
+        return div;
     }
 
     abrirModalMensajes() {

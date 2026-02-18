@@ -832,18 +832,26 @@
             document.getElementById('numeroExpedienteCarta').value = '';
             document.getElementById('formatoDocumentoCarta').value = 'word';
             document.getElementById('mensajeEstadoCarta').classList.remove('visible');
-            document.getElementById('dialogCarta').classList.add('active');
+            const dialog = document.getElementById('dialogCarta');
+            if (dialog) {
+                dialog.classList.remove('hidden');
+                dialog.style.display = 'flex';
+            }
         }
 
         cerrarDialogCarta() {
-            document.getElementById('dialogCarta').classList.remove('active');
+            const dialog = document.getElementById('dialogCarta');
+            if (dialog) {
+                dialog.classList.add('hidden');
+                dialog.style.display = 'none';
+            }
             const btnGenerar = document.getElementById('btnGenerarCarta');
             const mensajeEstado = document.getElementById('mensajeEstadoCarta');
             if (mensajeEstado) mensajeEstado.style.display = 'none';
             if (btnGenerar) {
                 btnGenerar.disabled = false;
                 btnGenerar.innerHTML = '<i class="fas fa-file-contract"></i> Generar Carta de Aceptación';
-                btnGenerar.style.background = '#4CAF50';
+                btnGenerar.style.background = '';
             }
         }
 

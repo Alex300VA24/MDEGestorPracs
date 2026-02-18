@@ -12,7 +12,7 @@ class UsuarioRepository extends BaseRepository {
     protected $table = 'Usuario';
     protected $primaryKey = 'UsuarioID';
     
-    /**
+    /**                            
      * Buscar usuario por nombre de usuario con joins
      */
     public function buscarPorNombreUsuario($nombreUsuario) {

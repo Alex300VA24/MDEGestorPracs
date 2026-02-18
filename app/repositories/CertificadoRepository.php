@@ -31,7 +31,7 @@ class CertificadoRepository extends BaseRepository {
         $sql = "
             SELECT 
                 p.PracticanteID,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) as NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) as NombreCompleto,
                 e.Descripcion as Estado,
                 e.Abreviatura as EstadoAbrev
             FROM Practicante p
@@ -66,7 +66,7 @@ class CertificadoRepository extends BaseRepository {
             SELECT 
                 p.PracticanteID,
                 p.DNI,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) as NombreCompleto,
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) as NombreCompleto,
                 p.Nombres,
                 p.ApellidoPaterno,
                 p.ApellidoMaterno,
@@ -176,8 +176,8 @@ class CertificadoRepository extends BaseRepository {
                 c.NombreArchivo,
                 c.NumeroExpediente,
                 c.FechaGeneracion,
-                CONCAT(p.Nombres, ' ', p.ApellidoPaterno, ' ', p.ApellidoMaterno) as Practicante,
-                CONCAT(u.Nombres, ' ', u.ApellidoPaterno) as GeneradoPor
+                (p.Nombres + ' ' + p.ApellidoPaterno + ' ' + p.ApellidoMaterno) as Practicante,
+                (u.Nombres + ' ' + u.ApellidoPaterno) as GeneradoPor
             FROM CertificadosGenerados c
             INNER JOIN Practicante p ON c.PracticanteID = p.PracticanteID
             LEFT JOIN Usuario u ON c.UsuarioID = u.UsuarioID
