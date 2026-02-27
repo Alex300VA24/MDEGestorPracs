@@ -1,29 +1,14 @@
-// dashboard.js - SOLO manejo de navegación y logout
+// dashboard.js - Sistema de navegación modular mejorado
 
 document.addEventListener('DOMContentLoaded', async () => {
     const BASE_URL = window.location.origin + '/MDEGestorPracs/public/';
 
-    // ==================== NAVEGACIÓN ====================
+    // ==================== NAVEGACIÓN MODULAR ====================
     
     window.showPage = async function(pageId, element) {
         try {
 
-            // 1. Ocultar todas las páginas
-            document.querySelectorAll('.page-content').forEach(p => {
-                p.classList.remove('active');
-                p.classList.add('hidden');
-            });
-            
-            const pageEl = document.getElementById('page' + capitalize(pageId));
-            if (!pageEl) {
-                console.error(`❌ Página "${pageId}" no encontrada`);
-                return;
-            }
-            
-            pageEl.classList.remove('hidden');
-            pageEl.classList.add('active');
-
-            // 2. Actualizar menú activo
+            // 1. Actualizar menú activo
             document.querySelectorAll('.nav-item').forEach(nav => {
                 nav.classList.remove('active');
             });
@@ -32,9 +17,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 element.classList.add('active');
             }
 
-            // 3. 🔹 Cargar módulo correspondiente usando ModuleManager
-            if (window.moduleManager) {
-                const success = await window.moduleManager.load(pageId);
+            // 2. Cargar módulo usando ModuleLoader
+            if (window.moduleLoader) {
+                const success = await window.moduleLoader.loadModule(pageId);
                 
                 if (!success) {
                     console.error(`❌ No se pudo cargar el módulo "${pageId}"`);
@@ -43,17 +28,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                         titulo: 'Error',
                         mensaje: `No se pudo cargar el módulo ${pageId}`
                     });
+                    return;
                 }
             } else {
-                console.error('❌ ModuleManager no está disponible');
+                console.error('❌ ModuleLoader no está disponible');
+                return;
             }
 
-            // 4. Guardar página actual
+            // 3. Guardar página actual
             localStorage.setItem("currentPage", pageId);
 
         } catch (error) {
             console.error(`❌ Error al cambiar a página "${pageId}":`, error);
-            if (window.moduleManager) window.moduleManager._cancelLoading();
             mostrarAlerta({
                 tipo: 'error',
                 titulo: 'Error de navegación',
@@ -61,12 +47,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
     };
-
-    // ==================== HELPERS ====================
-    
-    function capitalize(str) {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    }
 
     // ==================== RESTAURAR ÚLTIMA PÁGINA ====================
     
@@ -77,7 +57,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             await showPage(lastPage);
         } catch (error) {
             console.error('❌ Error al restaurar página:', error);
-            if (window.moduleManager) window.moduleManager._cancelLoading();
         }
     })();
 
@@ -111,8 +90,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             
             try {
                 // Mostrar loading de cierre de sesión
-                var loadingEl = document.getElementById('dashboardLoading');
-                var loadingTxt = document.getElementById('dashboardLoadingText');
+                const loadingEl = document.getElementById('dashboardLoading');
+                const loadingTxt = document.getElementById('dashboardLoadingText');
                 if (loadingEl) {
                     if (loadingTxt) loadingTxt.textContent = 'Cerrando sesión...';
                     loadingEl.classList.remove('is-hiding');
@@ -121,11 +100,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 await api.logout();
                 
-                if (window.moduleManager) {
-                    const currentModule = window.moduleManager.currentModule;
-                    if (currentModule) {
-                        await window.moduleManager.unload(currentModule);
-                    }
+                // Limpiar todos los módulos
+                if (window.moduleLoader) {
+                    await window.moduleLoader.cleanup();
                 }
                 
                 localStorage.removeItem('currentPage');
@@ -133,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 
             } catch (error) {
                 // Ocultar loading en caso de error
-                var el = document.getElementById('dashboardLoading');
+                const el = document.getElementById('dashboardLoading');
                 if (el) {
                     el.style.display = 'none';
                     el.classList.add('is-hiding');

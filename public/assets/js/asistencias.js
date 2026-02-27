@@ -74,8 +74,6 @@
                 // Marcar como inicializado
                 this.initialized = true;
                 
-                console.log('✓ Módulo Asistencias inicializado');
-                
                 return this;
                 
             } catch (error) {
@@ -334,7 +332,6 @@
         // ============ ABRIR MODAL ============
         
         async abrirModalAsistencia(practicanteID, nombreCompleto, fecha, fechaInicioPracticas = '') {
-            console.log('🚀 abrirModalAsistencia llamado:', { practicanteID, nombreCompleto, fecha });
             
             try {
                 if (fecha && !this.esHoy(fecha)) {
@@ -365,17 +362,7 @@
                 }
 
                 // Verificar que el modal existe
-                console.log('🔍 Buscando modal de asistencia...');
                 const modal = document.getElementById('modalAsistencia');
-                console.log('📍 Modal encontrado:', modal ? 'SÍ' : 'NO');
-                
-                if (modal) {
-                    console.log('📋 Estado del modal:', {
-                        display: modal.style.display,
-                        classList: Array.from(modal.classList),
-                        hidden: modal.classList.contains('hidden')
-                    });
-                }
                 
                 if (!modal) {
                     console.error('❌ Modal de asistencia no encontrado en el DOM');
@@ -458,8 +445,6 @@
 
                 modal.classList.remove('hidden');
                 modal.style.display = 'block';
-                
-                console.log('✅ Modal de asistencia abierto correctamente');
 
             } catch (error) {
                 console.error('❌ Error al abrir modal de asistencia:', error);
@@ -1083,9 +1068,11 @@
                     this.cerrarModal();
                 }
 
-                // Remover modal del DOM
+                // NO remover el modal del DOM - es parte del HTML de la página
+                // Solo asegurarse de que esté oculto
                 if (modal) {
-                    modal.remove();
+                    modal.classList.add('hidden');
+                    modal.style.display = 'none';
                 }
 
                 // Limpiar tabla

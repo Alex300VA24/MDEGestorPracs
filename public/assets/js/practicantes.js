@@ -413,8 +413,6 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                 addListener(modalEnviarSolicitud, 'click', handlerClickOutside);
             }
 
-            console.log(`✅ ${this.state.eventListeners.length} event listeners configurados`);
-
             // Validaciones
             this.configurarValidacionesInputs();
         }
@@ -1073,7 +1071,6 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
 
     async responderSolicitud(mensajeID, solicitudID) {
         // Aquí puedes implementar la lógica para responder a una solicitud
-        console.log('Responder solicitud:', { mensajeID, solicitudID });
         
         // Ejemplo: abrir modal de respuesta
         mostrarAlerta({

@@ -177,13 +177,28 @@
             const formSubir = document.getElementById('formSubirDocumentos');
             addListener(formSubir, 'submit', (e) => this.handleSubmitDocumentos(e));
 
-            // Formulario de enviar solicitud
+            // Formulario de enviar solicitud - Usar botón en lugar de submit del form
+            const btnEnviarSolicitud = document.getElementById('btnEnviarSolicitud');
+            if (btnEnviarSolicitud) {
+                addListener(btnEnviarSolicitud, 'click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.handleEnviarSolicitud(e);
+                });
+                console.log('✓ Event listener de btnEnviarSolicitud configurado');
+            } else {
+                console.warn('⚠️ Botón btnEnviarSolicitud no encontrado al inicializar');
+            }
+
+            // También prevenir submit del formulario
             const formEnviar = document.getElementById('formEnviarSolicitud');
             if (formEnviar) {
-                addListener(formEnviar, 'submit', (e) => this.handleEnviarSolicitud(e));
-                console.log('✓ Event listener de formEnviarSolicitud configurado');
-            } else {
-                console.warn('⚠️ Formulario formEnviarSolicitud no encontrado al inicializar');
+                addListener(formEnviar, 'submit', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('⚠️ Submit del formulario interceptado (no debería llegar aquí)');
+                    return false;
+                });
             }
 
             // Cerrar modal enviar solicitud cancelar
@@ -533,8 +548,13 @@
         // ============ ENVIAR SOLICITUD A ÁREA ============
         
         async handleEnviarSolicitud(e) {
-            e.preventDefault();
-            e.stopPropagation();
+            console.log('🎯 handleEnviarSolicitud INICIADO');
+            
+            // Prevenir cualquier comportamiento por defecto
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
 
             console.log('📤 Iniciando envío de solicitud...');
 
@@ -966,17 +986,6 @@
         }
 
         cerrarModal(id) {
-            var modal = document.getElementById(id);
-            if (modal) {
-                if (!modal.classList.contains('hidden')) {
-                    modal.classList.add('hidden');
-                }
-                modal.removeAttribute('style');
-            }
-        }
-        
-
-        cerrarModal(id) {
             const modal = document.getElementById(id);
             if (modal) {
                 modal.classList.add('hidden');
@@ -1129,8 +1138,6 @@
                 btnGenerar.textContent = 'Generando...';
                 btnGenerar.style.background = '#999';
                 mostrarMensaje('Generando carta de aceptación...', 'info');
-
-                console.log(solicitudID);
 
                 const resultado = await api.generarCartaAceptacion(
                     solicitudID,

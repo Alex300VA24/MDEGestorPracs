@@ -17,10 +17,13 @@ window.addEventListener('error', event => {
 });
 </script>
 
+<!-- Sistema modular mejorado -->
+<script src="<?= BASE_URL ?>assets/js/ModuleLoader.js"></script>
 <script src="<?= BASE_URL ?>assets/js/ModuleManager.js"></script>
 <script src="<?= BASE_URL ?>assets/js/api.js"></script>
 <script src="<?= BASE_URL ?>assets/js/dashboard.js"></script>
 
+<!-- Módulos de la aplicación (se cargan bajo demanda) -->
 <script src="<?= BASE_URL ?>assets/js/inicio.js"></script>
 <script src="<?= BASE_URL ?>assets/js/practicantes.js"></script>
 <script src="<?= BASE_URL ?>assets/js/documentos.js"></script>

@@ -139,7 +139,7 @@
                     <button type="button" class="btn-secondary flex-1" id="btnCancelarEnviar">
                         <i class="fas fa-times"></i> Cancelar
                     </button>
-                    <button type="submit" class="btn-primary flex-1" id="btnEnviarSolicitud">
+                    <button type="button" class="btn-primary flex-1" id="btnEnviarSolicitud">
                         <i class="fas fa-paper-plane"></i> Enviar
                     </button>
                 </div>
