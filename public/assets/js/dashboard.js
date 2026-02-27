@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         } catch (error) {
             console.error(`❌ Error al cambiar a página "${pageId}":`, error);
+            if (window.moduleManager) window.moduleManager._cancelLoading();
             mostrarAlerta({
                 tipo: 'error',
                 titulo: 'Error de navegación',
@@ -69,16 +70,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // ==================== RESTAURAR ÚLTIMA PÁGINA ====================
     
-    (function restoreLastPage() {
-
+    (async function restoreLastPage() {
         const lastPage = localStorage.getItem("currentPage") || 'inicio';
 
-        // Simular click en la opción del menú para cargar la página
-        if (lastPage) {
-            showPage(lastPage);
-        } else {
-            // Fallback: ir a inicio
-            showPage('inicio');
+        try {
+            await showPage(lastPage);
+        } catch (error) {
+            console.error('❌ Error al restaurar página:', error);
+            if (window.moduleManager) window.moduleManager._cancelLoading();
         }
     })();
 
@@ -111,9 +110,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             
             try {
+                // Mostrar loading de cierre de sesión
+                var loadingEl = document.getElementById('dashboardLoading');
+                var loadingTxt = document.getElementById('dashboardLoadingText');
+                if (loadingEl) {
+                    if (loadingTxt) loadingTxt.textContent = 'Cerrando sesión...';
+                    loadingEl.classList.remove('is-hiding');
+                    loadingEl.style.display = 'flex';
+                }
+
                 await api.logout();
                 
-                // Limpiar todos los módulos antes de salir
                 if (window.moduleManager) {
                     const currentModule = window.moduleManager.currentModule;
                     if (currentModule) {
@@ -125,6 +132,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 window.location.href = BASE_URL + 'login';
                 
             } catch (error) {
+                // Ocultar loading en caso de error
+                var el = document.getElementById('dashboardLoading');
+                if (el) {
+                    el.style.display = 'none';
+                    el.classList.add('is-hiding');
+                }
                 console.error('❌ Error al cerrar sesión:', error);
                 mostrarAlerta({
                     tipo: 'error',

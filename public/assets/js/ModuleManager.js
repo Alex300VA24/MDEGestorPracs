@@ -1,17 +1,12 @@
-// moduleManager.js - Sistema de gestión de ciclo de vida de módulos
-
 class ModuleManager {
     constructor() {
         this.modules = new Map();
         this.currentModule = null;
         this.initialized = false;
+        this._loadingTimer = null;
+        this._loadingVisible = false;
     }
 
-    /**
-     * Registra un nuevo módulo
-     * @param {string} name - Nombre del módulo
-     * @param {Object} moduleDefinition - Definición del módulo con métodos init, destroy, etc.
-     */
     register(name, moduleDefinition) {
         if (this.modules.has(name)) {
             console.warn(`⚠️ Módulo "${name}" ya está registrado. Se sobrescribirá.`);
@@ -20,14 +15,10 @@ class ModuleManager {
         this.modules.set(name, {
             definition: moduleDefinition,
             instance: null,
-            state: 'unloaded' // unloaded, loading, loaded, error
+            state: 'unloaded'
         });
-        
     }
 
-    /**
-     * Carga e inicializa un módulo
-     */
     async load(moduleName) {
         const module = this.modules.get(moduleName);
         
@@ -36,35 +27,34 @@ class ModuleManager {
             return false;
         }
 
-        // Si ya está cargado, no hacer nada
         if (module.state === 'loaded' && module.instance) {
             return true;
         }
 
-        // Si está en proceso de carga, esperar
         if (module.state === 'loading') {
             return false;
         }
 
         try {
             module.state = 'loading';
+            this._scheduleLoading(moduleName);
 
-            // Destruir módulo anterior si existe
             if (this.currentModule && this.currentModule !== moduleName) {
                 await this.unload(this.currentModule);
             }
 
-            // Crear instancia del módulo
             const instance = await module.definition.init();
             
             module.instance = instance;
             module.state = 'loaded';
             this.currentModule = moduleName;
 
+            this._cancelLoading();
             return true;
 
         } catch (error) {
             module.state = 'error';
+            this._cancelLoading();
             console.error(`❌ Error al cargar módulo "${moduleName}":`, error);
             
             mostrarAlerta({
@@ -77,9 +67,6 @@ class ModuleManager {
         }
     }
 
-    /**
-     * Descarga y limpia un módulo
-     */
     async unload(moduleName) {
         const module = this.modules.get(moduleName);
         
@@ -88,8 +75,6 @@ class ModuleManager {
         }
 
         try {
-
-            // Llamar al método destroy si existe
             if (module.definition.destroy && module.instance) {
                 await module.definition.destroy(module.instance);
             }
@@ -106,22 +91,76 @@ class ModuleManager {
         }
     }
 
-    /**
-     * Recarga un módulo
-     */
     async reload(moduleName) {
         await this.unload(moduleName);
         return await this.load(moduleName);
     }
 
-    /**
-     * Obtiene la instancia de un módulo cargado
-     */
     getInstance(moduleName) {
         const module = this.modules.get(moduleName);
         return module?.instance || null;
     }
+
+    _getModuleLabel(name) {
+        var labels = {
+            'inicio': 'Cargando panel de inicio...',
+            'practicantes': 'Cargando practicantes...',
+            'asistencias': 'Cargando asistencias...',
+            'documentos': 'Cargando documentos...',
+            'reportes': 'Cargando reportes...',
+            'certificados': 'Cargando certificados...',
+            'usuarios': 'Cargando usuarios...'
+        };
+        return labels[name] || 'Cargando...';
+    }
+
+    _scheduleLoading(moduleName) {
+        this._cancelLoadingTimer();
+        var self = this;
+        this._loadingTimer = setTimeout(function() {
+            self._loadingTimer = null;
+            var el = document.getElementById('dashboardLoading');
+            var txt = document.getElementById('dashboardLoadingText');
+            if (el) {
+                if (txt) txt.textContent = self._getModuleLabel(moduleName);
+                el.classList.remove('is-hiding');
+                el.style.display = 'flex';
+                self._loadingVisible = true;
+            }
+        }, 300);
+    }
+
+    _cancelLoading() {
+        this._cancelLoadingTimer();
+        if (!this._loadingVisible) return;
+        var el = document.getElementById('dashboardLoading');
+        if (!el || el.style.display === 'none') {
+            this._loadingVisible = false;
+            return;
+        }
+        el.classList.add('is-hiding');
+        var self = this;
+        var done = false;
+        function hide() {
+            if (done) return;
+            done = true;
+            el.style.display = 'none';
+            el.classList.remove('is-hiding');
+            self._loadingVisible = false;
+        }
+        el.addEventListener('animationend', function handler() {
+            el.removeEventListener('animationend', handler);
+            hide();
+        });
+        setTimeout(hide, 350);
+    }
+
+    _cancelLoadingTimer() {
+        if (this._loadingTimer) {
+            clearTimeout(this._loadingTimer);
+            this._loadingTimer = null;
+        }
+    }
 }
 
-// Instancia global del gestor
 window.moduleManager = new ModuleManager();

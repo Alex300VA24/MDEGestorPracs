@@ -79,7 +79,7 @@
                 
                 const areas = response.data;
                 const selectFiltro = document.getElementById('filtroArea');
-                const selectEnvio = document.getElementById('areaDestino');
+                const selectEnvio = document.getElementById('areaDestinoPracticante');
                 
                 // Limpiar opciones existentes (excepto la primera)
                 if (selectFiltro) {
@@ -335,25 +335,11 @@
             const btnEnviarSolicitud = document.getElementById('btnEnviarSolicitudArea');
             addListener(btnEnviarSolicitud, 'click', () => this.abrirModalEnviarSolicitud());
 
-            const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitud');
+const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPracticante');
             addListener(btnCerrarEnvio, 'click', () => this.cerrarModalEnviarSolicitud());
 
-            const btnConfirmarEnvio = document.getElementById('btnConfirmarEnvioSolicitud');
-            addListener(btnConfirmarEnvio, 'click', () => this.enviarSolicitudArea());
-
-            // Cerrar modal de mensajes al hacer clic fuera
-            const modalMensajes = document.getElementById('modalMensajes');
-            if (modalMensajes) {
-                const handlerClickOutside = (e) => {
-                    if (e.target === modalMensajes) {
-                        this.cerrarModalMensajes();
-                    }
-                };
-                addListener(modalMensajes, 'click', handlerClickOutside);
-            }
-
             // Cerrar modal de enviar solicitud al hacer clic fuera
-            const modalEnviarSolicitud = document.getElementById('modalEnviarSolicitud');
+            const modalEnviarSolicitud = document.getElementById('modalEnviarSolicitudPracticante');
             if (modalEnviarSolicitud) {
                 const handlerClickOutside = (e) => {
                     if (e.target === modalEnviarSolicitud) {
@@ -1042,19 +1028,19 @@
     // ==================== ENVIAR SOLICITUD A ÁREA ====================
 
     abrirModalEnviarSolicitud() {
-        this.openModalGenerico('modalEnviarSolicitud');
+        this.openModalGenerico('modalEnviarSolicitudPracticante');
     }
 
     cerrarModalEnviarSolicitud() {
-        this.closeModalGenerico('modalEnviarSolicitud');
+        this.closeModalGenerico('modalEnviarSolicitudPracticante');
         const form = document.getElementById('formEnviarSolicitud');
         if (form) form.reset();
     }
 
     async enviarSolicitudArea() {
         const practicanteID = document.getElementById('practicanteEnvio')?.value;
-        const areaDestinoID = document.getElementById('areaDestino')?.value;
-        const mensaje = document.getElementById('mensajeEnvio')?.value;
+        const areaDestinoID = document.getElementById('areaDestinoPracticante')?.value;
+        const mensaje = document.getElementById('mensajeEnvioPracticante')?.value;
 
         if (!practicanteID || !areaDestinoID) {
             mostrarAlerta({
@@ -1064,7 +1050,7 @@
             return;
         }
 
-        const btnEnviar = document.getElementById('btnConfirmarEnvioSolicitud');
+        const btnEnviar = document.getElementById('btnConfirmarEnvioSolicitudPracticante');
 
         try {
             if (btnEnviar) {

@@ -5,6 +5,7 @@
 
 # Dependencies
 /vendor/
+/node_modules/
 
 # Cache directories
 /cache/

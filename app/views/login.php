@@ -17,15 +17,8 @@ $etiqueta = 'Practicante';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Sistema de Gestión de Practicantes</title>
     
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/fontawesome/css/all.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
     
@@ -112,7 +105,8 @@ $etiqueta = 'Practicante';
                         
                         <label for="cui" class="block text-sm font-medium text-slate-300 mb-2">Código único de Identificación (CUI):</label>
                         <input type="text" id="cui" maxlength="1" autocomplete="off" required
-                            class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-xl text-white text-center text-2xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all">
+                            class="w-16 h-16 mx-auto block px-0 py-3 bg-slate-700 border-2 border-slate-600 rounded-xl text-white text-center text-3xl font-bold focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all tracking-widest"
+                            inputmode="numeric" pattern="[0-9]">
                     </div>
                     
                     <div class="flex gap-3">
@@ -124,6 +118,21 @@ $etiqueta = 'Practicante';
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay loading-overlay--login" style="display:none;">
+        <div class="flex flex-col items-center gap-6">
+            <div class="loading-brand">
+                <i class="fas fa-landmark text-white text-2xl"></i>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+                <div class="loading-spinner loading-spinner--lg"></div>
+                <p id="loadingText" class="text-slate-400 text-sm font-medium">Verificando credenciales...</p>
+                <div class="loading-bar">
+                    <div class="loading-bar-inner"></div>
+                </div>
             </div>
         </div>
     </div>

@@ -247,9 +247,16 @@
 
         handleHoraManualChange(e) {
             const inputHora = document.getElementById('inputHoraManual');
+            const container = document.getElementById('horaManualContainer');
             const radiosTurno = document.querySelectorAll('input[name="turno"]');
             
             inputHora.disabled = !e.target.checked;
+            if (e.target.checked) {
+                if (container) container.classList.remove('hidden');
+            } else {
+                if (container) container.classList.add('hidden');
+                inputHora.value = '';
+            }
             
             radiosTurno.forEach(radio => {
                 radio.disabled = e.target.checked;

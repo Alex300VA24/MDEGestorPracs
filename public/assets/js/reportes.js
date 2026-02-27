@@ -39,10 +39,10 @@
                 // Configurar event listeners si hay botones de exportación
                 this.configurarEventListeners();
                 
-                // Ocultar resultados inicialmente
-                const resultadosDiv = document.getElementById('resultadosReporte');
-                if (resultadosDiv) {
-                    resultadosDiv.style.display = 'none';
+                // Ocultar modal inicialmente
+                const modalReporte = document.getElementById('modalResultadosReporte');
+                if (modalReporte) {
+                    modalReporte.classList.add('hidden');
                 }
                 
                 this.initialized = true;
@@ -82,6 +82,22 @@
             if (btnExportarExcel) addListener(btnExportarExcel, 'click', () => this.exportarExcel());
             if (btnExportarWord) addListener(btnExportarWord, 'click', () => this.exportarWord());
             if (btnImprimir) addListener(btnImprimir, 'click', () => this.imprimirReporte());
+
+            // Botón de cerrar modal de resultados
+            const btnCerrarReporte = document.getElementById('btnCerrarReporteModal');
+            if (btnCerrarReporte) {
+                addListener(btnCerrarReporte, 'click', () => this.cerrarModalResultados());
+            }
+
+            // Cerrar al hacer clic fuera del modal
+            const modalReporte = document.getElementById('modalResultadosReporte');
+            if (modalReporte) {
+                addListener(modalReporte, 'click', (e) => {
+                    if (e.target === modalReporte) {
+                        this.cerrarModalResultados();
+                    }
+                });
+            }
         }
 
         // ==================== REPORTES DE PRACTICANTES ====================
@@ -97,6 +113,7 @@
                     this.state.tipoReporteActual = 'practicantes_activos';
                     
                     this.renderizarReportePracticantes(response.data, 'practicantes-activos');
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -105,7 +122,6 @@
                 this.mostrarError('Error al generar el reporte de practicantes vigentes');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -120,6 +136,7 @@
                     this.state.tipoReporteActual = 'practicantes_completados';
                     
                     this.renderizarReportePracticantes(response.data, 'practicantes-completados');
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -128,13 +145,14 @@
                 this.mostrarError('Error al generar el reporte de prácticas completadas');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
         async generarReportePorArea() {
             try {
                 const areaID = await this.mostrarModalSeleccionArea();
+                
+                if (areaID === null || areaID === undefined) return;
                 
                 this.mostrarCargando('Generando reporte por área...');
                 
@@ -145,6 +163,7 @@
                     this.state.tipoReporteActual = 'por_area';
                     
                     this.renderizarReportePorArea(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -153,7 +172,6 @@
                 this.mostrarError('Error al generar el reporte por área');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -168,6 +186,7 @@
                     this.state.tipoReporteActual = 'por_universidad';
                     
                     this.renderizarReportePorUniversidad(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -176,7 +195,6 @@
                 this.mostrarError('Error al generar el reporte por universidad');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -201,6 +219,7 @@
                     this.state.tipoReporteActual = 'asistencia_practicante';
                     
                     this.renderizarReporteAsistenciaPracticante(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -209,13 +228,14 @@
                 this.mostrarError('Error al generar el reporte de asistencias');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
         async generarReporteAsistenciaDia() {
             try {
-                const fecha = await this.mostrarModalSeleccionFecha() || new Date().toISOString().split('T')[0];
+                const fecha = await this.mostrarModalSeleccionFecha();
+                
+                if (!fecha) return;
                 
                 this.mostrarCargando('Generando reporte del día...');
                 
@@ -226,6 +246,7 @@
                     this.state.tipoReporteActual = 'asistencia_dia';
                     
                     this.renderizarReporteAsistenciaDia(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -234,7 +255,6 @@
                 this.mostrarError('Error al generar el reporte del día');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -253,6 +273,7 @@
                     this.state.tipoReporteActual = 'asistencia_mensual';
                     
                     this.renderizarReporteAsistenciaMensual(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -261,7 +282,6 @@
                 this.mostrarError('Error al generar el reporte mensual');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -280,6 +300,7 @@
                     this.state.tipoReporteActual = 'asistencia_anual';
                     
                     this.renderizarReporteAsistenciaAnual(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -288,7 +309,6 @@
                 this.mostrarError('Error al generar el reporte anual');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -303,6 +323,7 @@
                     this.state.tipoReporteActual = 'horas_acumuladas';
                     
                     this.renderizarReporteHorasAcumuladas(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -311,7 +332,6 @@
                 this.mostrarError('Error al generar el reporte de horas acumuladas');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -328,6 +348,7 @@
                     this.state.tipoReporteActual = 'estadisticas_generales';
                     
                     this.renderizarReporteEstadisticas(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -336,7 +357,6 @@
                 this.mostrarError('Error al generar las estadísticas generales');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -351,6 +371,7 @@
                     this.state.tipoReporteActual = 'promedio_horas';
                     
                     this.renderizarReportePromedioHoras(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -359,7 +380,6 @@
                 this.mostrarError('Error al generar el reporte de promedio de horas');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -374,6 +394,7 @@
                     this.state.tipoReporteActual = 'comparativo_areas';
                     
                     this.renderizarReporteComparativoAreas(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -382,7 +403,6 @@
                 this.mostrarError('Error al generar el reporte comparativo de áreas');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
@@ -397,6 +417,7 @@
                     this.state.tipoReporteActual = 'completo';
                     
                     this.renderizarReporteCompleto(response.data);
+                    this.scrollToResultados();
                 } else {
                     this.mostrarError('Error al generar el reporte');
                 }
@@ -405,14 +426,13 @@
                 this.mostrarError('Error al generar el reporte completo');
             } finally {
                 await this.ocultarCargando();
-                this.scrollToResultados();
             }
         }
 
         // ==================== FUNCIONES DE RENDERIZADO ====================
 
         renderizarReportePracticantes(datos, idSeccion) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) {
@@ -473,11 +493,10 @@
             
             tablaDiv.innerHTML = html;
             resultadosDiv.classList.remove('hidden');
-            resultadosDiv.style.display = 'block';
         }
 
         renderizarReportePorArea(datos) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) return;
@@ -545,11 +564,10 @@
             
             tablaDiv.innerHTML = html;
             resultadosDiv.classList.remove('hidden');
-            resultadosDiv.style.display = 'block';
         }
 
         renderizarReportePorUniversidad(datos) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) return;
@@ -615,14 +633,13 @@
             
             tablaDiv.innerHTML = html;
             resultadosDiv.classList.remove('hidden');
-            resultadosDiv.style.display = 'block';
         }
 
         // Continuaré con los demás métodos de renderizado en la siguiente respuesta...
         // (Por límite de caracteres)
 
         renderizarReporteAsistenciaPracticante(datos) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) return;
@@ -680,11 +697,10 @@
             
             tablaDiv.innerHTML = html;
             resultadosDiv.classList.remove('hidden');
-            resultadosDiv.style.display = 'block';
         }
 
         renderizarReporteAsistenciaDia(datos) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) return;
@@ -738,11 +754,10 @@
             
             tablaDiv.innerHTML = html;
             resultadosDiv.classList.remove('hidden');
-            resultadosDiv.style.display = 'block';
         }
 
         renderizarReporteAsistenciaMensual(datos) {
-            const resultadosDiv = document.getElementById('resultadosReporte');
+            const resultadosDiv = document.getElementById('modalResultadosReporte');
             const tablaDiv = document.getElementById('tablaResultados');
             
             if (!tablaDiv || !resultadosDiv) return;
@@ -795,11 +810,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReporteAsistenciaAnual(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -854,11 +868,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReporteHorasAcumuladas(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -909,11 +922,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReporteEstadisticas(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -1000,11 +1012,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReportePromedioHoras(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -1055,11 +1066,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReporteComparativoAreas(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -1110,11 +1120,10 @@
         
         tablaDiv.innerHTML = html;
         resultadosDiv.classList.remove('hidden');
-        resultadosDiv.style.display = 'block';
     }
 
     renderizarReporteCompleto(datos) {
-        const resultadosDiv = document.getElementById('resultadosReporte');
+        const resultadosDiv = document.getElementById('modalResultadosReporte');
         const tablaDiv = document.getElementById('tablaResultados');
         
         if (!tablaDiv || !resultadosDiv) return;
@@ -1164,7 +1173,7 @@
         `;
         
         tablaDiv.innerHTML = html;
-        resultadosDiv.style.display = 'block';
+        resultadosDiv.classList.remove('hidden');
     }
 
     // ==================== EXPORTACIONES ====================
@@ -1386,12 +1395,14 @@
                 const { value: areaID, isConfirmed } = await Swal.fire({
                     title: 'Seleccionar Área',
                     html: `
-                        <div style="text-align: left;">
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Área (Opcional - Dejar vacío para todas)</label>
-                            <select id="swalSelectArea" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
-                                <option value="">Todas las áreas</option>
-                                ${listaAreas.map(a => `<option value="${a.AreaID}">${a.NombreArea}</option>`).join('')}
-                            </select>
+                        <div class="swal-form-container" style="text-align: left; display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                                <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Área (Opcional - Dejar vacío para todas)</label>
+                                <select id="swalSelectArea" class="swal2-select" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; background: white;">
+                                    <option value="">Todas las áreas</option>
+                                    ${listaAreas.map(a => `<option value="${a.AreaID}">${a.NombreArea}</option>`).join('')}
+                                </select>
+                            </div>
                         </div>
                     `,
                     showCancelButton: true,
@@ -1425,21 +1436,21 @@
                 const { value: formValues, isConfirmed } = await Swal.fire({
                     title: 'Seleccionar Practicante y Periodo',
                     html: `
-                        <div style="text-align: left;">
-                            <div style="margin-bottom: 1rem;">
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Practicante *</label>
-                                <select id="swalSelectPracticante" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                        <div class="swal-form-container" style="text-align: left; display: flex; flex-direction: column; gap: 1rem;">
+                            <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                                <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Practicante *</label>
+                                <select id="swalSelectPracticante" class="swal2-select" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; background: white;">
                                     <option value="">Seleccione un practicante</option>
                                     ${practicantes.data.map(p => `<option value="${p.PracticanteID}">${p.NombreCompleto}</option>`).join('')}
                                 </select>
                             </div>
-                            <div style="margin-bottom: 1rem;">
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha Inicio (Opcional)</label>
-                                <input type="date" id="swalFechaInicio" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                            <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                                <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Fecha Inicio (Opcional)</label>
+                                <input type="date" id="swalFechaInicio" class="swal2-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; margin: 0;">
                             </div>
-                            <div>
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha Fin (Opcional)</label>
-                                <input type="date" id="swalFechaFin" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                            <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                                <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Fecha Fin (Opcional)</label>
+                                <input type="date" id="swalFechaFin" class="swal2-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; margin: 0;">
                             </div>
                         </div>
                     `,
@@ -1486,9 +1497,11 @@
             const { value: fecha, isConfirmed } = await Swal.fire({
                 title: 'Seleccionar Fecha',
                 html: `
-                    <div style="text-align: left;">
-                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Fecha (Por defecto: Hoy)</label>
-                        <input type="date" id="swalInputFecha" value="${fechaActual}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                    <div class="swal-form-container" style="text-align: left; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                            <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Fecha (Por defecto: Hoy)</label>
+                            <input type="date" id="swalInputFecha" value="${fechaActual}" class="swal2-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; margin: 0;">
+                        </div>
                     </div>
                 `,
                 showCancelButton: true,
@@ -1533,16 +1546,16 @@
             const { value: formValues, isConfirmed } = await Swal.fire({
                 title: 'Seleccionar Mes y Año',
                 html: `
-                    <div style="text-align: left;">
-                        <div style="margin-bottom: 1rem;">
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Mes</label>
-                            <select id="swalSelectMes" class="swal2-select" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                    <div class="swal-form-container" style="text-align: left; display: flex; flex-direction: column; gap: 1rem;">
+                        <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                            <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Mes</label>
+                            <select id="swalSelectMes" class="swal2-select" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; background: white;">
                                 ${meses.map(m => `<option value="${m.value}" ${m.value === mesActual ? 'selected' : ''}>${m.nombre}</option>`).join('')}
                             </select>
                         </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Año</label>
-                            <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                        <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                            <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Año</label>
+                            <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; margin: 0;">
                         </div>
                     </div>
                 `,
@@ -1575,9 +1588,11 @@
             const { value: anio, isConfirmed } = await Swal.fire({
                 title: 'Seleccionar Año',
                 html: `
-                    <div style="text-align: left;">
-                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #334155;">Año</label>
-                        <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.875rem;">
+                    <div class="swal-form-container" style="text-align: left; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="swal-form-group" style="display: flex; flex-direction: column; gap: 0.375rem;">
+                            <label style="font-weight: 500; color: #334155; font-size: 0.875rem;">Año</label>
+                            <input type="number" id="swalInputAnio" value="${anioActual}" min="2020" max="${anioActual + 1}" class="swal2-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; font-size: 0.875rem; margin: 0;">
+                        </div>
                     </div>
                 `,
                 showCancelButton: true,
@@ -1673,19 +1688,30 @@
     }
 
     scrollToResultados() {
-        const resultados = document.getElementById('resultadosReporte');
-        if (resultados && resultados.style.display !== 'none') {
-            resultados.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.mostrarModalResultados();
+    }
+
+    mostrarModalResultados() {
+        const modal = document.getElementById('modalResultadosReporte');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    cerrarModalResultados() {
+        const modal = document.getElementById('modalResultadosReporte');
+        if (modal) {
+            modal.classList.add('hidden');
         }
     }
 
     // ============ API PÚBLICA ============
     
     async recargar() {
-        // Limpiar resultados si el módulo se recarga
-        const resultadosDiv = document.getElementById('resultadosReporte');
-        if (resultadosDiv) {
-            resultadosDiv.style.display = 'none';
+        // Cerrar modal de resultados si el módulo se recarga
+        const modal = document.getElementById('modalResultadosReporte');
+        if (modal) {
+            modal.classList.add('hidden');
         }
         
         this.state.datosReporteActual = null;
@@ -1725,10 +1751,10 @@
             this.state.tipoReporteActual = null;
             this.state.cargandoDesde = null;
 
-            // Ocultar resultados
-            const resultadosDiv = document.getElementById('resultadosReporte');
-            if (resultadosDiv) {
-                resultadosDiv.style.display = 'none';
+            // Ocultar modal de resultados
+            const modal = document.getElementById('modalResultadosReporte');
+            if (modal) {
+                modal.classList.add('hidden');
             }
 
             // Marcar como no inicializado

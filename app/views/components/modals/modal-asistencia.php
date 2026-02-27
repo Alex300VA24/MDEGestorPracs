@@ -33,12 +33,16 @@ function render_asistencia_modal() {
                 </div>
             </div>
 
-            <div class="hora-manual mb-6 p-4 bg-slate-50 rounded-xl">
+            <div class="hora-manual mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" id="checkHoraManual" class="w-4 h-4 text-blue-600 rounded">
-                    <span class="text-sm text-slate-700">Registrar hora manualmente</span>
+                    <span class="text-sm font-medium text-slate-700">Registrar hora manualmente</span>
                 </label>
-                <input type="time" id="inputHoraManual" step="1" disabled class="form-input mt-2 hidden">
+                <div id="horaManualContainer" class="hidden mt-3 p-3 bg-white rounded-lg border border-slate-200">
+                    <label class="form-label text-xs text-slate-500 mb-1" for="inputHoraManual">Especifique la hora de registro</label>
+                    <input type="time" id="inputHoraManual" step="1" disabled class="form-input w-full">
+                    <p class="text-xs text-slate-400 mt-1">Formato: HH:MM:SS (24 horas)</p>
+                </div>
             </div>
 
             <div id="pausasContainer" class="hidden mb-4">

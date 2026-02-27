@@ -1,61 +1,118 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const formLogin = document.getElementById('formLogin');
-    const formValidarCUI = document.getElementById('validarCUIForm');
-    const modalCUI = document.getElementById('modalValidarCUI');
-    const btnCancelarCUI = document.getElementById('btnCancelarCUI');
-    const btnLogin = document.getElementById('btnLogin');
+    var formLogin = document.getElementById('formLogin');
+    var formValidarCUI = document.getElementById('validarCUIForm');
+    var modalCUI = document.getElementById('modalValidarCUI');
+    var btnCancelarCUI = document.getElementById('btnCancelarCUI');
+    var btnLogin = document.getElementById('btnLogin');
+    var overlay = document.getElementById('loadingOverlay');
+    var loadingText = document.getElementById('loadingText');
+    var loadingTimer = null;
+    var loadingVisible = false;
 
-    // Login
+    function scheduleLoading(msg) {
+        cancelLoading();
+        loadingTimer = setTimeout(function() {
+            loadingTimer = null;
+            if (loadingText) loadingText.textContent = msg || 'Cargando...';
+            if (overlay) {
+                overlay.classList.remove('is-hiding');
+                overlay.style.display = 'flex';
+                loadingVisible = true;
+            }
+        }, 300);
+    }
+
+    function setLoadingText(msg) {
+        if (loadingText) loadingText.textContent = msg;
+    }
+
+    function cancelLoading() {
+        if (loadingTimer) {
+            clearTimeout(loadingTimer);
+            loadingTimer = null;
+        }
+        if (!loadingVisible) return;
+        if (!overlay || overlay.style.display === 'none') {
+            loadingVisible = false;
+            return;
+        }
+        overlay.classList.add('is-hiding');
+        var done = false;
+        function hide() {
+            if (done) return;
+            done = true;
+            overlay.style.display = 'none';
+            overlay.classList.remove('is-hiding');
+            loadingVisible = false;
+        }
+        overlay.addEventListener('animationend', function handler() {
+            overlay.removeEventListener('animationend', handler);
+            hide();
+        });
+        setTimeout(hide, 350);
+    }
+
+    function forceShowLoading(msg) {
+        if (loadingTimer) {
+            clearTimeout(loadingTimer);
+            loadingTimer = null;
+        }
+        if (loadingText) loadingText.textContent = msg || 'Cargando...';
+        if (overlay) {
+            overlay.classList.remove('is-hiding');
+            overlay.style.display = 'flex';
+            loadingVisible = true;
+        }
+    }
+
     formLogin.addEventListener('submit', async function(e) {
         e.preventDefault();
-        const nombreUsuario = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
+        var nombreUsuario = document.getElementById('username').value;
+        var password = document.getElementById('password').value;
 
         try {
             btnLogin.disabled = true;
-            btnLogin.textContent = 'Ingresando...';
-            
-            const response = await api.login(nombreUsuario, password);
-            
+            btnLogin.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ingresando...';
+            scheduleLoading('Verificando credenciales...');
+
+            var response = await api.login(nombreUsuario, password);
+
             if (response.success && response.data.requireCUI) {
-                // Mostrar modal de CUI
+                cancelLoading();
                 modalCUI.style.display = 'block';
                 sessionStorage.setItem('usuarioID', response.data.usuarioID);
-                //sessionStorage.setItem('areaID', response.data.area.areaID);
-                //sessionStorage.setItem('nombreArea', response.data.area.nombreArea);
+                document.getElementById('cui').focus();
             }
         } catch (error) {
+            cancelLoading();
             mostrarAlerta({tipo:'error', titulo: 'Error', mensaje:error.message });
             btnLogin.disabled = false;
-            btnLogin.textContent = 'Ingresar';
+            btnLogin.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar';
         }
     });
 
-    // Validar CUI
     formValidarCUI.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const cui = document.getElementById('cui').value;
+        var cui = document.getElementById('cui').value;
         if (!cui || cui.length < 1) {
             mostrarAlerta({tipo:'info', mensaje:'Por favor ingrese un CUI válido'});
             return;
         }
 
         try {
-            const btnConfirmar = document.getElementById('btnConfirmarCUI');
+            var btnConfirmar = document.getElementById('btnConfirmarCUI');
             btnConfirmar.disabled = true;
-            btnConfirmar.value = 'Validando...';
-            
-            usuarioID = sessionStorage.getItem('usuarioID');
-            const response = await api.validarCUI(usuarioID, cui);
+            btnConfirmar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando...';
+            scheduleLoading('Validando código CUI...');
+
+            var usuarioID = sessionStorage.getItem('usuarioID');
+            var response = await api.validarCUI(usuarioID, cui);
             if (response.success) {
-                
-                // Renovar datos del usuario desde la respuesta del servidor
+
                 if (response.data && response.data.area) {
                     sessionStorage.setItem('areaID', response.data.area.areaID);
                     sessionStorage.setItem('nombreArea', response.data.area.nombreArea);
-                } else {
-                    console.warn('⚠️ No hay datos de área en la respuesta:', response.data);
                 }
 
                 if (response.data && response.data.usuarioID) {
@@ -67,32 +124,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (response.data && response.data.nombreCargo) {
                     sessionStorage.setItem('nombreCargo', response.data.nombreCargo);
                 }
-                
-                // Limpiar la página guardada para que cargue con página por defecto en dashboard
+
+                forceShowLoading('Acceso concedido. Redirigiendo...');
                 localStorage.removeItem('currentPage');
-                window.location.href = 'dashboard';
+
+                setTimeout(function() {
+                    window.location.href = 'dashboard';
+                }, 600);
             }
         } catch (error) {
+            cancelLoading();
             mostrarAlerta({tipo:'error', titulo: 'Error', mensaje:error.message });
-            const btnConfirmar = document.getElementById('btnConfirmarCUI');
+            var btnConfirmar = document.getElementById('btnConfirmarCUI');
             btnConfirmar.disabled = false;
-            btnConfirmar.value = 'Confirmar';
+            btnConfirmar.innerHTML = 'Confirmar';
         }
     });
 
-    // Cancelar CUI
     if (btnCancelarCUI) {
         btnCancelarCUI.addEventListener('click', function() {
             if (modalCUI) {
                 modalCUI.style.display = 'none';
-            } else {
-                console.warn('No se encontró el modal con id="modalValidarCUI"');
             }
             sessionStorage.clear();
             btnLogin.disabled = false;
-            btnLogin.textContent = 'Ingresar';
+            btnLogin.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar';
         });
     }
 });
-
-

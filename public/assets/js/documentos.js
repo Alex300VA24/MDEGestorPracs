@@ -185,6 +185,10 @@
             const btnCancelarEnviar = document.getElementById('btnCancelarEnviar');
             addListener(btnCancelarEnviar, 'click', () => this.cerrarModalEnviarSolicitud());
 
+            // Cerrar modal enviar solicitud (X)
+            const btnCerrarEnviarX = document.getElementById('btnCerrarEnviarX');
+            addListener(btnCerrarEnviarX, 'click', () => this.cerrarModalEnviarSolicitud());
+
             // Botón generar carta
             const btnAbrirCarta = document.getElementById('btnGenerarCarta');
             addListener(btnAbrirCarta, 'click', () => this.abrirDialogCarta());
@@ -798,20 +802,18 @@
         // ============ MODALES ============
         
         abrirModalSubirDocumento() {
-            const modal = document.getElementById('modalSubirDocumento');
+            var modal = document.getElementById('modalSubirDocumento');
             if (modal) {
-                modal.classList.remove('hidden');
-                modal.style.display = 'flex';
+                modal.className = 'modal-overlay';
+                modal.removeAttribute('style');
                 
-                // Resetear modal
                 document.getElementById('practicanteDocumento').value = '';
                 document.getElementById('contenedorDocumentos').classList.add('hidden');
                 document.getElementById('btnGuardarDocumentos').classList.add('hidden');
                 
-                // Limpiar previews
                 TIPOS_DOCUMENTO.forEach(tipo => {
-                    const input = document.getElementById(`archivo_${tipo}`);
-                    const preview = document.getElementById(`preview_${tipo}`);
+                    var input = document.getElementById(`archivo_${tipo}`);
+                    var preview = document.getElementById(`preview_${tipo}`);
                     if (input) input.value = '';
                     if (preview) preview.innerHTML = '';
                 });
@@ -819,13 +821,25 @@
         }
 
         abrirModalEnviarSolicitud(solicitudID) {
-            document.getElementById('solicitudEnvioID').value = solicitudID;
-            this.abrirModal('modalEnviarSolicitud');
+            console.log('estoy entrando');
+            var hiddenInput = document.getElementById('solicitudEnvioID');
+            var modal = document.getElementById('modalEnviarSolicitud');
+            console.log(modal);
+            console.log(hiddenInput);
+            if (hiddenInput) hiddenInput.value = solicitudID;
+            if (modal) {
+                console.log('entra remover');
+                modal.classList.remove('hidden');
+            }
         }
 
         cerrarModalEnviarSolicitud() {
-            this.cerrarModal('modalEnviarSolicitud');
-            document.getElementById('formEnviarSolicitud').reset();
+            var modal = document.getElementById('modalEnviarSolicitud');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            var form = document.getElementById('formEnviarSolicitud');
+            if (form) form.reset();
         }
 
         abrirDialogCarta() {
@@ -856,18 +870,29 @@
         }
 
         abrirModal(id) {
-            const modal = document.getElementById(id);
+            var modal = document.getElementById(id);
             if (modal) {
-                modal.classList.remove('hidden');
-                modal.style.display = 'flex';
+                modal.className = modal.className.replace(/\bhidden\b/g, '').trim();
+                modal.removeAttribute('style');
             }
         }
 
         cerrarModal(id) {
+            var modal = document.getElementById(id);
+            if (modal) {
+                if (!modal.classList.contains('hidden')) {
+                    modal.classList.add('hidden');
+                }
+                modal.removeAttribute('style');
+            }
+        }
+        
+
+        cerrarModal(id) {
             const modal = document.getElementById(id);
             if (modal) {
-                modal.style.display = 'none';
                 modal.classList.add('hidden');
+                modal.removeAttribute('style');
             }
         }
 

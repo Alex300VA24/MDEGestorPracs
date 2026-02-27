@@ -149,21 +149,26 @@
 
             actividades.forEach(act => {
                 const itemDiv = document.createElement('div');
-                itemDiv.className = 'activity-item';
+                itemDiv.className = 'activity-item flex items-start gap-4 p-4 rounded-xl cursor-pointer';
                 
                 const tiempo = this.formatearTiempo(act.MinutosTranscurridos);
-                const colorClass = this.obtenerClaseColor(act.TipoActividad);
-                const iconoDefault = this.obtenerIconoDefault(act.TipoActividad);
+                const meta = this.obtenerMetaActividad(act.TipoActividad);
+                const icono = act.Icono || meta.icon;
                 
                 itemDiv.innerHTML = `
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center flex-shrink-0 shadow-md">
-                        <i class="fas fa-${act.Icono || iconoDefault} text-white text-sm"></i>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br ${meta.gradient} flex items-center justify-center flex-shrink-0 shadow-md">
+                        <i class="fas fa-${icono} text-white text-sm"></i>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-slate-800 mb-1">${this.escapeHtml(act.Descripcion)}</p>
-                        <small class="text-slate-400">
-                            <i class="far fa-clock"></i> Hace ${tiempo}
-                        </small>
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="far fa-clock"></i>
+                            <span>Hace ${tiempo}</span>
+                            <span class="px-2 py-0.5 rounded-lg ${meta.badgeBg} ${meta.badgeText} text-xs font-medium sm:hidden">${meta.label}</span>
+                        </div>
+                    </div>
+                    <div class="hidden sm:block flex-shrink-0">
+                        <span class="px-2.5 py-1 rounded-lg ${meta.badgeBg} ${meta.badgeText} text-xs font-medium">${meta.label}</span>
                     </div>
                 `;
                 
@@ -227,26 +232,86 @@
             return `${dias} día${dias > 1 ? 's' : ''}`;
         }
 
-        obtenerClaseColor(tipo) {
-            const colores = {
-                'INSERT': 'text-success',
-                'UPDATE': 'text-warning',
-                'DELETE': 'text-danger',
-                'LOGIN': 'text-info',
-                'LOGOUT': 'text-secondary'
+        obtenerMetaActividad(tipo) {
+            const meta = {
+                'INSERT': {
+                    gradient: 'from-emerald-400 to-emerald-600',
+                    icon: 'user-plus',
+                    label: 'Nuevo',
+                    badgeBg: 'bg-emerald-100',
+                    badgeText: 'text-emerald-700'
+                },
+                'UPDATE': {
+                    gradient: 'from-amber-400 to-orange-500',
+                    icon: 'exchange-alt',
+                    label: 'Cambio',
+                    badgeBg: 'bg-amber-100',
+                    badgeText: 'text-amber-700'
+                },
+                'DELETE': {
+                    gradient: 'from-red-400 to-red-600',
+                    icon: 'trash',
+                    label: 'Eliminado',
+                    badgeBg: 'bg-red-100',
+                    badgeText: 'text-red-700'
+                },
+                'LOGIN': {
+                    gradient: 'from-blue-400 to-blue-600',
+                    icon: 'sign-in-alt',
+                    label: 'Sesión',
+                    badgeBg: 'bg-blue-100',
+                    badgeText: 'text-blue-700'
+                },
+                'LOGOUT': {
+                    gradient: 'from-slate-400 to-slate-600',
+                    icon: 'sign-out-alt',
+                    label: 'Cierre',
+                    badgeBg: 'bg-slate-100',
+                    badgeText: 'text-slate-700'
+                },
+                'ASISTENCIA': {
+                    gradient: 'from-cyan-400 to-cyan-600',
+                    icon: 'clipboard-check',
+                    label: 'Asistencia',
+                    badgeBg: 'bg-cyan-100',
+                    badgeText: 'text-cyan-700'
+                },
+                'SOLICITUD': {
+                    gradient: 'from-purple-400 to-purple-600',
+                    icon: 'file-signature',
+                    label: 'Solicitud',
+                    badgeBg: 'bg-purple-100',
+                    badgeText: 'text-purple-700'
+                },
+                'DOCUMENTO': {
+                    gradient: 'from-amber-400 to-amber-600',
+                    icon: 'file-alt',
+                    label: 'Documento',
+                    badgeBg: 'bg-amber-100',
+                    badgeText: 'text-amber-700'
+                },
+                'CERTIFICADO': {
+                    gradient: 'from-indigo-400 to-indigo-600',
+                    icon: 'certificate',
+                    label: 'Certificado',
+                    badgeBg: 'bg-indigo-100',
+                    badgeText: 'text-indigo-700'
+                },
+                'APROBACION': {
+                    gradient: 'from-teal-400 to-teal-600',
+                    icon: 'check-double',
+                    label: 'Aprobación',
+                    badgeBg: 'bg-teal-100',
+                    badgeText: 'text-teal-700'
+                }
             };
-            return colores[tipo] || 'text-info';
-        }
-
-        obtenerIconoDefault(tipo) {
-            const iconos = {
-                'INSERT': 'plus-circle',
-                'UPDATE': 'edit',
-                'DELETE': 'trash',
-                'LOGIN': 'sign-in-alt',
-                'LOGOUT': 'sign-out-alt'
+            return meta[tipo] || {
+                gradient: 'from-slate-400 to-slate-600',
+                icon: 'circle',
+                label: 'Actividad',
+                badgeBg: 'bg-slate-100',
+                badgeText: 'text-slate-700'
             };
-            return iconos[tipo] || 'circle';
         }
 
         escapeHtml(text) {

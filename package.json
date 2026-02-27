@@ -1,0 +1,33 @@
+{
+  "name": "mdegestorpracs",
+  "version": "1.0.0",
+  "description": "El **Gestor de Practicantes** es una aplicación diseñada para gestionar de manera eficiente los practicantes en una organización. Incluye funcionalidades como:\r - Gestión de usuarios y roles.\r - Registro de asistencias.\r - Generación de reportes y certificados.\r - Seguridad avanzada con validación de entradas, hashing de contraseñas y protección contra ataques comunes.",
+  "main": "tailwind.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "css:build": "npx tailwindcss -i ./src/css/main.css -o ./public/assets/css/main.css --minify",
+    "css:watch": "npx tailwindcss -i ./src/css/main.css -o ./public/assets/css/main.css --watch",
+    "build": "npm run css:build",
+    "dev": "npm run css:watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alex300VA24/MDEGestorPracs.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Alex300VA24/MDEGestorPracs/issues"
+  },
+  "homepage": "https://github.com/Alex300VA24/MDEGestorPracs#readme",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.8"
+  }
+}

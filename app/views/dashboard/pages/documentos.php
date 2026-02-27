@@ -116,7 +116,7 @@
             <h3 class="text-white text-lg font-bold flex items-center gap-2">
                 <i class="fas fa-paper-plane"></i> Enviar Solicitud a Área
             </h3>
-            <button id="btnCancelarEnviar" class="text-white/80 hover:text-white text-2xl leading-none transition-colors">&times;</button>
+            <button id="btnCerrarEnviarX" class="text-white/80 hover:text-white text-2xl leading-none transition-colors">&times;</button>
         </div>
         
         <div class="p-6">

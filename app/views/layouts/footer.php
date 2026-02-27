@@ -80,14 +80,14 @@ document.addEventListener('click', (e) => {
         const modal = e.target.closest('.modal-overlay');
         if (modal) {
             modal.classList.add('hidden');
-            modal.style.display = 'none';
+            modal.removeAttribute('style');
         }
     }
     
     // Close modal when clicking outside modal-content
     if (e.target.classList.contains('modal-overlay')) {
         e.target.classList.add('hidden');
-        e.target.style.display = 'none';
+        e.target.removeAttribute('style');
     }
 });
 
@@ -97,7 +97,7 @@ document.addEventListener('keydown', (e) => {
         const modals = document.querySelectorAll('.modal-overlay:not(.hidden)');
         modals.forEach(modal => {
             modal.classList.add('hidden');
-            modal.style.display = 'none';
+            modal.removeAttribute('style');
         });
     }
 });

@@ -13,6 +13,19 @@ $permisos = Permisos::obtenerPermisos($cargoID);
 <div class="flex min-h-screen bg-slate-50" id="dashboardContainer">
     <?php include __DIR__ . "/../layouts/sidebar.php"; ?>
 
+    <div id="dashboardLoading" class="loading-overlay loading-overlay--dashboard" style="display:none;">
+        <div class="flex flex-col items-center gap-5">
+            <div class="loading-brand">
+                <i class="fas fa-landmark text-white text-xl"></i>
+            </div>
+            <div class="loading-spinner loading-spinner--lg"></div>
+            <p id="dashboardLoadingText" class="text-slate-500 text-sm font-medium">Cargando...</p>
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
     <main id="main-content" class="flex-1 transition-all duration-300 min-h-screen p-4 md:p-6 lg:p-8 overflow-y-auto">
         
         <?php if (in_array('inicio', $permisos)): ?>
