@@ -39,7 +39,10 @@
         asistenciaActual: null,
         pausaActivaInicio: null,
         eventListeners: [],
-        asistenciasCache: null
+        asistenciasCache: null,
+        paginaActual: 1,
+        registrosPorPagina: 10,
+        totalRegistros: 0
     };
 
     // ==================== CLASE PRINCIPAL DEL MÓDULO ====================
@@ -59,8 +62,8 @@
             }
 
             try {
-                // Inicializar modal
-                this.inicializarModal();
+                // NO inicializar modal aquí - se verificará cuando se abra
+                // El modal se renderiza dinámicamente con el contenido de la página
                 
                 // Cargar datos iniciales
                 await this.cargarAsistencias();
@@ -70,6 +73,8 @@
                 
                 // Marcar como inicializado
                 this.initialized = true;
+                
+                console.log('✓ Módulo Asistencias inicializado');
                 
                 return this;
                 
@@ -109,8 +114,11 @@
                 }
 
                 this.state.asistenciasCache = response.data;
+                this.state.totalRegistros = response.data.length;
+                this.state.paginaActual = 1;
                 this.renderizarTablaAsistencias(response.data);
                 this.actualizarStats(response.data);
+                this.renderizarPaginacion();
 
             } catch (error) {
                 console.error('❌ Error al cargar asistencias:', error);
@@ -143,7 +151,12 @@
                 return;
             }
 
-            asistencias.forEach(row => {
+            // Aplicar paginación
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
+            const fin = inicio + this.state.registrosPorPagina;
+            const datosPaginados = asistencias.slice(inicio, fin);
+            
+            datosPaginados.forEach(row => {
                 const tr = document.createElement('tr');
 
                 let duracion = '-';
@@ -195,16 +208,51 @@
             });
         }
 
-        // ============ INICIALIZAR MODAL ============
+        // ============ PAGINACIÓN ============
         
-        inicializarModal() {
-            if (document.getElementById('modalAsistencia')) {
-                return;
+        renderizarPaginacion() {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            const infoDiv = document.getElementById('infoPaginacionAsistencias');
+            const controlesDiv = document.getElementById('controlesPaginacionAsistencias');
+            
+            if (!infoDiv || !controlesDiv) return;
+            
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
+            const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
+            infoDiv.textContent = `Mostrando ${inicio}-${fin} de ${this.state.totalRegistros} registros`;
+            
+            let html = '';
+            
+            html += `<button class="pagination-btn" onclick="asistenciasModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+            
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="asistenciasModule.irPagina(${i})">${i}</button>`;
+                } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
+                    html += `<span class="pagination-ellipsis">...</span>`;
+                }
             }
             
-            console.log('Modal de asistencia debe estar cargado desde el template PHP');
+            html += `<button class="pagination-btn" onclick="asistenciasModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+            
+            controlesDiv.innerHTML = html;
         }
 
+        irPagina(pagina) {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            if (pagina < 1 || pagina > totalPaginas) return;
+            
+            this.state.paginaActual = pagina;
+            this.renderizarTablaAsistencias(this.state.asistenciasCache);
+            this.renderizarPaginacion();
+        }
+
+        // ============ INICIALIZAR MODAL ============
+        
         // ============ EVENT LISTENERS ============
         
         configurarEventListeners() {
@@ -286,6 +334,8 @@
         // ============ ABRIR MODAL ============
         
         async abrirModalAsistencia(practicanteID, nombreCompleto, fecha, fechaInicioPracticas = '') {
+            console.log('🚀 abrirModalAsistencia llamado:', { practicanteID, nombreCompleto, fecha });
+            
             try {
                 if (fecha && !this.esHoy(fecha)) {
                     mostrarAlerta({
@@ -314,11 +364,41 @@
                     }
                 }
 
+                // Verificar que el modal existe
+                console.log('🔍 Buscando modal de asistencia...');
+                const modal = document.getElementById('modalAsistencia');
+                console.log('📍 Modal encontrado:', modal ? 'SÍ' : 'NO');
+                
+                if (modal) {
+                    console.log('📋 Estado del modal:', {
+                        display: modal.style.display,
+                        classList: Array.from(modal.classList),
+                        hidden: modal.classList.contains('hidden')
+                    });
+                }
+                
+                if (!modal) {
+                    console.error('❌ Modal de asistencia no encontrado en el DOM');
+                    mostrarAlerta({
+                        tipo: 'error',
+                        titulo: 'Error',
+                        mensaje: 'No se pudo cargar el modal de asistencia. Por favor, recargue la página.'
+                    });
+                    return;
+                }
+                
+                // Asegurar que el modal esté en un estado limpio
+                // (el ModalManager puede haberlo cerrado previamente)
+                modal.classList.remove('hidden');
+                modal.style.display = 'none'; // Lo ocultamos primero para luego mostrarlo correctamente
+
                 // Resetear estado anterior
                 this.resetearEstadoModal();
                 
-                const modal = document.getElementById('modalAsistencia');
-                document.getElementById('nombrePracticante').textContent = nombreCompleto;
+                const nombrePracticanteEl = document.getElementById('nombrePracticante');
+                if (nombrePracticanteEl) {
+                    nombrePracticanteEl.textContent = nombreCompleto;
+                }
                 
                 // Obtener datos desde la API
                 const response = await api.obtenerAsistenciaCompleta(practicanteID);
@@ -335,6 +415,7 @@
                         pausaID: null,
                         pausas: []
                     };
+                    modal.classList.remove('hidden');
                     modal.style.display = 'block';
                     return;
                 }
@@ -358,22 +439,34 @@
                 } else if (datosAsistencia.HoraEntrada && !datosAsistencia.HoraSalida) {
                     this.mostrarModoSalida(datosAsistencia);
                 } else {
-                    document.getElementById('estadoActual').textContent = 'Asistencia ya registrada para hoy';
-                    document.getElementById('btnRegistrarEntrada').style.display = 'none';
-                    document.getElementById('btnRegistrarSalida').style.display = 'none';
-                    document.getElementById('btnPausa').style.display = 'none';
-                    document.getElementById('cronometro').textContent = this.calcularDuracionConPausas(datosAsistencia);
-                    document.querySelector('.turno-selector').style.display = 'none';
-                    document.querySelector('.hora-manual').style.display = 'none';
+                    const estadoActualEl = document.getElementById('estadoActual');
+                    const btnEntrada = document.getElementById('btnRegistrarEntrada');
+                    const btnSalida = document.getElementById('btnRegistrarSalida');
+                    const btnPausa = document.getElementById('btnPausa');
+                    const cronometro = document.getElementById('cronometro');
+                    const turnoSelector = document.querySelector('.turno-selector');
+                    const horaManual = document.querySelector('.hora-manual');
+                    
+                    if (estadoActualEl) estadoActualEl.textContent = 'Asistencia ya registrada para hoy';
+                    if (btnEntrada) btnEntrada.style.display = 'none';
+                    if (btnSalida) btnSalida.style.display = 'none';
+                    if (btnPausa) btnPausa.style.display = 'none';
+                    if (cronometro) cronometro.textContent = this.calcularDuracionConPausas(datosAsistencia);
+                    if (turnoSelector) turnoSelector.style.display = 'none';
+                    if (horaManual) horaManual.style.display = 'none';
                 }
 
+                modal.classList.remove('hidden');
                 modal.style.display = 'block';
+                
+                console.log('✅ Modal de asistencia abierto correctamente');
 
             } catch (error) {
+                console.error('❌ Error al abrir modal de asistencia:', error);
                 mostrarAlerta({
                     tipo: 'error',
                     titulo: 'Error',
-                    mensaje: 'Error al cargar información de asistencia'
+                    mensaje: 'Error al cargar información de asistencia: ' + (error.message || 'Error desconocido')
                 });
             }
         }
@@ -931,9 +1024,31 @@
         // ============ API PÚBLICA ============
         
         async recargar() {
+            this.resetState();
             if (this.initialized) {
                 await this.cargarAsistencias();
             }
+        }
+
+        resetState() {
+            this.state.paginaActual = 1;
+            this.state.totalRegistros = 0;
+            this.state.asistenciasCache = null;
+            
+            const presentesEl = document.getElementById('presentesHoy');
+            const ausentesEl = document.getElementById('ausentesHoy');
+            if (presentesEl) presentesEl.textContent = '0';
+            if (ausentesEl) ausentesEl.textContent = '0';
+            
+            const tbody = document.getElementById('tableAsistenciasBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">Cargando...</td></tr>';
+            }
+            
+            const infoDiv = document.getElementById('infoPaginacionAsistencias');
+            const controlesDiv = document.getElementById('controlesPaginacionAsistencias');
+            if (infoDiv) infoDiv.textContent = 'Mostrando 0-0 de 0 registros';
+            if (controlesDiv) controlesDiv.innerHTML = '';
         }
 
         obtenerAsistencias() {

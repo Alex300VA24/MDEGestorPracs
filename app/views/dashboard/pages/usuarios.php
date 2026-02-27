@@ -129,6 +129,10 @@
                 </tbody>
             </table>
         </div>
+        <div class="pagination-container" id="paginacionUsuarios">
+            <div class="pagination-info" id="infoPaginacionUsuarios"></div>
+            <div class="pagination-controls" id="controlesPaginacionUsuarios"></div>
+        </div>
     </div>
 </div>
 

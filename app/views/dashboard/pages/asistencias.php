@@ -84,6 +84,10 @@ require_once __DIR__ . '/../../components/modals/modal-asistencia.php';
                 </tbody>
             </table>
         </div>
+        <div class="pagination-container" id="paginacionAsistencias">
+            <div class="pagination-info" id="infoPaginacionAsistencias"></div>
+            <div class="pagination-controls" id="controlesPaginacionAsistencias"></div>
+        </div>
     </div>
 </div>
 

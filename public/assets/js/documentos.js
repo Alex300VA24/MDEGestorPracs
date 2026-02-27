@@ -179,7 +179,12 @@
 
             // Formulario de enviar solicitud
             const formEnviar = document.getElementById('formEnviarSolicitud');
-            addListener(formEnviar, 'submit', (e) => this.handleEnviarSolicitud(e));
+            if (formEnviar) {
+                addListener(formEnviar, 'submit', (e) => this.handleEnviarSolicitud(e));
+                console.log('✓ Event listener de formEnviarSolicitud configurado');
+            } else {
+                console.warn('⚠️ Formulario formEnviarSolicitud no encontrado al inicializar');
+            }
 
             // Cerrar modal enviar solicitud cancelar
             const btnCancelarEnviar = document.getElementById('btnCancelarEnviar');
@@ -529,10 +534,13 @@
         
         async handleEnviarSolicitud(e) {
             e.preventDefault();
+            e.stopPropagation();
+
+            console.log('📤 Iniciando envío de solicitud...');
 
             if (this.state.enviandoSolicitud) {
                 console.warn('⚠️ Ya hay una solicitud en proceso');
-                return;
+                return false;
             }
 
             const btn = document.getElementById('btnEnviarSolicitud');
@@ -541,20 +549,53 @@
             const contenido = document.getElementById('mensajeSolicitud').value;
             const remitenteAreaID = sessionStorage.getItem('areaID') || 1;
 
+            console.log('📋 Datos del formulario:', {
+                solicitudID,
+                destinatarioAreaID,
+                contenido,
+                remitenteAreaID
+            });
+
+            if (!destinatarioAreaID) {
+                mostrarAlerta({
+                    tipo: 'warning',
+                    titulo: 'Campo requerido',
+                    mensaje: 'Por favor seleccione un área destino'
+                });
+                return false;
+            }
+
+            if (!solicitudID) {
+                mostrarAlerta({
+                    tipo: 'warning',
+                    titulo: 'Error',
+                    mensaje: 'No se ha seleccionado una solicitud válida'
+                });
+                return false;
+            }
+
             try {
                 this.state.enviandoSolicitud = true;
                 
-                const result = await ejecutarUnaVez(btn, async () => {
-                    const response = await api.enviarSolicitudArea({
-                        solicitudID: parseInt(solicitudID),
-                        remitenteAreaID: parseInt(remitenteAreaID),
-                        destinatarioAreaID: parseInt(destinatarioAreaID),
-                        contenido
-                    });
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+                }
 
-                    if (!response.success) throw new Error(response.message);
-                    return response;
+                console.log('🚀 Enviando solicitud a la API...');
+                
+                const response = await api.enviarSolicitudArea({
+                    solicitudID: parseInt(solicitudID),
+                    remitenteAreaID: parseInt(remitenteAreaID),
+                    destinatarioAreaID: parseInt(destinatarioAreaID),
+                    contenido: contenido || ''
                 });
+
+                console.log('📥 Respuesta de la API:', response);
+
+                if (!response.success) {
+                    throw new Error(response.message || 'Error al enviar la solicitud');
+                }
 
                 mostrarAlerta({
                     tipo: 'success',
@@ -580,11 +621,17 @@
                 mostrarAlerta({
                     tipo: 'error',
                     titulo: 'Error al enviar solicitud',
-                    mensaje: error.message
+                    mensaje: error.message || 'Error desconocido al enviar la solicitud'
                 });
             } finally {
                 this.state.enviandoSolicitud = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar';
+                }
             }
+
+            return false;
         }
 
         // ============ RENDER DOCUMENTOS ============
@@ -821,25 +868,66 @@
         }
 
         abrirModalEnviarSolicitud(solicitudID) {
-            console.log('estoy entrando');
-            var hiddenInput = document.getElementById('solicitudEnvioID');
-            var modal = document.getElementById('modalEnviarSolicitud');
-            console.log(modal);
-            console.log(hiddenInput);
-            if (hiddenInput) hiddenInput.value = solicitudID;
+            console.log('📂 Abriendo modal de enviar solicitud con ID:', solicitudID);
+            
+            const hiddenInput = document.getElementById('solicitudEnvioID');
+            const modal = document.getElementById('modalEnviarSolicitud');
+            const areaDestino = document.getElementById('areaDestino');
+            const mensajeSolicitud = document.getElementById('mensajeSolicitud');
+            
+            if (!solicitudID) {
+                console.error('❌ No se proporcionó solicitudID');
+                mostrarAlerta({
+                    tipo: 'error',
+                    titulo: 'Error',
+                    mensaje: 'No se pudo identificar la solicitud'
+                });
+                return;
+            }
+            
+            if (hiddenInput) {
+                hiddenInput.value = solicitudID;
+                console.log('✓ SolicitudID configurado:', hiddenInput.value);
+            } else {
+                console.error('❌ Campo solicitudEnvioID no encontrado');
+            }
+            
+            // Resetear campos
+            if (areaDestino) areaDestino.value = '';
+            if (mensajeSolicitud) mensajeSolicitud.value = '';
+            
             if (modal) {
-                console.log('entra remover');
                 modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                console.log('✓ Modal abierto');
+            } else {
+                console.error('❌ Modal modalEnviarSolicitud no encontrado');
             }
         }
 
         cerrarModalEnviarSolicitud() {
-            var modal = document.getElementById('modalEnviarSolicitud');
+            const modal = document.getElementById('modalEnviarSolicitud');
             if (modal) {
                 modal.classList.add('hidden');
+                modal.style.display = 'none';
             }
-            var form = document.getElementById('formEnviarSolicitud');
-            if (form) form.reset();
+            
+            // Resetear formulario
+            const form = document.getElementById('formEnviarSolicitud');
+            if (form) {
+                form.reset();
+            }
+            
+            // Limpiar campos específicos
+            const solicitudEnvioID = document.getElementById('solicitudEnvioID');
+            const areaDestino = document.getElementById('areaDestino');
+            const mensajeSolicitud = document.getElementById('mensajeSolicitud');
+            
+            if (solicitudEnvioID) solicitudEnvioID.value = '';
+            if (areaDestino) areaDestino.value = '';
+            if (mensajeSolicitud) mensajeSolicitud.value = '';
+            
+            console.log('✓ Modal de enviar solicitud cerrado y limpiado');
         }
 
         abrirDialogCarta() {

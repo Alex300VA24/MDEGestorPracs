@@ -12,7 +12,10 @@
         intervalos: [],
         timeouts: [],
         practicantesCache: null,
-        lastFetchTime: null
+        lastFetchTime: null,
+        paginaActual: 1,
+        registrosPorPagina: 10,
+        totalRegistros: 0
     };
 
     class PracticantesModule {
@@ -134,14 +137,67 @@
                 const practicantes = response.data || [];
 
                 this.state.practicantesCache = practicantes;
+                this.state.totalRegistros = practicantes.length;
                 this.state.lastFetchTime = ahora;
 
+                // Resetear a página 1 al cargar nuevos datos
+                this.state.paginaActual = 1;
+                
                 this.renderizarTablaPracticantes(practicantes);
+                this.renderizarPaginacion();
             } catch (error) {
                 console.error('❌ Error al cargar practicantes:', error);
                 this.mostrarErrorTabla();
                 throw error;
             }
+        }
+
+        // ============ PAGINACIÓN ============
+        
+        renderizarPaginacion() {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            const infoDiv = document.getElementById('infoPaginacionPracticantes');
+            const controlesDiv = document.getElementById('controlesPaginacionPracticantes');
+            
+            if (!infoDiv || !controlesDiv) return;
+            
+            // Info de registros
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
+            const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
+            infoDiv.textContent = `Mostrando ${inicio}-${fin} de ${this.state.totalRegistros} registros`;
+            
+            // Controles
+            let html = '';
+            
+            // Botón anterior
+            html += `<button class="pagination-btn" onclick="practicantesModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+            
+            // Números de página
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="practicantesModule.irPagina(${i})">${i}</button>`;
+                } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
+                    html += `<span class="pagination-ellipsis">...</span>`;
+                }
+            }
+            
+            // Botón siguiente
+            html += `<button class="pagination-btn" onclick="practicantesModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+            
+            controlesDiv.innerHTML = html;
+        }
+
+        irPagina(pagina) {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            if (pagina < 1 || pagina > totalPaginas) return;
+            
+            this.state.paginaActual = pagina;
+            this.renderizarTablaPracticantes(this.state.practicantesCache);
+            this.renderizarPaginacion();
         }
 
         // ============ RENDERIZAR TABLA ============
@@ -179,7 +235,12 @@
                 return;
             }
 
-            practicantesFiltrados.forEach(p => {
+            // Aplicar paginación
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
+            const fin = inicio + this.state.registrosPorPagina;
+            const practicantesPaginados = practicantesFiltrados.slice(inicio, fin);
+
+            practicantesPaginados.forEach(p => {
                 const fila = this.crearFilaPracticante(p, esRRHH, nombreArea);
                 tbody.appendChild(fila);
             });
@@ -296,6 +357,9 @@
 
             const btnCerrarMensajes = document.getElementById('btnCerrarMensajes');
             addListener(btnCerrarMensajes, 'click', () => this.cerrarModalMensajes());
+
+            const btnCerrarMensajesFooter = document.getElementById('btnCerrarMensajesFooter');
+            addListener(btnCerrarMensajesFooter, 'click', () => this.cerrarModalMensajes());
 
 
 
@@ -417,7 +481,11 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                 const response = await api.filtrarPracticantes(filtros);
 
                 if (response.success) {
-                    this.renderizarTablaPracticantes(response.data);
+                    this.state.practicantesCache = response.data || [];
+                    this.state.totalRegistros = this.state.practicantesCache.length;
+                    this.state.paginaActual = 1;
+                    this.renderizarTablaPracticantes(this.state.practicantesCache);
+                    this.renderizarPaginacion();
                 } else {
                     mostrarAlerta({
                         tipo: 'error',
@@ -1307,6 +1375,12 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
     async destroy() {
 
         try {
+            // Cerrar todos los modales antes de destruir el módulo
+            this.closeModalGenerico('modalMensajes');
+            this.closeModalGenerico('modalEnviarSolicitudPracticante');
+            this.closeModalGenerico('modalAceptarPracticante');
+            this.closeModalGenerico('PracticanteModal');
+            
             this.state.eventListeners.forEach(({ element, event, handler, options }) => {
                 if (element) {
                     element.removeEventListener(event, handler, options);

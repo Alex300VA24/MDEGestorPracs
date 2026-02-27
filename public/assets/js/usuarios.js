@@ -12,7 +12,10 @@
         usuariosData: [],
         usuarioEditando: null,
         eventListeners: [],
-        areasCache: null
+        areasCache: null,
+        paginaActual: 1,
+        registrosPorPagina: 10,
+        totalRegistros: 0
     };
 
     // ==================== CLASE PRINCIPAL DEL MÓDULO ====================
@@ -100,8 +103,11 @@
                 }
                 
                 this.state.usuariosData = response.data;
+                this.state.totalRegistros = response.data.length;
+                this.state.paginaActual = 1;
                 this.mostrarUsuarios(response.data);
                 this.actualizarEstadisticas(response.data);
+                this.renderizarPaginacion();
                 
             } catch (error) {
                 console.error('❌ Error al cargar usuarios:', error);
@@ -131,6 +137,49 @@
             }
         }
 
+        // ============ PAGINACIÓN ============
+        
+        renderizarPaginacion() {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            const infoDiv = document.getElementById('infoPaginacionUsuarios');
+            const controlesDiv = document.getElementById('controlesPaginacionUsuarios');
+            
+            if (!infoDiv || !controlesDiv) return;
+            
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
+            const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
+            infoDiv.textContent = `Mostrando ${inicio}-${fin} de ${this.state.totalRegistros} registros`;
+            
+            let html = '';
+            
+            html += `<button class="pagination-btn" onclick="usuariosModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+            
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="usuariosModule.irPagina(${i})">${i}</button>`;
+                } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
+                    html += `<span class="pagination-ellipsis">...</span>`;
+                }
+            }
+            
+            html += `<button class="pagination-btn" onclick="usuariosModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+            
+            controlesDiv.innerHTML = html;
+        }
+
+        irPagina(pagina) {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            if (pagina < 1 || pagina > totalPaginas) return;
+            
+            this.state.paginaActual = pagina;
+            this.mostrarUsuarios(this.state.usuariosData);
+            this.renderizarPaginacion();
+        }
+
         // ============ MOSTRAR USUARIOS ============
         
         mostrarUsuarios(usuarios) {
@@ -155,7 +204,11 @@
                 return;
             }
             
-            tbody.innerHTML = usuarios.map(usuario => {
+            // Aplicar paginación
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
+            const fin = inicio + this.state.registrosPorPagina;
+            
+            tbody.innerHTML = usuarios.slice(inicio, fin).map(usuario => {
                 const estadoBadge = parseInt(usuario.Activo) 
                     ? '<span class="badge badge-success"><i class="fas fa-check"></i> Activo</span>'
                     : '<span class="badge badge-danger"><i class="fas fa-times"></i> Inactivo</span>';
@@ -407,8 +460,13 @@
                 return cumpleTexto && cumpleRol && cumpleArea;
             });
             
+            // Actualizar el total de registros y resetear a página 1
+            this.state.totalRegistros = usuariosFiltrados.length;
+            this.state.paginaActual = 1;
+            
             this.mostrarUsuarios(usuariosFiltrados);
             this.actualizarEstadisticas(usuariosFiltrados);
+            this.renderizarPaginacion();
         }
 
         obtenerNombreCargo(valor) {

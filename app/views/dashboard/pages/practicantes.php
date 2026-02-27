@@ -72,6 +72,10 @@ require_once __DIR__ . '/../../components/modals/modal-mensajes.php';
                 </tbody>
             </table>
         </div>
+        <div class="pagination-container" id="paginacionPracticantes">
+            <div class="pagination-info" id="infoPaginacionPracticantes"></div>
+            <div class="pagination-controls" id="controlesPaginacionPracticantes"></div>
+        </div>
     </div>
 </div>
 

@@ -27,10 +27,6 @@ class ModuleManager {
             return false;
         }
 
-        if (module.state === 'loaded' && module.instance) {
-            return true;
-        }
-
         if (module.state === 'loading') {
             return false;
         }
@@ -41,6 +37,13 @@ class ModuleManager {
 
             if (this.currentModule && this.currentModule !== moduleName) {
                 await this.unload(this.currentModule);
+            }
+
+            if (module.state === 'loaded' && module.instance && module.instance.recargar) {
+                await module.instance.recargar();
+                this._cancelLoading();
+                this.currentModule = moduleName;
+                return true;
             }
 
             const instance = await module.definition.init();
