@@ -181,93 +181,105 @@ class CertificadoService extends BaseService {
         $section = $phpWord->addSection([
             'marginLeft' => Converter::cmToTwip(2.5),
             'marginRight' => Converter::cmToTwip(2.5),
-            'marginTop' => Converter::cmToTwip(2),
-            'marginBottom' => Converter::cmToTwip(2)
+            'marginTop' => Converter::cmToTwip(5.5),  // ← Espacio para membrete (5.5 cm)
+            'marginBottom' => Converter::cmToTwip(2.5)
         ]);
 
-        // Título
+        // ==================== ENCABEZADO ====================
         $section->addText(
-            'EL GERENTE DE RECURSOS HUMANOS DE LA MUNICIPALIDAD DISTRITAL DE LA ESPERANZA, QUE SUSCRIBE:',
+            'EL GERENTE DE RECURSOS HUMANOS DE LA',
             ['bold' => true, 'size' => 11],
-            ['alignment' => 'center', 'spaceAfter' => 300]
+            ['alignment' => 'center', 'spaceAfter' => 0]
         );
-
-        // CERTIFICA
+        
         $section->addText(
-            'CERTIFICA:',
-            ['bold' => true, 'size' => 26, 'underline' => 'single'],
+            'MUNICIPALIDAD DISTRITAL DE LA ESPERANZA',
+            ['bold' => true, 'size' => 11],
+            ['alignment' => 'center', 'spaceAfter' => 0]
+        );
+        
+        $section->addText(
+            'QUE SUSCRIBE:',
+            ['bold' => true, 'size' => 11],
             ['alignment' => 'center', 'spaceAfter' => 400]
         );
 
-        // Datos del practicante
+        // ==================== CERTIFICA ====================
+        $section->addText(
+            'CERTIFICA:',
+            ['bold' => true, 'size' => 28, 'underline' => 'single'],
+            ['alignment' => 'center', 'spaceAfter' => 500]
+        );
+
+        // ==================== DATOS DEL PRACTICANTE ====================
         $tratamiento = ($info['Genero'] === 'F') ? 'la SRTA.' : 'el SR.';
         $nombreCompleto = strtoupper($info['NombreCompleto']);
         $carrera = strtoupper($info['Carrera']);
         $universidad = strtoupper($info['Universidad']);
         $area = strtoupper($info['Area'] ?: 'ADMINISTRACIÓN GENERAL');
 
-        // Texto principal
-        $textoPrincipal = "Que, {$tratamiento} {$nombreCompleto} identificado con DNI N° {$info['DNI']} " .
-                         "estudiante de la Carrera Profesional de {$carrera} en la {$universidad} " .
-                         "ha realizado su Voluntariado Municipal en la {$area} en la Municipalidad " .
-                         "Distrital de la Esperanza (RUC N° 20164091547).";
+        // Texto principal con mejor formato
+        $textoPrincipal = "Que, {$tratamiento} {$nombreCompleto}, identificado(a) con DNI N° {$info['DNI']}, " .
+                         "estudiante de la Carrera Profesional de {$carrera} en la {$universidad}, " .
+                         "ha realizado su Voluntariado Municipal en la {$area} de la Municipalidad " .
+                         "Distrital de La Esperanza (RUC N° 20164091547).";
 
         $section->addText(
             $textoPrincipal,
             ['size' => 11],
-            ['alignment' => 'both', 'spaceAfter' => 500, 'indentation' => ['firstLine' => Converter::cmToTwip(1)]]
+            ['alignment' => 'both', 'spaceAfter' => 600, 'indentation' => ['firstLine' => Converter::cmToTwip(1)]]
         );
 
-        // MODALIDAD PRESENCIAL
+        // ==================== MODALIDAD ====================
         $section->addText(
             'MODALIDAD PRESENCIAL',
-            ['bold' => true, 'size' => 11],
-            ['alignment' => 'left', 'spaceAfter' => 120]
+            ['bold' => true, 'size' => 11, 'underline' => 'single'],
+            ['alignment' => 'left', 'spaceAfter' => 240]
         );
 
-        // Fechas y horas
+        // ==================== FECHAS Y HORAS ====================
         $fechaInicio = $this->formatearFechaLarga($info['FechaEntrada']);
         $fechaTermino = $this->formatearFechaLarga($info['UltimaAsistencia']);
 
         $section->addText(
-            "INICIO             :  {$fechaInicio}",
+            "INICIO                    :  {$fechaInicio}",
             ['bold' => true, 'size' => 11],
-            ['alignment' => 'left', 'spaceAfter' => 40]
+            ['alignment' => 'left', 'spaceAfter' => 120]
         );
 
         $section->addText(
-            "TÉRMINO      :  {$fechaTermino}",
+            "TÉRMINO             :  {$fechaTermino}",
             ['bold' => true, 'size' => 11],
-            ['alignment' => 'left', 'spaceAfter' => 200]
+            ['alignment' => 'left', 'spaceAfter' => 300]
         );
 
         $section->addText(
-            "HORAS            : {$info['TotalHoras']}",
+            "TOTAL HORAS      :  {$info['TotalHoras']} horas",
             ['bold' => true, 'size' => 11],
             ['alignment' => 'left', 'spaceAfter' => 600]
         );
 
-        // Texto de cierre
+        // ==================== TEXTO DE CIERRE ====================
         $section->addText(
-            'Durante su permanencia como voluntario en esta entidad, ha demostrado gran espíritu ' .
+            'Durante su permanencia como voluntario(a) en esta entidad, ha demostrado gran espíritu ' .
             'de colaboración, responsabilidad e identificación, contribuyendo en las actividades ' .
             'encomendadas a satisfacción de esta Comuna.',
             ['size' => 11],
-            ['alignment' => 'both', 'spaceAfter' => 480]
+            ['alignment' => 'both', 'spaceAfter' => 600]
         );
 
-        // Fecha actual
+        // ==================== FECHA ACTUAL ====================
         $fechaActual = $this->formatearFechaCompleta();
         $section->addText(
             $fechaActual,
             ['size' => 11],
-            ['alignment' => 'right', 'spaceAfter' => 1800]
+            ['alignment' => 'right', 'spaceAfter' => 2000]
         );
 
-        // Pie de página
-        $section->addText('VAMG/svv', ['size' => 7], ['alignment' => 'left', 'spaceAfter' => 20]);
-        $section->addText('Cc. Archivo', ['size' => 7], ['alignment' => 'left', 'spaceAfter' => 20]);
-        $section->addText("Exp. N° {$numeroExpediente}", ['size' => 7], ['alignment' => 'left']);
+        // ==================== PIE DE PÁGINA ====================
+        $section->addText('VAMG/svv', ['size' => 8], ['alignment' => 'left', 'spaceAfter' => 40]);
+        $section->addText('Cc. Archivo', ['size' => 8], ['alignment' => 'left', 'spaceAfter' => 40]);
+        $section->addText("Exp. N° {$numeroExpediente}", ['size' => 8], ['alignment' => 'left']);
 
         // Guardar archivo
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
@@ -290,7 +302,7 @@ class CertificadoService extends BaseService {
         $fechaTermino = $this->formatearFechaLarga($info['UltimaAsistencia']);
         $fechaActual = $this->formatearFechaCompleta();
 
-        // HTML del certificado
+        // HTML del certificado con formato ejecutivo mejorado
         $html = '
         <!DOCTYPE html>
         <html>
@@ -298,76 +310,90 @@ class CertificadoService extends BaseService {
             <meta charset="UTF-8">
             <style>
                 @page {
-                    margin: 2.5cm;
+                    margin: 1.5cm 2.5cm 2cm 2.5cm;
                 }
                 body {
                     font-family: Arial, sans-serif;
                     font-size: 11pt;
-                    line-height: 1.6;
+                    line-height: 1.5;
+                    color: #000;
+                    padding-top: 4cm;
                 }
-                .titulo {
+                .encabezado {
                     font-weight: bold;
                     text-align: center;
-                    margin-bottom: 20px;
+                    margin-bottom: 15px;
+                    line-height: 1.3;
+                    font-size: 11pt;
                 }
                 .certifica {
                     font-weight: bold;
                     text-decoration: underline;
                     text-align: center;
-                    font-size: 25pt;
-                    margin-bottom: 20px;
+                    font-size: 26pt;
+                    margin: 20px 0;
+                    letter-spacing: 2px;
                 }
                 .texto-principal {
                     text-align: justify;
-                    margin-bottom: 20px;
+                    margin-bottom: 25px;
                     text-indent: 1cm;
+                    line-height: 1.6;
                 }
                 .modalidad {
                     font-weight: bold;
+                    text-decoration: underline;
                     margin-bottom: 10px;
+                    margin-top: 15px;
                 }
                 .detalles {
                     font-weight: bold;
-                    margin-bottom: 5px;
+                    margin-bottom: 6px;
+                    line-height: 1.4;
                 }
                 .cierre {
                     text-align: justify;
-                    margin-top: 20px;
-                    margin-bottom: 40px;
+                    margin-top: 25px;
+                    margin-bottom: 30px;
+                    line-height: 1.6;
                 }
                 .fecha {
-                    margin-bottom: 150px;
+                    margin-top: 30px;
+                    margin-bottom: 80px;
                     text-align: right;
                 }
                 .pie {
-                    font-size: 7pt;
-                    margin-bottom: 0px;
+                    font-size: 8pt;
+                    margin-bottom: 3px;
+                    color: #333;
                 }
             </style>
         </head>
         <body>
-            <p class="titulo">
-                EL GERENTE DE RECURSOS HUMANOS DE LA MUNICIPALIDAD DISTRITAL DE LA ESPERANZA, QUE SUSCRIBE:
-            </p>
+            <div class="encabezado">
+                EL GERENTE DE RECURSOS HUMANOS DE LA<br>
+                MUNICIPALIDAD DISTRITAL DE LA ESPERANZA<br>
+                QUE SUSCRIBE:
+            </div>
             
-            <p class="certifica">CERTIFICA:</p>
+            <div class="certifica">CERTIFICA:</div>
             
             <p class="texto-principal">
-                Que, ' . htmlspecialchars($tratamiento) . ' ' . htmlspecialchars($nombreCompleto) . ' identificado con DNI N° ' . htmlspecialchars($info['DNI']) . ' 
-                estudiante de la Carrera Profesional de ' . htmlspecialchars($carrera) . ' en la ' . htmlspecialchars($universidad) . ' 
-                ha realizado su Voluntariado Municipal en la ' . htmlspecialchars($area) . ' en la Municipalidad 
-                Distrital de la Esperanza (RUC N° 20164091547).
+                Que, ' . htmlspecialchars($tratamiento) . ' ' . htmlspecialchars($nombreCompleto) . ', identificado(a) con DNI N° ' . htmlspecialchars($info['DNI']) . ', 
+                estudiante de la Carrera Profesional de ' . htmlspecialchars($carrera) . ' en la ' . htmlspecialchars($universidad) . ', 
+                ha realizado su Voluntariado Municipal en la ' . htmlspecialchars($area) . ' de la Municipalidad 
+                Distrital de La Esperanza (RUC N° 20164091547).
             </p>
             
             <p class="modalidad">MODALIDAD PRESENCIAL</p>
             
-            <p class="detalles">INICIO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;' . htmlspecialchars($fechaInicio) . '</p>
-            <p class="detalles">TÉRMINO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;' . htmlspecialchars($fechaTermino) . '</p>
+            <p class="detalles">INICIO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;' . htmlspecialchars($fechaInicio) . '</p>
+            <p class="detalles">TÉRMINO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;' . htmlspecialchars($fechaTermino) . '</p>
             <br>
-            <p class="detalles">HORAS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' . htmlspecialchars($info['TotalHoras']) . '</p>
+            <p class="detalles">TOTAL HORAS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;' . htmlspecialchars($info['TotalHoras']) . ' horas</p>
             
             <p class="cierre">
-                Durante su permanencia como voluntario en esta entidad, ha demostrado gran espíritu 
+                Durante su permanencia como voluntario(a) en esta entidad, ha demostrado gran espíritu 
                 de colaboración, responsabilidad e identificación, contribuyendo en las actividades 
                 encomendadas a satisfacción de esta Comuna.
             </p>

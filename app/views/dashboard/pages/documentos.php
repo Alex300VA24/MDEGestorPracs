@@ -17,6 +17,26 @@
         </button>
     </div>
 
+    <!-- Filtros -->
+    <div class="content-card">
+        <h3 class="card-title">Filtros</h3>
+        <div class="filter-row">
+            <div class="filter-group">
+                <label class="form-label" for="filtroNombreDoc">Buscar por nombre:</label>
+                <input type="text" id="filtroNombreDoc" class="form-input" placeholder="Ingrese nombre...">
+            </div>
+            <div class="filter-group">
+                <label class="form-label" for="filtroAreaDoc">Filtrar por área:</label>
+                <select id="filtroAreaDoc" class="form-input">
+                    <option value="">Todas las áreas</option>
+                </select>
+            </div>
+            <button class="btn-primary self-end" id="btnAplicarFiltrosDoc">
+                <i class="fas fa-filter"></i> Aplicar Filtros
+            </button>
+        </div>
+    </div>
+
     <div class="content-card">
         <h3 class="card-title">Documentos Requeridos por Practicante</h3>
         

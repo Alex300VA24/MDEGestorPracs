@@ -57,12 +57,40 @@ function render_practicante_modal()
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <div class="form-group md:col-span-2">
                             <label class="form-label" for="Carrera">Carrera</label>
-                            <input type="text" id="Carrera" name="Carrera" class="form-input" placeholder="Ingrese carrera completa" required minlength="10">
+                            <select id="Carrera" name="Carrera" class="form-input" required>
+                                <option value="">Seleccione una carrera...</option>
+                                <option value="INGENIERÍA DE SISTEMAS">INGENIERÍA DE SISTEMAS</option>
+                                <option value="INGENIERÍA CIVIL">INGENIERÍA CIVIL</option>
+                                <option value="INGENIERÍA INDUSTRIAL">INGENIERÍA INDUSTRIAL</option>
+                                <option value="ADMINISTRACIÓN">ADMINISTRACIÓN</option>
+                                <option value="CONTABILIDAD">CONTABILIDAD</option>
+                                <option value="DERECHO">DERECHO</option>
+                                <option value="PSICOLOGÍA">PSICOLOGÍA</option>
+                                <option value="ENFERMERÍA">ENFERMERÍA</option>
+                                <option value="MEDICINA">MEDICINA</option>
+                                <option value="ARQUITECTURA">ARQUITECTURA</option>
+                                <option value="EDUCACIÓN">EDUCACIÓN</option>
+                                <option value="TRABAJO SOCIAL">TRABAJO SOCIAL</option>
+                                <option value="OTRA">OTRA (Especificar en observaciones)</option>
+                            </select>
                         </div>
 
                         <div class="form-group md:col-span-2">
                             <label class="form-label" for="Universidad">Universidad</label>
-                            <input type="text" id="Universidad" name="Universidad" class="form-input" placeholder="Ingrese universidad completa" required minlength="20">
+                            <select id="Universidad" name="Universidad" class="form-input" required>
+                                <option value="">Seleccione una universidad...</option>
+                                <option value="UNIVERSIDAD NACIONAL DE TRUJILLO">UNIVERSIDAD NACIONAL DE TRUJILLO</option>
+                                <option value="UNIVERSIDAD PRIVADA ANTENOR ORREGO">UNIVERSIDAD PRIVADA ANTENOR ORREGO</option>
+                                <option value="UNIVERSIDAD CÉSAR VALLEJO">UNIVERSIDAD CÉSAR VALLEJO</option>
+                                <option value="UNIVERSIDAD PRIVADA DEL NORTE">UNIVERSIDAD PRIVADA DEL NORTE</option>
+                                <option value="UNIVERSIDAD CATÓLICA DE TRUJILLO">UNIVERSIDAD CATÓLICA DE TRUJILLO</option>
+                                <option value="UNIVERSIDAD ALAS PERUANAS">UNIVERSIDAD ALAS PERUANAS</option>
+                                <option value="UNIVERSIDAD SEÑOR DE SIPÁN">UNIVERSIDAD SEÑOR DE SIPÁN</option>
+                                <option value="UNIVERSIDAD SAN PEDRO">UNIVERSIDAD SAN PEDRO</option>
+                                <option value="SENATI">SENATI</option>
+                                <option value="TECSUP">TECSUP</option>
+                                <option value="OTRA">OTRA (Especificar en observaciones)</option>
+                            </select>
                         </div>
                     </div>
 

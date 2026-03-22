@@ -553,84 +553,99 @@ class SolicitudRepository extends BaseRepository {
      */
     public function generarCartaWord($datos, $numeroExpediente, $nombreDirector, $cargoDirector) {
         $phpWord = new PhpWord();
+        $phpWord->setDefaultFontName('Arial');
+        $phpWord->setDefaultFontSize(11);
         
-        // Configuración de la sección
+        // Configuración de la sección con espacio para membrete
         $section = $phpWord->addSection([
-            'marginLeft' => 1440,
-            'marginRight' => 1440,
-            'marginTop' => 1440,
-            'marginBottom' => 1440,
+            'marginLeft' => 1800,      // 3.17 cm
+            'marginRight' => 1800,     // 3.17 cm
+            'marginTop' => 3120,       // 5.5 cm - Espacio para membrete
+            'marginBottom' => 1440,    // 2.54 cm
         ]);
 
         // Estilos
-        $titleStyle = ['bold' => true, 'size' => 12, 'name' => 'Arial'];
+        $titleStyle = ['bold' => true, 'size' => 11, 'name' => 'Arial'];
         $normalStyle = ['size' => 11, 'name' => 'Arial'];
         $boldStyle = ['bold' => true, 'size' => 11, 'name' => 'Arial'];
         $pieStyle = ['size' => 8, 'name' => 'Arial'];
 
-        // Encabezado
+        // ==================== ENCABEZADO ====================
         $section->addText(
-            'EL GERENTE DE RECURSOS HUMANOS DE LA MUNICIPALIDAD DISTRITAL DE LA ESPERANZA, EXTIENDE:',
+            'EL GERENTE DE RECURSOS HUMANOS DE LA',
             $titleStyle,
-            ['alignment' => Jc::CENTER, 'spaceAfter' => 1000]
+            ['alignment' => Jc::CENTER, 'spaceAfter' => 0]
+        );
+        
+        $section->addText(
+            'MUNICIPALIDAD DISTRITAL DE LA ESPERANZA',
+            $titleStyle,
+            ['alignment' => Jc::CENTER, 'spaceAfter' => 0]
+        );
+        
+        $section->addText(
+            'EXTIENDE:',
+            $titleStyle,
+            ['alignment' => Jc::CENTER, 'spaceAfter' => 600]
         );
 
-        // Título
+        // ==================== TÍTULO ====================
         $section->addText(
             'CARTA DE ACEPTACIÓN',
             ['bold' => true, 'size' => 20, 'name' => 'Arial', 'underline' => 'single'],
-            ['alignment' => Jc::CENTER, 'spaceAfter' => 500]
+            ['alignment' => Jc::CENTER, 'spaceAfter' => 600]
         );
 
-        // Fecha
+        // ==================== FECHA ====================
         $fechaActual = $this->obtenerFechaEnTexto();
-        $section->addText($fechaActual, $normalStyle, ['alignment' => 'right', 'spaceAfter' => 240]);
+        $section->addText($fechaActual, $normalStyle, ['alignment' => 'right', 'spaceAfter' => 360]);
 
-        // Destinatario
+        // ==================== DESTINATARIO ====================
         $section->addText(strtoupper($nombreDirector), $boldStyle, ['spaceAfter' => 0]);
-        $section->addText(strtoupper($cargoDirector), $boldStyle, ['spaceAfter' => 240]);
+        $section->addText(strtoupper($cargoDirector), $boldStyle, ['spaceAfter' => 360]);
 
-        // Cuerpo
+        // ==================== CUERPO ====================
         $nombreCompleto = $datos['Nombres'] . ' ' . $datos['ApellidoPaterno'] . ' ' . $datos['ApellidoMaterno'];
         $genero = $datos['Genero'] === 'M' ? "el Sr." : "la Srta.";
         $admitido = $datos['Genero'] === 'M' ? "admitido" : "admitida";
         $identificado = $datos['Genero'] === 'M' ? "identificado" : "identificada";
         
-        $textRun = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 120]);
+        $textRun = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 240]);
         $textRun->addText('Tengo el agrado de dirigirme a usted con la finalidad de hacer de su conocimiento que ', $normalStyle);
         $textRun->addText($genero . ' ' . strtoupper($nombreCompleto), $boldStyle);
         $textRun->addText(', ' . $identificado . ' con ', $normalStyle);
         $textRun->addText('DNI N° ' . $datos['DNI'], $boldStyle);
-        $textRun->addText(' estudiante de la carrera profesional de ', $normalStyle);
-        $textRun->addText($datos['Carrera'], $boldStyle);
+        $textRun->addText(', estudiante de la carrera profesional de ', $normalStyle);
+        $textRun->addText(strtoupper($datos['Carrera']), $boldStyle);
         $textRun->addText(' de la ' . $datos['Universidad'], $normalStyle);
         $textRun->addText(', ha sido ' . $admitido . ' para que realice ', $normalStyle);
         $textRun->addText('Programa de Voluntariado Municipal', $boldStyle);
-        $textRun->addText(', en el Área de ', $normalStyle);
-        $textRun->addText($datos['NombreArea'], $boldStyle);
+        $textRun->addText(' en el Área de ', $normalStyle);
+        $textRun->addText(strtoupper($datos['NombreArea']), $boldStyle);
         $textRun->addText('.', $normalStyle);
 
-        // Fechas
+        // ==================== FECHAS ====================
         $fechaEntrada = date('d.m.Y', strtotime($datos['FechaEntrada']));
         $fechaSalida = date('d.m.Y', strtotime($datos['FechaSalida']));
         
-        $textRun2 = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 240]);
+        $textRun2 = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 360]);
         $textRun2->addText('A partir del día ', $normalStyle);
         $textRun2->addText($fechaEntrada . ' al ' . $fechaSalida, $boldStyle);
-        $textRun2->addText(' los días lunes a viernes de 08.00 a.m. a 1.30 p.m.', $boldStyle);
+        $textRun2->addText(', los días ', $normalStyle);
+        $textRun2->addText('lunes a viernes de 08:00 a.m. a 1:30 p.m.', $boldStyle);
 
-        // Despedida
+        // ==================== DESPEDIDA ====================
         $section->addText(
             'Aprovecho la oportunidad para expresarle mi consideración y estima personal.',
             $normalStyle,
-            ['alignment' => Jc::BOTH, 'spaceAfter' => 480]
+            ['alignment' => Jc::BOTH, 'spaceAfter' => 600]
         );
 
-        $section->addText('Atentamente,', $normalStyle, ['spaceAfter' => 1000]);
+        $section->addText('Atentamente,', $normalStyle, ['spaceAfter' => 1200]);
 
-        // Pie
-        $section->addText('VAMG/svv', $pieStyle, ['spaceAfter' => 0]);
-        $section->addText('C.c. Archivo', $pieStyle, ['spaceAfter' => 0]);
+        // ==================== PIE ====================
+        $section->addText('VAMG/svv', $pieStyle, ['spaceAfter' => 40]);
+        $section->addText('C.c. Archivo', $pieStyle, ['spaceAfter' => 40]);
         $section->addText('Exp. Nº ' . $numeroExpediente, $pieStyle);
 
         // Guardar archivo
@@ -734,44 +749,95 @@ class SolicitudRepository extends BaseRepository {
         <head>
             <meta charset="UTF-8">
             <style>
-                body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; margin: 2cm; }
-                .encabezado { text-align: center; font-weight: bold; font-size: 12pt; margin-bottom: 20px; }
-                .titulo { text-align: center; font-weight: bold; font-size: 16pt; text-decoration: underline; margin: 20px; }
-                .fecha { text-align: right; margin: 20px 0; }
-                .destinatario { font-weight: bold; margin: 20px 0; }
-                .contenido { text-align: justify; margin: 20px 0; }
-                .despedida { margin-top: 40px; }
-                .firma { margin-top: 60px; font-size: 8pt; }
-                .bold { font-weight: bold; }
+                @page {
+                    margin: 1.5cm 2.5cm 2cm 2.5cm;
+                }
+                body { 
+                    font-family: Arial, sans-serif; 
+                    font-size: 11pt; 
+                    line-height: 1.5; 
+                    color: #000;
+                    padding-top: 4cm;
+                }
+                .encabezado { 
+                    text-align: center; 
+                    font-weight: bold; 
+                    font-size: 11pt; 
+                    margin-bottom: 20px;
+                    line-height: 1.3;
+                }
+                .titulo { 
+                    text-align: center; 
+                    font-weight: bold; 
+                    font-size: 18pt; 
+                    text-decoration: underline; 
+                    margin: 20px 0;
+                    letter-spacing: 1px;
+                }
+                .fecha { 
+                    text-align: right; 
+                    margin: 20px 0; 
+                }
+                .destinatario { 
+                    font-weight: bold; 
+                    margin: 20px 0;
+                    line-height: 1.3;
+                }
+                .contenido { 
+                    text-align: justify; 
+                    margin: 18px 0;
+                    line-height: 1.6;
+                }
+                .despedida { 
+                    margin-top: 30px;
+                    line-height: 1.6;
+                }
+                .firma { 
+                    margin-top: 60px; 
+                    font-size: 8pt;
+                    line-height: 1.4;
+                }
+                .bold { 
+                    font-weight: bold; 
+                }
             </style>
         </head>
         <body>
             <div class="encabezado">
-                EL GERENTE DE RECURSOS HUMANOS DE LA MUNICIPALIDAD DISTRITAL DE LA ESPERANZA, EXTIENDE:
+                EL GERENTE DE RECURSOS HUMANOS DE LA<br>
+                MUNICIPALIDAD DISTRITAL DE LA ESPERANZA<br>
+                EXTIENDE:
             </div>
+            
             <div class="titulo">CARTA DE ACEPTACIÓN</div>
+            
             <div class="fecha">' . $datos['fechaActual'] . '</div>
+            
             <div class="destinatario">
                 ' . strtoupper($datos['nombreDirector']) . '<br>
                 ' . strtoupper($datos['cargoDirector']) . '
             </div>
+            
             <div class="contenido">
                 Tengo el agrado de dirigirme a usted con la finalidad de hacer de su conocimiento que 
                 <span class="bold">' . $datos['genero'] . ' ' . strtoupper($datos['nombreCompleto']) . '</span>, 
-                ' . $datos['identificado'] . ' con <span class="bold">DNI N° ' . $datos['dni'] . '</span> 
-                estudiante de la carrera profesional de <span class="bold">' . $datos['carrera'] . '</span> 
+                ' . $datos['identificado'] . ' con <span class="bold">DNI N° ' . $datos['dni'] . '</span>, 
+                estudiante de la carrera profesional de <span class="bold">' . strtoupper($datos['carrera']) . '</span> 
                 de la ' . $datos['universidad'] . ', ha sido ' . $datos['admitido'] . ' para que realice 
-                <span class="bold">Programa de Voluntariado Municipal</span>, en el Área de 
-                <span class="bold">' . $datos['area'] . '</span>.
+                <span class="bold">Programa de Voluntariado Municipal</span> en el Área de 
+                <span class="bold">' . strtoupper($datos['area']) . '</span>.
             </div>
+            
             <div class="contenido">
-                A partir del día <span class="bold">' . $datos['fechaEntrada'] . ' al ' . $datos['fechaSalida'] . '</span> 
-                los días <span class="bold">lunes a viernes de 08.00 a.m. a 1.30 p.m.</span>
+                A partir del día <span class="bold">' . $datos['fechaEntrada'] . ' al ' . $datos['fechaSalida'] . '</span>, 
+                los días <span class="bold">lunes a viernes de 08:00 a.m. a 1:30 p.m.</span>
             </div>
+            
             <div class="despedida">
                 Aprovecho la oportunidad para expresarle mi consideración y estima personal.<br><br>
                 Atentamente,<br><br><br>
             </div>
+            
             <div class="firma">
                 VAMG/svv<br>
                 C.c. Archivo<br>

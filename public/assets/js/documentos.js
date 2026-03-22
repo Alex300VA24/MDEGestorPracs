@@ -822,6 +822,7 @@
                                         <th style="padding: 10px; border-bottom: 2px solid #ddd;">Fecha</th>
                                         <th style="padding: 10px; border-bottom: 2px solid #ddd;">Estado</th>
                                         <th style="padding: 10px; border-bottom: 2px solid #ddd;">Área</th>
+                                        <th style="padding: 10px; border-bottom: 2px solid #ddd;">Detalle</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -835,6 +836,9 @@
                                                 </span>
                                             </td>
                                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${sol.NombreArea || 'Sin asignar'}</td>
+                                            <td style="padding: 10px; border-bottom: 1px solid #eee; font-size: 13px; color: #666;">
+                                                ${sol.Detalle || 'Sin detalles adicionales'}
+                                            </td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
@@ -846,7 +850,7 @@
                         tipo: 'info',
                         titulo: 'Historial de Solicitudes',
                         html: html,
-                        width: '700px',
+                        width: '900px',
                         confirmText: 'Cerrar'
                     });
                 } else {
