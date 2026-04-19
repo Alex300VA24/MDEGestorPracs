@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Contracts\DocumentoRepositoryInterface;
+use App\Contracts\DocumentoServiceInterface;
 use App\Repositories\DocumentoRepository;
 use DateTime;
 
@@ -9,18 +11,21 @@ use DateTime;
  * Servicio para la lógica de negocio de documentos
  * Procesa y formatea documentos de solicitudes
  */
-class DocumentoService {
+class DocumentoService implements DocumentoServiceInterface
+{
     private $documentoRepository;
 
-    public function __construct() {
-        $this->documentoRepository = new DocumentoRepository();
+    public function __construct(?DocumentoRepositoryInterface $documentoRepository = null)
+    {
+        $this->documentoRepository = $documentoRepository ?? new DocumentoRepository();
     }
 
     /**
      * Obtener documentos de la solicitud ACTIVA del practicante
      * Solo retorna documentos de solicitudes con estado PEN, REV o APR
      */
-    public function obtenerDocumentosSolicitudActiva($practicanteID) {
+    public function obtenerDocumentosSolicitudActiva($practicanteID)
+    {
         $documentos = $this->documentoRepository->obtenerDocumentosSolicitudActiva($practicanteID);
 
         // Formatear y procesar documentos

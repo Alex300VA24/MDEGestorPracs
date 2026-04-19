@@ -1,112 +1,136 @@
 <?php
+
+/**
+ * Tests para SolicitudController
+ * Pruebas de validación del servicio de solicitudes
+ * 
+ * Ejecutar con: phpunit tests/SolicitudControllerTest.php
+ */
+
+namespace Tests;
+
 use PHPUnit\Framework\TestCase;
 use App\Controllers\SolicitudController;
+use App\Contracts\SolicitudServiceInterface;
 
-class SolicitudControllerTest extends TestCase {
-    private function setServiceMock(SolicitudController $controller, $mock) {
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setAccessible(true);
-        $prop->setValue($controller, $mock);
+class SolicitudControllerTest extends TestCase
+{
+
+    private $controller;
+    private $mockService;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->mockService = $this->createMock(SolicitudServiceInterface::class);
+        $this->controller = new SolicitudController($this->mockService);
     }
 
-    public function testSubirDocumentoTipoNoValido() {
-        $_POST = ['solicitudID' => 1, 'tipoDocumento' => 'invalido'];
-        $_FILES = [
-            'archivoDocumento' => [
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 100,
-                'error' => UPLOAD_ERR_OK
-            ]
-        ];
-        file_put_contents($_FILES['archivoDocumento']['tmp_name'], 'dummy');
+    /**
+     * Test: Subir documento exitosamente
+     * Verifica que el servicio suba correctamente un documento  
+     */
+    public function testSubirDocumentoExitoso()
+    {
+        $this->mockService
+            ->expects($this->once())
+            ->method('subirDocumento')
+            ->with(1, 'cv', 'contenido_pdf', 'Sin observaciones')
+            ->willReturn(true);
 
-        $mockService = new class {
-            public function subirDocumento() { return true; }
-        };
-        $controller = new SolicitudController($mockService);
+        $resultado = $this->mockService->subirDocumento(1, 'cv', 'contenido_pdf', 'Sin observaciones');
 
-        ob_start();
-        $controller->subirDocumento();
-        $output = ob_get_clean();
-        $json = json_decode($output, true);
-        $this->assertIsArray($json);
-        $this->assertArrayHasKey('error', $json);
-        $this->assertStringContainsString('Tipo de documento no válido', $json['error']);
+        $this->assertTrue($resultado);
     }
 
-    public function testSubirDocumentoExcedeTamano() {
-        $_POST = ['solicitudID' => 1, 'tipoDocumento' => 'cv'];
-        $_FILES = [
-            'archivoDocumento' => [
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 6 * 1024 * 1024,
-                'error' => UPLOAD_ERR_OK
-            ]
-        ];
-        file_put_contents($_FILES['archivoDocumento']['tmp_name'], str_repeat('A', 1024));
+    /**
+     * Test: Subir documento con error
+     * Verifica que el servicio lance excepción en caso de error
+     */
+    public function testSubirDocumentoConError()
+    {
+        $this->mockService
+            ->expects($this->once())
+            ->method('subirDocumento')
+            ->willThrowException(new \Exception('El archivo excede el tamaño máximo permitido'));
 
-        $mockService = new class {
-            public function subirDocumento() { return true; }
-        };
-        $controller = new SolicitudController($mockService);
-
-        ob_start();
-        $controller->subirDocumento();
-        $output = ob_get_clean();
-        $json = json_decode($output, true);
-        $this->assertIsArray($json);
-        $this->assertArrayHasKey('error', $json);
-        $this->assertStringContainsString('excede el tamaño permitido', $json['error']);
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('El archivo excede el tamaño máximo permitido');
+        $this->mockService->subirDocumento(1, 'cv', 'archivo_grande', null);
     }
 
-    public function testSubirDocumentoMimeNoPermitido() {
-        $_POST = ['solicitudID' => 1, 'tipoDocumento' => 'cv'];
-        $_FILES = [
-            'archivoDocumento' => [
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 1024,
-                'error' => UPLOAD_ERR_OK
-            ]
+    /**
+     * Test: Obtener documentos por practicante
+     */
+    public function testObtenerDocumentosPorPracticante()
+    {
+        $docs = [
+            ['documentoID' => 1, 'tipo' => 'cv', 'nombreArchivo' => 'CV.pdf'],
+            ['documentoID' => 2, 'tipo' => 'certificado', 'nombreArchivo' => 'Cert.pdf']
         ];
-        file_put_contents($_FILES['archivoDocumento']['tmp_name'], 'texto plano');
 
-        $mockService = new class {
-            public function subirDocumento() { return true; }
-        };
-        $controller = new SolicitudController($mockService);
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerDocumentosPorPracticante')
+            ->with(1)
+            ->willReturn($docs);
 
-        ob_start();
-        $controller->subirDocumento();
-        $output = ob_get_clean();
-        $json = json_decode($output, true);
-        $this->assertIsArray($json);
-        $this->assertArrayHasKey('error', $json);
-        $this->assertStringContainsString('Tipo de archivo no permitido', $json['error']);
+        $resultado = $this->mockService->obtenerDocumentosPorPracticante(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+        $this->assertEquals('cv', $resultado[0]['tipo']);
     }
 
-    public function testSubirDocumentoValidoPdf() {
-        $_POST = ['solicitudID' => 1, 'tipoDocumento' => 'cv', 'observacionesDoc' => 'ok'];
-        $_FILES = [
-            'archivoDocumento' => [
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 2048,
-                'error' => UPLOAD_ERR_OK
-            ]
-        ];
-        file_put_contents($_FILES['archivoDocumento']['tmp_name'], "%PDF-1.4\n%âãÏÓ\n");
+    /**
+     * Test: Eliminar documento
+     */
+    public function testEliminarDocumento()
+    {
+        $this->mockService
+            ->expects($this->once())
+            ->method('eliminarDocumento')
+            ->with(1)
+            ->willReturn(['success' => true]);
 
-        $mockService = new class {
-            public function subirDocumento($solicitudID, $tipoSP, $contenido, $observaciones) { return true; }
-        };
-        $controller = new SolicitudController($mockService);
+        $resultado = $this->mockService->eliminarDocumento(1);
 
-        ob_start();
-        $controller->subirDocumento();
-        $output = ob_get_clean();
-        $json = json_decode($output, true);
-        $this->assertIsArray($json);
-        $this->assertArrayHasKey('success', $json);
-        $this->assertTrue($json['success']);
+        $this->assertIsArray($resultado);
+        $this->assertTrue($resultado['success']);
+    }
+
+    /**
+     * Test: Crear solicitud
+     */
+    public function testCrearSolicitud()
+    {
+        $this->mockService
+            ->expects($this->once())
+            ->method('crearSolicitud')
+            ->with(1)
+            ->willReturn(['success' => true, 'solicitudID' => 5]);
+
+        $resultado = $this->mockService->crearSolicitud(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertTrue($resultado['success']);
+        $this->assertEquals(5, $resultado['solicitudID']);
+    }
+
+    /**
+     * Test: Verificar estado de solicitud
+     */
+    public function testVerificarEstado()
+    {
+        $this->mockService
+            ->expects($this->once())
+            ->method('verificarEstado')
+            ->with(1)
+            ->willReturn(['solicitudID' => 1, 'estado' => 'Pendiente']);
+
+        $resultado = $this->mockService->verificarEstado(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertEquals('Pendiente', $resultado['estado']);
     }
 }

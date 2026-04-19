@@ -2,19 +2,22 @@
 
 namespace App\Repositories;
 
+use App\Contracts\ReportesRepositoryInterface;
 use App\Config\Database;
 use PDO;
 use PDOException;
 use Exception;
 
-class ReportesRepository extends BaseRepository {
-    
+class ReportesRepository extends BaseRepository implements ReportesRepositoryInterface
+{
+
     protected $table = 'Practicante';
     protected $primaryKey = 'PracticanteID';
-    
+
     // ==================== PRACTICANTES ====================
-    
-    public function getPracticantesActivos() {
+
+    public function getPracticantesActivos()
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -44,11 +47,12 @@ class ReportesRepository extends BaseRepository {
             WHERE e.Abreviatura = 'VIG'
             ORDER BY p.Nombres, p.ApellidoPaterno
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
-    
-    public function getPracticantesCompletados() {
+
+    public function getPracticantesCompletados()
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -78,11 +82,12 @@ class ReportesRepository extends BaseRepository {
             WHERE e.Abreviatura = 'FIN'
             ORDER BY p.FechaSalida DESC
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
-    
-    public function getPracticantesPorArea($areaID = null) {
+
+    public function getPracticantesPorArea($areaID = null)
+    {
         // Resumen por área
         $sqlResumen = "
             WITH UltimaSolicitud AS (
@@ -109,10 +114,10 @@ class ReportesRepository extends BaseRepository {
             GROUP BY a.AreaID, a.NombreArea
             ORDER BY a.NombreArea
         ";
-        
+
         $params = $areaID ? [':areaID' => $areaID] : [];
         $areas = $this->executeQuery($sqlResumen, $params, 'all');
-        
+
         // Detalle de practicantes por área
         foreach ($areas as &$area) {
             $sqlPracticantes = "
@@ -140,18 +145,19 @@ class ReportesRepository extends BaseRepository {
                 WHERE us.AreaID = :areaID AND us.rn = 1
                 ORDER BY e.Abreviatura, p.Nombres
             ";
-            
+
             $area['practicantes'] = $this->executeQuery(
-                $sqlPracticantes, 
-                [':areaID' => $area['AreaID']], 
+                $sqlPracticantes,
+                [':areaID' => $area['AreaID']],
                 'all'
             );
         }
-        
+
         return $areas;
     }
-    
-    public function getPracticantesPorUniversidad() {
+
+    public function getPracticantesPorUniversidad()
+    {
         // Resumen por universidad
         $sqlResumen = "
             SELECT 
@@ -164,9 +170,9 @@ class ReportesRepository extends BaseRepository {
             GROUP BY p.Universidad
             ORDER BY TotalPracticantes DESC, p.Universidad
         ";
-        
+
         $universidades = $this->executeQuery($sqlResumen, [], 'all');
-        
+
         // Detalle de practicantes por universidad
         foreach ($universidades as &$uni) {
             $sqlPracticantes = "
@@ -194,20 +200,21 @@ class ReportesRepository extends BaseRepository {
                 WHERE p.Universidad = :universidad
                 ORDER BY p.Nombres
             ";
-            
+
             $uni['practicantes'] = $this->executeQuery(
-                $sqlPracticantes, 
-                [':universidad' => $uni['Universidad']], 
+                $sqlPracticantes,
+                [':universidad' => $uni['Universidad']],
                 'all'
             );
         }
-        
+
         return $universidades;
     }
-    
+
     // ==================== ASISTENCIAS ====================
-    
-    public function getAsistenciasPorPracticante($practicanteID, $fechaInicio = null, $fechaFin = null) {
+
+    public function getAsistenciasPorPracticante($practicanteID, $fechaInicio = null, $fechaFin = null)
+    {
         $sql = "
             SELECT 
                 a.AsistenciaID,
@@ -226,25 +233,26 @@ class ReportesRepository extends BaseRepository {
             INNER JOIN Turno t ON a.TurnoID = t.TurnoID
             WHERE a.PracticanteID = :practicanteID
         ";
-        
+
         $params = [':practicanteID' => $practicanteID];
-        
+
         if ($fechaInicio) {
             $sql .= " AND a.Fecha >= :fechaInicio";
             $params[':fechaInicio'] = $fechaInicio;
         }
-        
+
         if ($fechaFin) {
             $sql .= " AND a.Fecha <= :fechaFin";
             $params[':fechaFin'] = $fechaFin;
         }
-        
+
         $sql .= " ORDER BY a.Fecha DESC, a.HoraEntrada DESC";
-        
+
         return $this->executeQuery($sql, $params, 'all');
     }
-    
-    public function getPracticanteInfo($practicanteID) {
+
+    public function getPracticanteInfo($practicanteID)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -270,11 +278,12 @@ class ReportesRepository extends BaseRepository {
             LEFT JOIN Area a ON us.AreaID = a.AreaID
             WHERE p.PracticanteID = :practicanteID
         ";
-        
+
         return $this->executeQuery($sql, [':practicanteID' => $practicanteID], 'one');
     }
-    
-    public function getAsistenciasDelDia($fecha) {
+
+    public function getAsistenciasDelDia($fecha)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -310,11 +319,12 @@ class ReportesRepository extends BaseRepository {
             WHERE a.Fecha = :fecha
             ORDER BY a.HoraEntrada
         ";
-        
+
         return $this->executeQuery($sql, [':fecha' => $fecha], 'all');
     }
-    
-    public function getAsistenciasMensuales($mes, $anio) {
+
+    public function getAsistenciasMensuales($mes, $anio)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -346,11 +356,12 @@ class ReportesRepository extends BaseRepository {
             WHERE MONTH(a.Fecha) = :mes AND YEAR(a.Fecha) = :anio
             ORDER BY a.Fecha, p.Nombres
         ";
-        
+
         return $this->executeQuery($sql, [':mes' => $mes, ':anio' => $anio], 'all');
     }
-    
-    public function getAsistenciasAnuales($anio) {
+
+    public function getAsistenciasAnuales($anio)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -400,11 +411,12 @@ class ReportesRepository extends BaseRepository {
                 ar.NombreArea
             ORDER BY NombreCompleto
         ";
-        
+
         return $this->executeQuery($sql, [':anio' => $anio, ':anio2' => $anio], 'all');
     }
-    
-    public function getHorasAcumuladas($practicanteID = null) {
+
+    public function getHorasAcumuladas($practicanteID = null)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -454,41 +466,45 @@ class ReportesRepository extends BaseRepository {
             ar.NombreArea
             ORDER BY TotalHoras DESC
             ";
-            $params = $practicanteID ? [':practicanteID' => $practicanteID] : [];
-            return $this->executeQuery($sql, $params, 'all');
-        }
+        $params = $practicanteID ? [':practicanteID' => $practicanteID] : [];
+        return $this->executeQuery($sql, $params, 'all');
+    }
 
     // ==================== ESTADÍSTICAS ====================
 
-    public function countPracticantesActivos() {
+    public function countPracticantesActivos()
+    {
         $sql = "
             SELECT COUNT(DISTINCT p.PracticanteID) AS total
             FROM Practicante p
             INNER JOIN Estado ep ON p.EstadoID = ep.EstadoID
             WHERE ep.Abreviatura = 'VIG'
         ";
-        
+
         $result = $this->executeQuery($sql, [], 'one');
         return (int) ($result['total'] ?? 0);
     }
 
-    public function countPracticantesCompletados() {
+    public function countPracticantesCompletados()
+    {
         $sql = "
             SELECT COUNT(DISTINCT p.PracticanteID) AS total
             FROM Practicante p
             INNER JOIN Estado ep ON p.EstadoID = ep.EstadoID
             WHERE ep.Abreviatura = 'FIN'
         ";
-        
+
         $result = $this->executeQuery($sql, [], 'one');
         return (int) ($result['total'] ?? 0);
     }
 
-    public function countAreas() {
+    public function countAreas()
+    {
         return $this->count([], 'Area');
     }
 
-    public function getPromedioHorasDiarias() {
+    public function getPromedioHorasDiarias()
+    {
         $sql = "
             SELECT 
                 AVG(
@@ -499,12 +515,13 @@ class ReportesRepository extends BaseRepository {
                 ) AS promedio
             FROM Asistencia
         ";
-        
+
         $result = $this->executeQuery($sql, [], 'one');
         return round($result['promedio'] ?? 0, 2);
     }
 
-    public function getDistribucionPorArea() {
+    public function getDistribucionPorArea()
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -525,23 +542,25 @@ class ReportesRepository extends BaseRepository {
             GROUP BY a.AreaID, a.NombreArea
             ORDER BY cantidad DESC
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
 
-    public function getAsistenciasMesActual() {
+    public function getAsistenciasMesActual()
+    {
         $sql = "
             SELECT COUNT(*) AS total
             FROM Asistencia 
             WHERE MONTH(Fecha) = MONTH(GETDATE())
             AND YEAR(Fecha) = YEAR(GETDATE())
         ";
-        
+
         $result = $this->executeQuery($sql, [], 'one');
         return (int) ($result['total'] ?? 0);
     }
 
-    public function getPromedioHorasPorPracticante() {
+    public function getPromedioHorasPorPracticante()
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -584,11 +603,12 @@ class ReportesRepository extends BaseRepository {
                 us.NombreArea
             ORDER BY PromedioHoras DESC
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
 
-    public function getComparativoAreas() {
+    public function getComparativoAreas()
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -634,7 +654,7 @@ class ReportesRepository extends BaseRepository {
             GROUP BY ar.AreaID, ar.NombreArea
             ORDER BY TotalPracticantes DESC
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
 }

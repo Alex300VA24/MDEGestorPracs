@@ -1,28 +1,35 @@
 <?php
+
 namespace App\Repositories;
 
+use App\Contracts\MensajeRepositoryInterface;
 use App\Config\Database;
 use PDO;
 
-class MensajeRepository {
+class MensajeRepository implements MensajeRepositoryInterface
+{
     private $conn;
-    
-    public function __construct() {
-        $this->conn = Database::getInstance()->getConnection();
+
+    public function __construct(?PDO $db = null)
+    {
+        $this->conn = $db ?? Database::getInstance()->getConnection();
     }
-    
-    public function enviarSolicitudArea($solicitudID, $remitenteAreaID, $destinatarioAreaID, $contenido) {
+
+    public function enviarSolicitudArea($solicitudID, $remitenteAreaID, $destinatarioAreaID, $contenido)
+    {
         $stmt = $this->conn->prepare("EXEC sp_EnviarSolicitudArea ?, ?, ?, ?");
         $stmt->execute([$solicitudID, $remitenteAreaID, $destinatarioAreaID, $contenido]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-    
-    public function responderSolicitud($mensajeID, $respuesta, $contenido) {
+
+    public function responderSolicitud($mensajeID, $respuesta, $contenido)
+    {
         $stmt = $this->conn->prepare("EXEC sp_ResponderSolicitud ?, ?, ?");
         return $stmt->execute([$mensajeID, $respuesta, $contenido]);
     }
-    
-    public function listarMensajesPorArea($areaID) {
+
+    public function listarMensajesPorArea($areaID)
+    {
         $stmt = $this->conn->prepare("EXEC sp_ListarMensajesPorArea ?");
         $stmt->execute([$areaID]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -61,7 +68,6 @@ class MensajeRepository {
                     'message' => 'No se encontró el mensaje o ya fue eliminado.'
                 ];
             }
-
         } catch (\PDOException $e) {
             return [
                 'success' => false,
@@ -69,12 +75,4 @@ class MensajeRepository {
             ];
         }
     }
-
-
-
-
-
-
-
-
 }

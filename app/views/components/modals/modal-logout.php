@@ -2,7 +2,7 @@
 function render_logout_modal() {
 ?>
 <div id="logoutModal" class="modal-overlay hidden">
-    <div class="modal-content max-w-sm text-center">
+    <div class="modal-content max-w-lg text-center">
         <div class="p-8">
             <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i class="fas fa-sign-out-alt text-red-500 text-2xl"></i>

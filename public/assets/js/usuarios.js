@@ -114,19 +114,7 @@
                 
                 const tbody = document.getElementById('tablaUsuariosBody');
                 if (tbody) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="9" class="text-center">
-                                <div class="empty-state">
-                                    <i class="fas fa-exclamation-triangle empty-state-icon" style="color: #ef4444;"></i>
-                                    <p class="empty-state-text">Error al cargar usuarios</p>
-                                    <button onclick="usuariosModule.cargarUsuarios()" class="btn-primary" style="margin-top: 1rem;">
-                                        <i class="fas fa-sync"></i> Reintentar
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
+                    tbody.innerHTML = usuariosTemplates.errorState('Error al cargar usuarios');
                 }
                 
                 mostrarAlerta({
@@ -191,16 +179,7 @@
             }
             
             if (!usuarios || usuarios.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="9" class="text-center">
-                            <div class="empty-state">
-                                <i class="fas fa-users empty-state-icon"></i>
-                                <p class="empty-state-text">No hay usuarios registrados</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                tbody.innerHTML = usuariosTemplates.emptyState('No hay usuarios registrados');
                 return;
             }
             
@@ -208,50 +187,7 @@
             const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
             const fin = inicio + this.state.registrosPorPagina;
             
-            tbody.innerHTML = usuarios.slice(inicio, fin).map(usuario => {
-                const estadoBadge = parseInt(usuario.Activo) 
-                    ? '<span class="badge badge-success"><i class="fas fa-check"></i> Activo</span>'
-                    : '<span class="badge badge-danger"><i class="fas fa-times"></i> Inactivo</span>';
-                
-                const nombreCompleto = `${usuario.Nombres} ${usuario.ApellidoPaterno} ${usuario.ApellidoMaterno}`;
-                const fechaRegistro = usuario.FechaRegistro ? new Date(usuario.FechaRegistro).toLocaleDateString('es-PE') : '-';
-                
-                return `
-                    <tr>
-                        <td><strong>${usuario.NombreUsuario}</strong></td>
-                        <td>${nombreCompleto}</td>
-                        <td>${usuario.DNI}</td>
-                        <td>${usuario.NombreCargo || '-'}</td>
-                        <td>${usuario.NombreArea || '-'}</td>
-                        <td>${fechaRegistro}</td>
-                        <td>${estadoBadge}</td>
-                        <td>
-                            <div class="btn-group">
-                                <button onclick="usuariosModule.verUsuario(${usuario.UsuarioID})" 
-                                        class="btn-view" 
-                                        title="Ver detalles">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button onclick="usuariosModule.editarUsuario(${usuario.UsuarioID})" 
-                                        class="btn-edit" 
-                                        title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button onclick="usuariosModule.cambiarPasswordUsuario(${usuario.UsuarioID})" 
-                                        class="btn-warning btn-sm" 
-                                        title="Cambiar contraseña">
-                                    <i class="fas fa-key"></i>
-                                </button>
-                                <button onclick="usuariosModule.confirmarEliminarUsuario(${usuario.UsuarioID})" 
-                                        class="btn-delete" 
-                                        title="Eliminar">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = usuarios.slice(inicio, fin).map(usuario => usuariosTemplates.usuarioRow(usuario)).join('');
             
             const totalRegistros = document.getElementById('totalRegistrosUsuarios');
             if (totalRegistros) {
@@ -513,41 +449,12 @@
                 const response = await api.obtenerUsuario(usuarioID);
                 if (response.success) {
                     const usuario = response.data;
-                    const nombreCompleto = `${usuario.Nombres} ${usuario.ApellidoPaterno} ${usuario.ApellidoMaterno}`;
                     
                     Swal.fire({
                         title: '<i class="fas fa-user"></i> Información del Usuario',
-                        html: `
-                            <div style="text-align: left; padding: 1rem;">
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-id-badge"></i> ID:</strong> ${usuario.UsuarioID}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-user"></i> Usuario:</strong> ${usuario.NombreUsuario}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-id-card"></i> Nombre Completo:</strong> ${nombreCompleto}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-id-badge"></i> DNI:</strong> ${usuario.DNI}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-user-tag"></i> Cargo:</strong> ${usuario.NombreCargo || '-'}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-building"></i> Área:</strong> ${usuario.NombreArea || '-'}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-calendar"></i> Fecha Registro:</strong> ${new Date(usuario.FechaRegistro).toLocaleDateString('es-PE')}
-                                </div>
-                                <div style="margin-bottom: 1rem;">
-                                    <strong><i class="fas fa-toggle-on"></i> Estado:</strong> 
-                                    ${parseInt(usuario.Activo) ? '<span style="color: #28a745;">✓ Activo</span>' : '<span style="color: #dc3545;">✗ Inactivo</span>'}
-                                </div>
-                            </div>
-                        `,
+                        html: usuariosTemplates.usuarioInfo(usuario),
                         confirmButtonText: 'Cerrar',
-                        width: '500px'
+                        width: '600px'
                     });
                 }
             } catch (error) {

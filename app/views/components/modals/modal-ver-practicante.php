@@ -66,7 +66,7 @@ function render_ver_practicante_modal() {
                 </div>
                 
                 <div class="mt-6 text-center">
-                    <button class="btn-primary" id="btnCerrarVerPracticante">
+                    <button class="btn-secondary w-full" id="btnCerrarVerPracticante">
                         <i class="fas fa-times"></i> Cerrar
                     </button>
                 </div>

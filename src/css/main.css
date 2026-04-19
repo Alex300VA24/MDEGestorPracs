@@ -192,16 +192,19 @@
     #main-content.expanded {
         margin-left: var(--sidebar-expanded);
         width: calc(100vw - var(--sidebar-expanded));
+        padding: 1.5rem;
     }
     
     @media (min-width: 1024px) {
-        #main-content {
+        #main-content,
+        #main-content.expanded {
             padding: 2rem;
         }
     }
     
     @media (min-width: 1440px) {
-        #main-content {
+        #main-content,
+        #main-content.expanded {
             padding: 2.5rem;
         }
     }
@@ -356,7 +359,7 @@
     .btn-warning,
     .btn-danger,
     .btn-info {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
@@ -516,6 +519,44 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-pendiente,
+    .status-pending {
+        background: linear-gradient(to right, #f59e0b, #f97316);
+        color: white;
+    }
+
+    .status-activo,
+    .status-vigente,
+    .status-aprobado,
+    .status-active {
+        background: linear-gradient(to right, #10b981, #059669);
+        color: white;
+    }
+
+    .status-inactivo,
+    .status-rechazado,
+    .status-rejected {
+        background: linear-gradient(to right, #ef4444, #dc2626);
+        color: white;
+    }
+
+    .status-en revisión,
+    .status-review {
+        background: linear-gradient(to right, #3b82f6, #2563eb);
+        color: white;
+    }
     
     .badge-success,
     .badge.bg-success,
@@ -638,12 +679,24 @@
         width: 100%;
         max-width: 32rem;
         max-height: 90vh;
-        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
         border: 1px solid #e2e8f0;
         animation: slideUp 0.3s var(--transition-smooth);
         position: relative;
         margin: auto;
+    }
+
+    /* Content area with scrolling */
+    .modal-content > div:not(:first-child) {
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    /* Header should not scroll */
+    .modal-content > div:first-child {
+        flex-shrink: 0;
     }
     
     .modal-content.max-w-2xl {
@@ -683,6 +736,17 @@
         display: flex;
         justify-content: flex-end;
         gap: 0.75rem;
+    }
+
+    .modal-footer .btn,
+    .modal-footer button[class*="btn"]:not(.modal-close) {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .modal-footer .modal-close {
+        flex: 0 0 auto;
+        font-size: 1.5rem;
     }
 
     .modal-close {

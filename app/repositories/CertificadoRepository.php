@@ -1,17 +1,21 @@
 <?php
+
 namespace App\Repositories;
 
+use App\Contracts\CertificadoRepositoryInterface;
 use PDO;
 
-class CertificadoRepository extends BaseRepository {
-    
+class CertificadoRepository extends BaseRepository implements CertificadoRepositoryInterface
+{
+
     protected $table = 'Practicante';
     protected $primaryKey = 'PracticanteID';
 
     /**
      * Obtener estadísticas de certificados
      */
-    public function obtenerEstadisticas() {
+    public function obtenerEstadisticas()
+    {
         $sql = "
             SELECT 
                 SUM(CASE WHEN e.Abreviatura = 'VIG' THEN 1 ELSE 0 END) as totalVigentes,
@@ -20,14 +24,15 @@ class CertificadoRepository extends BaseRepository {
             INNER JOIN Estado e ON p.EstadoID = e.EstadoID
             WHERE e.Abreviatura IN ('VIG', 'FIN')
         ";
-        
+
         return $this->executeQuery($sql, [], 'one');
     }
 
     /**
      * Listar practicantes elegibles para certificado
      */
-    public function listarPracticantesParaCertificado() {
+    public function listarPracticantesParaCertificado()
+    {
         $sql = "
             SELECT 
                 p.PracticanteID,
@@ -43,14 +48,15 @@ class CertificadoRepository extends BaseRepository {
                 p.ApellidoMaterno, 
                 p.Nombres
         ";
-        
+
         return $this->executeQuery($sql, [], 'all');
     }
 
     /**
      * Obtener información completa del practicante para certificado
      */
-    public function obtenerInformacionCompleta($practicanteID) {
+    public function obtenerInformacionCompleta($practicanteID)
+    {
         $sql = "
             WITH UltimaSolicitud AS (
                 SELECT 
@@ -95,28 +101,29 @@ class CertificadoRepository extends BaseRepository {
             LEFT JOIN Area a ON us.AreaID = a.AreaID
             WHERE p.PracticanteID = :practicanteID
         ";
-        
+
         $result = $this->executeQuery($sql, [':practicanteID' => $practicanteID], 'one');
-        
+
         if ($result && $result['TotalHoras']) {
             $result['TotalHoras'] = round($result['TotalHoras'], 0);
         }
-        
+
         return $result;
     }
 
     /**
      * Cambiar estado del practicante a Finalizado
      */
-    public function cambiarEstadoAFinalizado($practicanteID) {
-        return $this->executeTransaction(function() use ($practicanteID) {
+    public function cambiarEstadoAFinalizado($practicanteID)
+    {
+        return $this->executeTransaction(function () use ($practicanteID) {
             // Obtener el ID del estado Finalizado
             $estadoFIN = $this->executeQuery(
                 "SELECT EstadoID FROM Estado WHERE Abreviatura = 'FIN'",
                 [],
                 'one'
             );
-            
+
             if (!$estadoFIN) {
                 throw new \Exception('Estado Finalizado no encontrado en la base de datos');
             }
@@ -129,7 +136,7 @@ class CertificadoRepository extends BaseRepository {
                 [':practicanteID' => $practicanteID],
                 'one'
             );
-            
+
             // Si tiene asistencias, usar esa fecha, sino usar la fecha actual
             $fechaSalida = $ultimaAsistencia['UltimaFecha'] ?? date('Y-m-d');
 
@@ -144,7 +151,8 @@ class CertificadoRepository extends BaseRepository {
     /**
      * Registrar certificado generado
      */
-    public function registrarCertificadoGenerado($practicanteID, $nombreArchivo, $numeroExpediente) {
+    public function registrarCertificadoGenerado($practicanteID, $nombreArchivo, $numeroExpediente)
+    {
         // Crear tabla si no existe
         $this->crearTablaCertificados();
 
@@ -155,9 +163,9 @@ class CertificadoRepository extends BaseRepository {
             OUTPUT INSERTED.CertificadoID
             VALUES (:practicanteID, :nombreArchivo, :numeroExpediente, :usuarioID)
         ";
-        
+
         $usuarioID = $_SESSION['usuarioID'] ?? null;
-        
+
         return $this->executeQuery($sql, [
             ':practicanteID' => $practicanteID,
             ':nombreArchivo' => $nombreArchivo,
@@ -169,7 +177,8 @@ class CertificadoRepository extends BaseRepository {
     /**
      * Obtener historial de certificados generados
      */
-    public function obtenerHistorialCertificados($practicanteID = null) {
+    public function obtenerHistorialCertificados($practicanteID = null)
+    {
         $sql = "
             SELECT 
                 c.CertificadoID,
@@ -182,22 +191,23 @@ class CertificadoRepository extends BaseRepository {
             INNER JOIN Practicante p ON c.PracticanteID = p.PracticanteID
             LEFT JOIN Usuario u ON c.UsuarioID = u.UsuarioID
         ";
-        
+
         $params = [];
-        
+
         if ($practicanteID) {
             $sql .= " WHERE c.PracticanteID = :practicanteID";
             $params[':practicanteID'] = $practicanteID;
         }
-        
+
         $sql .= " ORDER BY c.FechaGeneracion DESC";
-        
+
         return $this->executeQuery($sql, $params, 'all');
     }
 
     /**
      * Crear tabla de certificados generados si no existe*/
-    private function crearTablaCertificados() {
+    private function crearTablaCertificados()
+    {
         $sql = "
             IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES 
                         WHERE TABLE_NAME = 'CertificadosGenerados')
@@ -213,7 +223,7 @@ class CertificadoRepository extends BaseRepository {
                 )
             END
         ";
-        
+
         try {
             $this->db->exec($sql);
         } catch (\PDOException $e) {

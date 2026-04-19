@@ -2,10 +2,11 @@
 
 namespace App\Repositories;
 
+use App\Contracts\AsistenciaRepositoryInterface;
 use App\Config\Database;
 use PDO;
 
-class AsistenciaRepository extends BaseRepository
+class AsistenciaRepository extends BaseRepository implements AsistenciaRepositoryInterface
 {
     protected $table = 'Asistencia';
     protected $primaryKey = 'AsistenciaID';
@@ -15,17 +16,17 @@ class AsistenciaRepository extends BaseRepository
      */
     public function existeAsistenciaTurno($practicanteID, $fecha, $turnoID)
     {
-        return $this->exists('PracticanteID', $practicanteID) && 
-               $this->executeQuery(
-                   "SELECT COUNT(*) as total FROM {$this->table} 
+        return $this->exists('PracticanteID', $practicanteID) &&
+            $this->executeQuery(
+                "SELECT COUNT(*) as total FROM {$this->table} 
                     WHERE PracticanteID = :practicanteID AND Fecha = :fecha AND TurnoID = :turnoID",
-                   [
-                       ':practicanteID' => $practicanteID,
-                       ':fecha' => $fecha,
-                       ':turnoID' => $turnoID
-                   ],
-                   'one'
-               )['total'] > 0;
+                [
+                    ':practicanteID' => $practicanteID,
+                    ':fecha' => $fecha,
+                    ':turnoID' => $turnoID
+                ],
+                'one'
+            )['total'] > 0;
     }
 
     /**
@@ -50,7 +51,7 @@ class AsistenciaRepository extends BaseRepository
             'HoraEntrada' => $horaEntrada,
             'TurnoID' => $turnoID
         ]);
-        
+
         return [
             'success' => true,
             'message' => "Entrada registrada correctamente a las $horaEntrada",
@@ -102,13 +103,13 @@ class AsistenciaRepository extends BaseRepository
     {
         return $this->count([
             'AsistenciaID' => $asistenciaID
-        ], 'Pausa') > 0 && 
-        $this->executeQuery(
-            "SELECT COUNT(*) as total FROM Pausa 
+        ], 'Pausa') > 0 &&
+            $this->executeQuery(
+                "SELECT COUNT(*) as total FROM Pausa 
              WHERE AsistenciaID = :asistenciaID AND HoraFin IS NULL",
-            [':asistenciaID' => $asistenciaID],
-            'one'
-        )['total'] > 0;
+                [':asistenciaID' => $asistenciaID],
+                'one'
+            )['total'] > 0;
     }
 
     /**
@@ -157,7 +158,8 @@ class AsistenciaRepository extends BaseRepository
         }
 
         // Actualizar pausa
-        $this->updateWhereTable('Pausa', 
+        $this->updateWhereTable(
+            'Pausa',
             ['HoraFin' => $horaFin],
             ['PausaID' => $pausaID]
         );
@@ -348,7 +350,7 @@ class AsistenciaRepository extends BaseRepository
     private function calcularTiempoPausas(array $pausas)
     {
         $tiempoTotal = 0;
-        
+
         foreach ($pausas as $pausa) {
             if ($pausa['HoraFin']) {
                 $inicio = new \DateTime($pausa['HoraInicio']);
@@ -356,7 +358,7 @@ class AsistenciaRepository extends BaseRepository
                 $tiempoTotal += $fin->getTimestamp() - $inicio->getTimestamp();
             }
         }
-        
+
         return $tiempoTotal;
     }
 }

@@ -1,6 +1,8 @@
 <?php
 namespace App\Controllers;
 
+use App\Config\SecurityConfig;
+
 abstract class BaseController {
     
     protected function jsonResponse($data, $statusCode = 200) {
@@ -67,7 +69,17 @@ abstract class BaseController {
         error_log("Autenticado: " . print_r($_SESSION['authenticated'] ?? 'NO SET', true));
         
         if (!isset($_SESSION['usuarioID']) || !isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-            throw new \Exception("Sesión no iniciada o no autenticada");
+            throw new \Exception("Sesión no iniciada o no autenticada", 401);
+        }
+        
+        // Validar sesión (timeout e inactividad) - lanza excepción si expiró
+        try {
+            SecurityConfig::validateSession();
+            // Actualizar tiempo de actividad
+            SecurityConfig::updateActivity();
+        } catch (\Exception $e) {
+            $_SESSION['sesion_expirada'] = $e->getMessage();
+            throw new \Exception($e->getMessage(), 401);
         }
     }
     
@@ -158,7 +170,8 @@ abstract class BaseController {
             }
         } catch (\Exception $e) {
             error_log("Error en executeServiceAction: " . $e->getMessage());
-            $this->errorResponse($e->getMessage(), 500);
+            $statusCode = $e->getCode() > 0 ? $e->getCode() : 500;
+            $this->errorResponse($e->getMessage(), $statusCode);
         }
     }
     

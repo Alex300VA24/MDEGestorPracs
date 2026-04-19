@@ -1,17 +1,23 @@
 <?php
+
 namespace App\Services;
 
+use App\Contracts\DashboardRepositoryInterface;
+use App\Contracts\DashboardServiceInterface;
 use App\Repositories\DashboardRepository;
 
-class DashboardService {
+class DashboardService implements DashboardServiceInterface
+{
     private $repo;
     private const CACHE_TTL = 30;
 
-    public function __construct() {
-        $this->repo = new DashboardRepository();
+    public function __construct(?DashboardRepositoryInterface $repo = null)
+    {
+        $this->repo = $repo ?? new DashboardRepository();
     }
 
-    public function obtenerDatosInicio($usuarioID = null, $areaID = null, $cargoID = null) {
+    public function obtenerDatosInicio($usuarioID = null, $areaID = null, $cargoID = null)
+    {
         $key = 'dashboard_' . ($areaID ?? 'all') . '_' . ($usuarioID ?? '0') . '_' . ($cargoID ?? '0');
         $cache = $_SESSION['dashboard_cache'][$key] ?? null;
         $now = time();
@@ -28,5 +34,4 @@ class DashboardService {
         $_SESSION['dashboard_cache'][$key] = ['data' => $data, 'expires' => $now + self::CACHE_TTL];
         return $data;
     }
-
 }

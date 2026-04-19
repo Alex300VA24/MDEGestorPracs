@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Repositories;
 
+use App\Contracts\SolicitudRepositoryInterface;
 use PDO;
 use PDOException;
 use PhpOffice\PhpWord\PhpWord;
@@ -8,8 +10,9 @@ use PhpOffice\PhpWord\SimpleType\Jc;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-class SolicitudRepository extends BaseRepository {
-    
+class SolicitudRepository extends BaseRepository implements SolicitudRepositoryInterface
+{
+
     protected $table = 'SolicitudPracticas';
     protected $primaryKey = 'SolicitudID';
 
@@ -18,7 +21,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documentos por practicante
      */
-    public function obtenerDocumentosPorPracticante($practicanteID) {
+    public function obtenerDocumentosPorPracticante($practicanteID)
+    {
         $result = $this->executeSPPositional('sp_ObtenerDocumentosPorPracticante', [$practicanteID], 'all');
         return $this->formatBinaryResults($result);
     }
@@ -26,7 +30,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documento específico por tipo y practicante
      */
-    public function obtenerDocumentoPorTipoYPracticante($practicanteID, $tipoDocumento) {
+    public function obtenerDocumentoPorTipoYPracticante($practicanteID, $tipoDocumento)
+    {
         $documento = $this->executeSPPositional(
             'sp_ObtenerDocumentoPorTipoYPracticante',
             [$practicanteID, $tipoDocumento],
@@ -43,7 +48,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documento por tipo y solicitud
      */
-    public function obtenerDocumentoPorTipoYSolicitud($solicitudID, $tipoDocumento) {
+    public function obtenerDocumentoPorTipoYSolicitud($solicitudID, $tipoDocumento)
+    {
         $sql = "
             SELECT 
                 d.DocumentoID,
@@ -64,7 +70,7 @@ class SolicitudRepository extends BaseRepository {
 
         if ($documento && isset($documento['Archivo'])) {
             $documento['Archivo'] = $this->convertBinaryToBase64($documento['Archivo']);
-            
+
             if (isset($documento['FechaSubida'])) {
                 $documento['FechaSubida'] = date('d/m/Y', strtotime($documento['FechaSubida']));
             }
@@ -76,7 +82,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documentos de la solicitud activa del practicante
      */
-    public function obtenerDocumentosSolicitudActiva($practicanteID) {
+    public function obtenerDocumentosSolicitudActiva($practicanteID)
+    {
         $sql = "
             SELECT 
                 d.DocumentoID,
@@ -113,7 +120,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documento por ID
      */
-    public function obtenerPorID($documentoID) {
+    public function obtenerPorID($documentoID)
+    {
         $sql = "
             SELECT 
                 d.DocumentoID,
@@ -132,7 +140,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener documentos por solicitud
      */
-    public function obtenerPorSolicitud($solicitudID) {
+    public function obtenerPorSolicitud($solicitudID)
+    {
         $sql = "
             SELECT 
                 d.DocumentoID,
@@ -152,7 +161,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Subir documento
      */
-    public function subirDocumento($solicitudID, $tipo, $archivo, $observaciones = null) {
+    public function subirDocumento($solicitudID, $tipo, $archivo, $observaciones = null)
+    {
         error_log("Subiendo documento para SolicitudID: $solicitudID, Tipo: $tipo");
         error_log(print_r($archivo, true));
         return $this->executeSPWithLOB('sp_SubirDocumento', [
@@ -166,7 +176,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Actualizar documento
      */
-    public function actualizarDocumento($solicitudID, $tipoDocumento, $archivo = null, $observaciones = null) {
+    public function actualizarDocumento($solicitudID, $tipoDocumento, $archivo = null, $observaciones = null)
+    {
         if ($archivo !== null) {
             return $this->executeSPWithLOB('sp_ActualizarDocumento', [
                 'solicitudID' => (int)$solicitudID,
@@ -181,7 +192,7 @@ class SolicitudRepository extends BaseRepository {
             $stmt->bindValue(1, (int)$solicitudID, PDO::PARAM_INT);
             $stmt->bindValue(2, $tipoDocumento, PDO::PARAM_STR);
             $stmt->bindValue(3, $observaciones, PDO::PARAM_STR);
-            
+
             return $stmt->execute();
         }
     }
@@ -189,7 +200,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Crear documento
      */
-    public function crearDocumento($solicitudID, $tipoDocumento, $archivo, $observaciones = null) {
+    public function crearDocumento($solicitudID, $tipoDocumento, $archivo, $observaciones = null)
+    {
         $sql = "
             INSERT INTO DocumentoSolicitud (SolicitudID, TipoDocumento, Archivo, Observaciones, FechaSubida)
             OUTPUT INSERTED.DocumentoID
@@ -207,23 +219,24 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Eliminar documento
      */
-    public function eliminarDocumento($documentoID) {
+    public function eliminarDocumento($documentoID)
+    {
         $this->table = 'DocumentoSolicitud';
         $this->primaryKey = 'DocumentoID';
-        return $this->executeTransaction(function() use ($documentoID) {
+        return $this->executeTransaction(function () use ($documentoID) {
             // Eliminar documento
             $deleted = $this->deleteWhere(['DocumentoID' => $documentoID]);
-            
+
             if ($deleted > 0) {
                 // Reiniciar IDENTITY
                 $this->reseedIdentity('DocumentoSolicitud');
-                
+
                 return [
                     'success' => true,
                     'message' => 'Documento eliminado'
                 ];
             }
-            
+
             return [
                 'success' => false,
                 'message' => 'No se encontró el documento o ya fue eliminado'
@@ -236,7 +249,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Crear solicitud simple
      */
-    public function crearSolicitud($practicanteID) {
+    public function crearSolicitud($practicanteID)
+    {
         $result = $this->executeSPPositional('sp_CrearSolicitud', [(int)$practicanteID], 'one');
         return $result ? $result['SolicitudID'] : null;
     }
@@ -244,7 +258,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Crear solicitud con estado específico
      */
-    public function crearSolicitudMultiple($practicanteID, $estadoID) {
+    public function crearSolicitudMultiple($practicanteID, $estadoID)
+    {
         $sql = "
             INSERT INTO SolicitudPracticas (FechaSolicitud, EstadoID, PracticanteID, AreaID)
             OUTPUT INSERTED.SolicitudID
@@ -262,7 +277,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener solicitud por ID
      */
-    public function obtenerSolicitudPorID($solicitudID) {
+    public function obtenerSolicitudPorID($solicitudID)
+    {
         $sql = "
             SELECT 
                 s.SolicitudID, 
@@ -282,7 +298,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener solicitud por practicante
      */
-    public function obtenerSolicitudPorPracticante($practicanteID) {
+    public function obtenerSolicitudPorPracticante($practicanteID)
+    {
         return $this->findFirst(
             ['PracticanteID' => $practicanteID],
             'FechaSolicitud DESC, SolicitudID DESC'
@@ -292,7 +309,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener solicitud activa del practicante
      */
-    public function obtenerSolicitudActivaPorPracticante($practicanteID) {
+    public function obtenerSolicitudActivaPorPracticante($practicanteID)
+    {
         $sql = "
             SELECT TOP 1 
                 s.SolicitudID,
@@ -324,7 +342,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener última solicitud del practicante
      */
-    public function obtenerUltimaSolicitudPorPracticante($practicanteID) {
+    public function obtenerUltimaSolicitudPorPracticante($practicanteID)
+    {
         $sql = "
             SELECT TOP 1 
                 s.SolicitudID,
@@ -345,7 +364,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Verificar si tiene solicitudes activas
      */
-    public function tieneSolicitudesActivas($practicanteID) {
+    public function tieneSolicitudesActivas($practicanteID)
+    {
         $sql = "
             SELECT COUNT(*) AS Total
             FROM SolicitudPracticas s
@@ -363,7 +383,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener historial de solicitudes
      */
-    public function obtenerHistorialPorPracticante($practicanteID) {
+    public function obtenerHistorialPorPracticante($practicanteID)
+    {
         $sql = "
             SELECT 
                 s.SolicitudID,
@@ -387,7 +408,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener estado de la solicitud
      */
-    public function obtenerEstado($solicitudID) {
+    public function obtenerEstado($solicitudID)
+    {
         $sql = "
             SELECT e.Abreviatura, e.Descripcion
             FROM SolicitudPracticas sp
@@ -408,18 +430,19 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Migrar documentos de una solicitud a otra
      */
-    public function migrarDocumentos($solicitudOrigenID, $solicitudDestinoID) {
-        return $this->executeTransaction(function() use ($solicitudOrigenID, $solicitudDestinoID) {
+    public function migrarDocumentos($solicitudOrigenID, $solicitudDestinoID)
+    {
+        return $this->executeTransaction(function () use ($solicitudOrigenID, $solicitudDestinoID) {
             // Contar en tabla específica
             $total = $this->count(
                 ['SolicitudID' => $solicitudOrigenID],
                 'DocumentoSolicitud' // ← Especificar tabla
             );
-            
+
             if ($total == 0) {
                 return 0;
             }
-            
+
             // Actualizar en tabla específica
             return $this->updateWhereTable(
                 'DocumentoSolicitud', // ← Especificar tabla
@@ -437,7 +460,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener datos para carta de aceptación
      */
-    public function obtenerDatosParaCarta($solicitudID) {
+    public function obtenerDatosParaCarta($solicitudID)
+    {
         $sql = "
             SELECT 
                 p.Nombres,
@@ -476,7 +500,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Verificar si solicitud está aprobada
      */
-    public function verificarSolicitudAprobada($solicitudID) {
+    public function verificarSolicitudAprobada($solicitudID)
+    {
         $sql = "
             SELECT 
                 s.SolicitudID,
@@ -519,7 +544,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Listar solicitudes aprobadas
      */
-    public function listarSolicitudesAprobadas() {
+    public function listarSolicitudesAprobadas()
+    {
         $sql = "
             SELECT 
                 s.SolicitudID,
@@ -551,11 +577,12 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Generar carta en formato Word
      */
-    public function generarCartaWord($datos, $numeroExpediente, $nombreDirector, $cargoDirector) {
+    public function generarCartaWord($datos, $numeroExpediente, $nombreDirector, $cargoDirector)
+    {
         $phpWord = new PhpWord();
         $phpWord->setDefaultFontName('Arial');
         $phpWord->setDefaultFontSize(11);
-        
+
         // Configuración de la sección con espacio para membrete
         $section = $phpWord->addSection([
             'marginLeft' => 1800,      // 3.17 cm
@@ -576,13 +603,13 @@ class SolicitudRepository extends BaseRepository {
             $titleStyle,
             ['alignment' => Jc::CENTER, 'spaceAfter' => 0]
         );
-        
+
         $section->addText(
             'MUNICIPALIDAD DISTRITAL DE LA ESPERANZA',
             $titleStyle,
             ['alignment' => Jc::CENTER, 'spaceAfter' => 0]
         );
-        
+
         $section->addText(
             'EXTIENDE:',
             $titleStyle,
@@ -609,7 +636,7 @@ class SolicitudRepository extends BaseRepository {
         $genero = $datos['Genero'] === 'M' ? "el Sr." : "la Srta.";
         $admitido = $datos['Genero'] === 'M' ? "admitido" : "admitida";
         $identificado = $datos['Genero'] === 'M' ? "identificado" : "identificada";
-        
+
         $textRun = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 240]);
         $textRun->addText('Tengo el agrado de dirigirme a usted con la finalidad de hacer de su conocimiento que ', $normalStyle);
         $textRun->addText($genero . ' ' . strtoupper($nombreCompleto), $boldStyle);
@@ -627,7 +654,7 @@ class SolicitudRepository extends BaseRepository {
         // ==================== FECHAS ====================
         $fechaEntrada = date('d.m.Y', strtotime($datos['FechaEntrada']));
         $fechaSalida = date('d.m.Y', strtotime($datos['FechaSalida']));
-        
+
         $textRun2 = $section->addTextRun(['alignment' => Jc::BOTH, 'spaceAfter' => 360]);
         $textRun2->addText('A partir del día ', $normalStyle);
         $textRun2->addText($fechaEntrada . ' al ' . $fechaSalida, $boldStyle);
@@ -655,7 +682,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Generar carta en formato PDF
      */
-    public function generarCartaPDF($datos, $numeroExpediente, $nombreDirector, $cargoDirector) {
+    public function generarCartaPDF($datos, $numeroExpediente, $nombreDirector, $cargoDirector)
+    {
         $nombreCompleto = $datos['Nombres'] . ' ' . $datos['ApellidoPaterno'] . ' ' . $datos['ApellidoMaterno'];
         $fechaEntrada = date('d.m.Y', strtotime($datos['FechaEntrada']));
         $fechaSalida = date('d.m.Y', strtotime($datos['FechaSalida']));
@@ -718,7 +746,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Guardar archivo Word o PDF
      */
-    private function guardarArchivo($phpWord, $nombreCompleto, $extension) {
+    private function guardarArchivo($phpWord, $nombreCompleto, $extension)
+    {
         $directorioCartas = __DIR__ . '/../../public/cartas/';
         if (!file_exists($directorioCartas)) {
             mkdir($directorioCartas, 0777, true);
@@ -742,7 +771,8 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Generar HTML para PDF
      */
-    private function generarHTMLCarta($datos) {
+    private function generarHTMLCarta($datos)
+    {
         return '
         <!DOCTYPE html>
         <html>
@@ -850,24 +880,35 @@ class SolicitudRepository extends BaseRepository {
     /**
      * Obtener fecha en formato texto
      */
-    private function obtenerFechaEnTexto() {
+    private function obtenerFechaEnTexto()
+    {
         $meses = [
-            1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril',
-            5 => 'mayo', 6 => 'junio', 7 => 'julio', 8 => 'agosto',
-            9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre'
+            1 => 'enero',
+            2 => 'febrero',
+            3 => 'marzo',
+            4 => 'abril',
+            5 => 'mayo',
+            6 => 'junio',
+            7 => 'julio',
+            8 => 'agosto',
+            9 => 'septiembre',
+            10 => 'octubre',
+            11 => 'noviembre',
+            12 => 'diciembre'
         ];
-        
+
         $dia = date('d');
         $mes = $meses[(int)date('m')];
         $anio = date('Y');
-        
+
         return "La Esperanza, $dia de $mes del $anio";
     }
 
     /**
      * Limpiar nombre de archivo
      */
-    private function limpiarNombreArchivo($nombre) {
+    private function limpiarNombreArchivo($nombre)
+    {
         $nombre = str_replace(' ', '_', $nombre);
         $nombre = preg_replace('/[^A-Za-z0-9_\-.]/', '', $nombre);
         return $nombre;

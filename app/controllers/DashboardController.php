@@ -1,19 +1,25 @@
 <?php
+
 namespace App\Controllers;
 
+use App\Contracts\DashboardServiceInterface;
 use App\Services\DashboardService;
 use App\Config\Database;
+use PDO;
 
-class DashboardController {
+class DashboardController extends BaseController
+{
     private $service;
     private $db;
 
-    public function __construct() {
-        $this->service = new DashboardService();
-        $this->db = Database::getInstance()->getConnection();
+    public function __construct(?DashboardServiceInterface $service = null, ?PDO $db = null)
+    {
+        $this->service = $service ?? new DashboardService();
+        $this->db = $db ?? Database::getInstance()->getConnection();
     }
 
-    public function obtenerDatosInicio() {
+    public function obtenerDatosInicio()
+    {
         header('Content-Type: application/json');
 
         try {
@@ -34,10 +40,9 @@ class DashboardController {
                 'success' => true,
                 'data' => $data
             ]);
-
         } catch (\Exception $e) {
             error_log("Error en obtenerDatosInicio: " . $e->getMessage());
-            
+
             echo json_encode([
                 'success' => false,
                 'message' => 'Error al obtener los datos del inicio',
@@ -49,7 +54,8 @@ class DashboardController {
     /**
      * Establece el contexto del usuario en SQL Server para los triggers
      */
-    private function establecerContextoUsuario($usuarioID) {
+    private function establecerContextoUsuario($usuarioID)
+    {
         try {
             $stmt = $this->db->prepare("EXEC sp_SetCurrentUser @UsuarioID = ?");
             $stmt->execute([$usuarioID]);

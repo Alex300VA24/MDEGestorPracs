@@ -4,6 +4,19 @@ module.exports = {
     "./app/views/**/*.php",
     "./public/assets/js/**/*.js"
   ],
+  safelist: [
+    'status-pendiente',
+    'status-pending',
+    'status-activo',
+    'status-vigente',
+    'status-aprobado',
+    'status-active',
+    'status-inactivo',
+    'status-rechazado',
+    'status-rejected',
+    'status-en revisión',
+    'status-review',
+  ],
   theme: {
     extend: {
       colors: {

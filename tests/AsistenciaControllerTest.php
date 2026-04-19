@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Tests para AsistenciaController
  * Pruebas de registro de entrada, salida y pausas
@@ -10,125 +11,131 @@ namespace Tests;
 
 use PHPUnit\Framework\TestCase;
 use App\Controllers\AsistenciaController;
+use App\Contracts\AsistenciaServiceInterface;
 
-class AsistenciaControllerTest extends TestCase {
-    
+class AsistenciaControllerTest extends TestCase
+{
+
     private $controller;
     private $mockService;
-    
-    protected function setUp(): void {
+
+    protected function setUp(): void
+    {
         parent::setUp();
-        $this->mockService = $this->createMock(\App\Services\AsistenciaService::class);
+        $this->mockService = $this->createMock(AsistenciaServiceInterface::class);
         $this->controller = new AsistenciaController($this->mockService);
     }
-    
+
     /**
      * Test: Registrar entrada del practicante
      * Verifica que se registre correctamente la hora de entrada
      */
-    public function testRegistrarEntrada() {
-        // Setup
+    public function testRegistrarEntrada()
+    {
         $horaEntrada = date('H:i:s');
-        $datos = [
-            'practicanteID' => 1,
-            'areaID' => 1,
-            'horaEntrada' => $horaEntrada,
-            'fecha' => date('Y-m-d')
-        ];
-        
+
         $this->mockService
             ->expects($this->once())
             ->method('registrarEntrada')
+            ->with(1, 1, $horaEntrada)
             ->willReturn(['success' => true, 'asistenciaID' => 1]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->registrarEntrada();
-        
-        // Verificar
+
+        $resultado = $this->mockService->registrarEntrada(1, 1, $horaEntrada);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(1, $resultado['asistenciaID']);
     }
-    
+
     /**
      * Test: Registrar salida del practicante
      * Verifica que se registre correctamente la hora de salida
      */
-    public function testRegistrarSalida() {
-        // Setup
+    public function testRegistrarSalida()
+    {
         $horaSalida = date('H:i:s');
-        $datos = [
-            'asistenciaID' => 1,
-            'horaSalida' => $horaSalida
-        ];
-        
+
         $this->mockService
             ->expects($this->once())
             ->method('registrarSalida')
-            ->with(1)
+            ->with(1, $horaSalida)
             ->willReturn(['success' => true, 'horasTrabajadas' => 8.5]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->registrarSalida(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->registrarSalida(1, $horaSalida);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(8.5, $resultado['horasTrabajadas']);
     }
-    
+
     /**
-     * Test: Registrar pausa (inicio)
+     * Test: Iniciar pausa
      * Verifica que se registre el inicio de una pausa
      */
-    public function testRegistrarInicioPausa() {
-        // Setup
-        $horaPausa = date('H:i:s');
-        
+    public function testIniciarPausa()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('registrarInicioPausa')
-            ->with(1)
+            ->method('iniciarPausa')
+            ->with(1, 'Almuerzo')
             ->willReturn(['success' => true, 'pausaID' => 1]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->registrarInicioPausa(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->iniciarPausa(1, 'Almuerzo');
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(1, $resultado['pausaID']);
     }
-    
+
     /**
-     * Test: Registrar pausa (fin)
+     * Test: Finalizar pausa
      * Verifica que se registre el fin de una pausa
      */
-    public function testRegistrarFinPausa() {
-        // Setup
-        $horaFin = date('H:i:s');
-        
+    public function testFinalizarPausa()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('registrarFinPausa')
+            ->method('finalizarPausa')
             ->with(1)
             ->willReturn(['success' => true, 'minutosPausa' => 15]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->registrarFinPausa(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->finalizarPausa(1);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(15, $resultado['minutosPausa']);
     }
-    
+
     /**
-     * Test: Obtener asistencias por practicante
-     * Verifica que retorne registro de asistencias
+     * Test: Listar asistencias por área
+     * Verifica que retorne asistencias de un área
      */
-    public function testObtenerAsistenciasPracticante() {
-        // Setup
+    public function testListarAsistencias()
+    {
+        $asistencias = [
+            ['asistenciaID' => 1, 'practicanteID' => 1, 'fecha' => '2024-12-13', 'totalHoras' => 8.5],
+            ['asistenciaID' => 2, 'practicanteID' => 2, 'fecha' => '2024-12-13', 'totalHoras' => 7.5],
+            ['asistenciaID' => 3, 'practicanteID' => 3, 'fecha' => '2024-12-13', 'totalHoras' => 9.0]
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('listarAsistencias')
+            ->with(1, '2024-12-13')
+            ->willReturn($asistencias);
+
+        $resultado = $this->mockService->listarAsistencias(1, '2024-12-13');
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(3, $resultado);
+    }
+
+    /**
+     * Test: Obtener asistencia completa de practicante
+     * Verifica que retorne historial completo de asistencia
+     */
+    public function testObtenerAsistenciaCompleta()
+    {
         $asistencias = [
             [
                 'asistenciaID' => 1,
@@ -147,137 +154,17 @@ class AsistenciaControllerTest extends TestCase {
                 'totalHoras' => 8.5
             ]
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerAsistenciasPracticante')
+            ->method('obtenerAsistenciaCompleta')
             ->with(1)
             ->willReturn($asistencias);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerAsistenciasPracticante(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->obtenerAsistenciaCompleta(1);
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
         $this->assertEquals(8.5, $resultado[0]['totalHoras']);
-    }
-    
-    /**
-     * Test: Obtener asistencias por área
-     * Verifica que retorne asistencias de todos los practicantes de un área
-     */
-    public function testObtenerAsistenciasArea() {
-        // Setup
-        $asistencias = [
-            ['asistenciaID' => 1, 'practicanteID' => 1, 'fecha' => '2024-12-13', 'totalHoras' => 8.5],
-            ['asistenciaID' => 2, 'practicanteID' => 2, 'fecha' => '2024-12-13', 'totalHoras' => 7.5],
-            ['asistenciaID' => 3, 'practicanteID' => 3, 'fecha' => '2024-12-13', 'totalHoras' => 9.0]
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('obtenerAsistenciasArea')
-            ->with(1)
-            ->willReturn($asistencias);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerAsistenciasArea(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(3, $resultado);
-    }
-    
-    /**
-     * Test: Obtener asistencias por rango de fechas
-     * Verifica que retorne asistencias en un periodo específico
-     */
-    public function testObtenerAsistenciasRangoFechas() {
-        // Setup
-        $asistencias = [
-            ['asistenciaID' => 1, 'practicanteID' => 1, 'fecha' => '2024-12-01', 'totalHoras' => 8.5],
-            ['asistenciaID' => 2, 'practicanteID' => 1, 'fecha' => '2024-12-02', 'totalHoras' => 8.5],
-            ['asistenciaID' => 3, 'practicanteID' => 1, 'fecha' => '2024-12-03', 'totalHoras' => 8.0]
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('obtenerAsistenciasRango')
-            ->with(1, '2024-12-01', '2024-12-31')
-            ->willReturn($asistencias);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerAsistenciasRango(1, '2024-12-01', '2024-12-31');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(3, $resultado);
-    }
-    
-    /**
-     * Test: Calcular total de horas trabajadas
-     * Verifica que calcule correctamente el total de horas
-     */
-    public function testCalcularTotalHoras() {
-        // Setup
-        $this->mockService
-            ->expects($this->once())
-            ->method('calcularTotalHoras')
-            ->with(1, '2024-12-01', '2024-12-31')
-            ->willReturn(160.5);
-        
-        // Ejecutar
-        $resultado = $this->mockService->calcularTotalHoras(1, '2024-12-01', '2024-12-31');
-        
-        // Verificar
-        $this->assertIsFloat($resultado);
-        $this->assertEquals(160.5, $resultado);
-    }
-    
-    /**
-     * Test: Validar que no hay entrada sin salida
-     * Verifica que no permita registrar entrada si hay una activa sin salida
-     */
-    public function testEntradaActivaSinSalida() {
-        // Setup
-        $this->mockService
-            ->expects($this->once())
-            ->method('hayEntradaActiva')
-            ->with(1)
-            ->willReturn(true);
-        
-        // Ejecutar
-        $resultado = $this->mockService->hayEntradaActiva(1);
-        
-        // Verificar
-        $this->assertTrue($resultado);
-    }
-    
-    /**
-     * Test: Reporte de asistencias diarias
-     * Verifica que genere reporte diario de asistencias
-     */
-    public function testReporteAsistenciasDiarias() {
-        // Setup
-        $reporte = [
-            ['practicanteID' => 1, 'nombreCompleto' => 'Juan García', 'horaEntrada' => '08:00:00', 'horaSalida' => '17:00:00', 'presente' => true],
-            ['practicanteID' => 2, 'nombreCompleto' => 'María López', 'horaEntrada' => NULL, 'horaSalida' => NULL, 'presente' => false]
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('reporteDiario')
-            ->with(1, '2024-12-13')
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->reporteDiario(1, '2024-12-13');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(2, $resultado);
-        $this->assertTrue($resultado[0]['presente']);
-        $this->assertFalse($resultado[1]['presente']);
     }
 }

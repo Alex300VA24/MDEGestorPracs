@@ -13,7 +13,10 @@
         enviandoSolicitud: false,
         eventListeners: [],
         practicantesCache: null,
-        areasCache: null
+        areasCache: null,
+        paginaActual: 1,
+        registrosPorPagina: 10,
+        totalRegistros: 0
     };
 
     // Constantes
@@ -58,26 +61,24 @@
         
         async cargarPracticantes() {
             try {
-
+                // Cargar practicantes para la tabla
                 const response = await api.listarNombrePracticantes();
                 
-                if (!response || !Array.isArray(response.data)) {
+                if (!response || !response.data) {
                     throw new Error('Respuesta inválida del servidor');
                 }
                 
                 this.state.practicantesCache = response.data;
+                this.state.totalRegistros = response.data.length;
+                this.state.paginaActual = 1;
                 
-                // Renderizar ambos selects
-                this.renderizarSelectPracticantes('selectPracticanteDoc', response.data);
-                this.renderizarSelectPracticantes('practicanteDocumento', response.data);
+                // Renderizar tabla
+                this.renderizarTablaDocumentos(response.data);
+                this.renderizarPaginacion();
                 
             } catch (error) {
                 console.error('❌ Error al cargar practicantes:', error);
-                mostrarAlerta({
-                    tipo: 'error',
-                    titulo: 'Error',
-                    mensaje: error.message || 'Error al cargar la lista de practicantes'
-                });
+                this.mostrarErrorTabla();
             }
         }
 
@@ -91,44 +92,194 @@
                 
                 this.state.areasCache = response.data;
                 
-                // Renderizar select de áreas
-                const selectArea = document.getElementById('areaDestino');
-                if (selectArea) {
-                    selectArea.innerHTML = '<option value="">Seleccionar área...</option>';
+                // Renderizar select de filtro de áreas
+                const selectAreaFiltro = document.getElementById('filtroAreaDoc');
+                if (selectAreaFiltro) {
+                    selectAreaFiltro.innerHTML = '<option value="">Todas las áreas</option>';
                     response.data.forEach(area => {
                         const option = document.createElement('option');
                         option.value = area.AreaID;
                         option.textContent = area.NombreArea;
-                        selectArea.appendChild(option);
+                        selectAreaFiltro.appendChild(option);
+                    });
+                }
+                
+                // Renderizar select de áreas para enviar solicitud
+                const selectAreaDestino = document.getElementById('areaDestino');
+                if (selectAreaDestino) {
+                    selectAreaDestino.innerHTML = '<option value="">Seleccionar área...</option>';
+                    response.data.forEach(area => {
+                        const option = document.createElement('option');
+                        option.value = area.AreaID;
+                        option.textContent = area.NombreArea;
+                        selectAreaDestino.appendChild(option);
                     });
                 }
                 
             } catch (error) {
                 console.error('❌ Error al cargar áreas:', error);
-                mostrarAlerta({
-                    tipo: 'error',
-                    titulo: 'Error',
-                    mensaje: error.message || 'Error al cargar las áreas'
-                });
             }
         }
 
-        renderizarSelectPracticantes(selectId, practicantes) {
-            const select = document.getElementById(selectId);
-            
-            if (!select) {
-                console.warn(`⚠️ Select ${selectId} no encontrado`);
+        // ============ TABLA Y PAGINACIÓN ============
+        
+        renderizarTablaDocumentos(practicantes) {
+            const tbody = document.querySelector('#tablaDocumentos tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!practicantes || practicantes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center">No hay practicantes registrados</td></tr>';
                 return;
             }
+
+            const nombreArea = sessionStorage.getItem('nombreArea');
+            const areaIDUsuario = parseInt(sessionStorage.getItem('areaID')) || null;
+            const esRRHH = nombreArea === 'Gerencia de Recursos Humanos';
             
-            select.innerHTML = '<option value="">Seleccionar practicante...</option>';
-            
-            practicantes.forEach(p => {
-                const option = document.createElement('option');
-                option.value = p.PracticanteID;
-                option.textContent = p.NombreCompleto;
-                select.appendChild(option);
+            const practicantesFiltrados = esRRHH 
+                ? practicantes 
+                : practicantes.filter(p => {
+                    if (areaIDUsuario && p.AreaID) return p.AreaID === areaIDUsuario;
+                    const areaPracticante = p.NombreArea || p.Area;
+                    return areaPracticante === nombreArea;
+                });
+
+            if (practicantesFiltrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center">No hay practicantes en tu área</td></tr>';
+                return;
+            }
+
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
+            const fin = inicio + this.state.registrosPorPagina;
+            const practicantesPaginados = practicantesFiltrados.slice(inicio, fin);
+
+            practicantesPaginados.forEach(p => {
+                const fila = this.crearFilaDocumento(p, esRRHH);
+                tbody.appendChild(fila);
             });
+        }
+
+        crearFilaDocumento(p, esRRHH) {
+            const fila = document.createElement('tr');
+            
+            const nombreCompleto = p.NombreCompleto || `${p.Nombres || ''} ${p.ApellidoPaterno || ''} ${p.ApellidoMaterno || ''}`.trim();
+            const areaNombre = p.NombreArea || p.Area || '-';
+            const documentos = p.Documentos || {};
+            
+            const tieneCV = !!documentos.CV;
+            const tieneDNI = !!documentos.DNI;
+            const tieneCarnet = !!documentos.Carnet_Vacunacion;
+            const tieneCarta = !!documentos.Carta_Presentacion;
+
+            fila.innerHTML = `
+                <td>${p.DNI || '-'}</td>
+                <td>${nombreCompleto}</td>
+                <td>${p.Carrera || '-'}</td>
+                <td>${p.Universidad || '-'}</td>
+                <td>${areaNombre}</td>
+                <td>${tieneCV ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-times-circle text-red-400"></i>'}</td>
+                <td>${tieneDNI ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-times-circle text-red-400"></i>'}</td>
+                <td>${tieneCarnet ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-times-circle text-red-400"></i>'}</td>
+                <td>${tieneCarta ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-minus-circle text-slate-400"></i>'}</td>
+                <td class="action-buttons">
+                    ${esRRHH ? `<button class="btn-success btn-subir-docs" title="Subir Documentos" data-id="${p.PracticanteID}"><i class="fas fa-upload"></i></button>` : ''}
+                    <button class="btn-primary btn-ver-solicitud" title="Ver Solicitud" data-id="${p.PracticanteID}"><i class="fas fa-eye"></i></button>
+                </td>
+            `;
+
+            if (esRRHH) {
+                const btnSubir = fila.querySelector('.btn-subir-docs');
+                if (btnSubir) {
+                    btnSubir.addEventListener('click', () => this.abrirModalSubirDocumento(p.PracticanteID));
+                }
+            }
+
+            const btnVer = fila.querySelector('.btn-ver-solicitud');
+            if (btnVer) {
+                btnVer.addEventListener('click', () => this.verSolicitud(p.PracticanteID));
+            }
+
+            return fila;
+        }
+
+        renderizarPaginacion() {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            const infoDiv = document.getElementById('infoPaginacionDocumentos');
+            const controlesDiv = document.getElementById('controlesPaginacionDocumentos');
+            
+            if (!infoDiv || !controlesDiv) return;
+            
+            const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
+            const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
+            infoDiv.textContent = `Mostrando ${inicio}-${fin} de ${this.state.totalRegistros} registros`;
+            
+            let html = '';
+            
+            html += `<button class="pagination-btn" onclick="documentosModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+            
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="documentosModule.irPagina(${i})">${i}</button>`;
+                } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
+                    html += `<span class="pagination-ellipsis">...</span>`;
+                }
+            }
+            
+            html += `<button class="pagination-btn" onclick="documentosModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+            
+            controlesDiv.innerHTML = html;
+        }
+
+        irPagina(pagina) {
+            const totalPaginas = Math.ceil(this.state.totalRegistros / this.state.registrosPorPagina);
+            if (pagina < 1 || pagina > totalPaginas) return;
+            
+            this.state.paginaActual = pagina;
+            this.renderizarTablaDocumentos(this.state.practicantesCache);
+            this.renderizarPaginacion();
+        }
+
+        mostrarErrorTabla() {
+            const tbody = document.querySelector('#tablaDocumentos tbody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger">Error al cargar practicantes</td></tr>';
+            }
+        }
+
+        // ============ FILTROS ============
+        
+        async aplicarFiltros() {
+            const nombre = document.getElementById('filtroNombreDoc')?.value || '';
+            let areaID = document.getElementById('filtroAreaDoc')?.value;
+
+            const areaIDUsuario = parseInt(sessionStorage.getItem('areaID')) || null;
+            const nombreAreaUsuario = sessionStorage.getItem('nombreArea');
+            const esRRHH = nombreAreaUsuario === 'Gerencia de Recursos Humanos';
+
+            if (!esRRHH && (!areaID || areaID === 'null')) {
+                areaID = areaIDUsuario;
+            }
+
+            try {
+                const filtros = { nombre: nombre || null, areaID: areaID || null };
+                const response = await api.filtrarPracticantes(filtros);
+
+                if (response.success) {
+                    this.state.practicantesCache = response.data || [];
+                    this.state.totalRegistros = this.state.practicantesCache.length;
+                    this.state.paginaActual = 1;
+                    this.renderizarTablaDocumentos(this.state.practicantesCache);
+                    this.renderizarPaginacion();
+                }
+            } catch (error) {
+                console.error('Error al filtrar:', error);
+            }
         }
 
         // ============ EVENT LISTENERS ============
@@ -147,35 +298,27 @@
                 });
             };
 
-            // Select de practicante en lista
-            const selectPracticanteDoc = document.getElementById('selectPracticanteDoc');
-            addListener(selectPracticanteDoc, 'change', (e) => this.handleSeleccionPracticanteDocumento(e));
+            // Botón aplicar filtros
+            const btnAplicarFiltros = document.getElementById('btnAplicarFiltrosDoc');
+            addListener(btnAplicarFiltros, 'click', () => this.aplicarFiltros());
 
-            // Select de practicante en modal
-            const selectPracticanteModal = document.getElementById('practicanteDocumento');
-            addListener(selectPracticanteModal, 'change', (e) => this.handleSeleccionPracticanteModal(e));
+            // Formulario de subir documentos
+            const formSubir = document.getElementById('formSubirDocumentos');
+            addListener(formSubir, 'submit', (e) => this.handleSubmitDocumentos(e));
 
-            // Botón abrir modal
-            const btnSubir = document.getElementById('btnSubirDocumento');
-            addListener(btnSubir, 'click', () => this.abrirModalSubirDocumento());
+            // Cerrar modal subir documentos
+            const btnCerrarSubir = document.querySelector('#modalSubirDocumento .modal-close');
+            addListener(btnCerrarSubir, 'click', () => this.cerrarModal('modalSubirDocumento'));
 
-            // Cerrar modal (icono)
-            const btnCerrarModal = document.querySelector('#modalSubirDocumento .close');
-            addListener(btnCerrarModal, 'click', () => this.cerrarModal('modalSubirDocumento'));
-
-            // Cerrar modal (botón cancelar)
-            const btnCancelarModal = document.querySelector('#modalSubirDocumento .btn-cancel');
-            addListener(btnCancelarModal, 'click', () => this.cerrarModal('modalSubirDocumento'));
+            // Cerrar modal ver solicitud
+            const btnCerrarVer = document.querySelector('#modalVerSolicitud .modal-close');
+            addListener(btnCerrarVer, 'click', () => this.cerrarModal('modalVerSolicitud'));
 
             // Detectar cambios en archivos
             TIPOS_DOCUMENTO.forEach(tipo => {
                 const input = document.getElementById(`archivo_${tipo}`);
                 addListener(input, 'change', (e) => this.handleCambioArchivo(e, tipo));
             });
-
-            // Formulario de subir documentos
-            const formSubir = document.getElementById('formSubirDocumentos');
-            addListener(formSubir, 'submit', (e) => this.handleSubmitDocumentos(e));
 
             // Formulario de enviar solicitud - Usar botón en lugar de submit del form
             const btnEnviarSolicitud = document.getElementById('btnEnviarSolicitud');
@@ -872,15 +1015,21 @@
 
         // ============ MODALES ============
         
-        abrirModalSubirDocumento() {
+        abrirModalSubirDocumento(practicanteID) {
             var modal = document.getElementById('modalSubirDocumento');
             if (modal) {
                 modal.className = 'modal-overlay';
                 modal.removeAttribute('style');
                 
-                document.getElementById('practicanteDocumento').value = '';
-                document.getElementById('contenedorDocumentos').classList.add('hidden');
-                document.getElementById('btnGuardarDocumentos').classList.add('hidden');
+                document.getElementById('practicanteIDDocumento').value = practicanteID || '';
+                
+                // Mostrar nombre del practicante
+                const p = this.state.practicantesCache?.find(x => x.PracticanteID === practicanteID);
+                const nombreEl = document.getElementById('nombrePracticanteDocumento');
+                if (p && nombreEl) {
+                    const nombre = p.NombreCompleto || `${p.Nombres || ''} ${p.ApellidoPaterno || ''} ${p.ApellidoMaterno || ''}`.trim();
+                    nombreEl.textContent = nombre;
+                }
                 
                 TIPOS_DOCUMENTO.forEach(tipo => {
                     var input = document.getElementById(`archivo_${tipo}`);
@@ -889,6 +1038,48 @@
                     if (preview) preview.innerHTML = '';
                 });
             }
+        }
+
+        verSolicitud(practicanteID) {
+            const modal = document.getElementById('modalVerSolicitud');
+            const contenido = document.getElementById('contenidoVerSolicitud');
+            
+            if (!modal || !contenido) return;
+
+            const p = this.state.practicantesCache?.find(x => x.PracticanteID === practicanteID);
+            if (!p) {
+                mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: 'Practicante no encontrado' });
+                return;
+            }
+
+            const nombre = p.NombreCompleto || `${p.Nombres || ''} ${p.ApellidoPaterno || ''} ${p.ApellidoMaterno || ''}`.trim();
+            const documentos = p.Documentos || {};
+            
+            contenido.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><strong>DNI:</strong> ${p.DNI || '-'}</div>
+                        <div><strong>Nombre:</strong> ${nombre}</div>
+                        <div><strong>Carrera:</strong> ${p.Carrera || '-'}</div>
+                        <div><strong>Universidad:</strong> ${p.Universidad || '-'}</div>
+                        <div><strong>Área:</strong> ${p.NombreArea || p.Area || '-'}</div>
+                        <div><strong>Email:</strong> ${p.Email || '-'}</div>
+                        <div><strong>Teléfono:</strong> ${p.Telefono || '-'}</div>
+                    </div>
+                    <div class="mt-4">
+                        <h4 class="font-semibold mb-2">Documentos:</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>CV: ${documentos.CV ? '<i class="fas fa-check text-green-500"></i>' : '<i class="fas fa-times text-red-400"></i>'}</div>
+                            <div>DNI: ${documentos.DNI ? '<i class="fas fa-check text-green-500"></i>' : '<i class="fas fa-times text-red-400"></i>'}</div>
+                            <div>Carnet Vacunación: ${documentos.Carnet_Vacunacion ? '<i class="fas fa-check text-green-500"></i>' : '<i class="fas fa-times text-red-400"></i>'}</div>
+                            <div>Carta Presentación: ${documentos.Carta_Presentacion ? '<i class="fas fa-check text-green-500"></i>' : '<i class="fas fa-minus text-slate-400"></i>'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
         }
 
         abrirModalEnviarSolicitud(solicitudID) {

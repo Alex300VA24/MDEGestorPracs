@@ -1,23 +1,21 @@
 <?php
+
 namespace App\Controllers;
 
+use App\Contracts\TurnoServiceInterface;
 use App\Services\TurnoService;
 
-class TurnoController {
+class TurnoController extends BaseController
+{
     private $service;
-    
-    public function __construct() {
-        $this->service = new TurnoService();
-        $this->checkAuth();
+
+    public function __construct(?TurnoServiceInterface $service = null)
+    {
+        $this->service = $service ?? new TurnoService();
     }
-    
-    private function checkAuth() {
-        if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-            $this->jsonResponse(['success' => false, 'message' => 'No autorizado'], 401);
-        }
-    }
-    
-    public function listar() {
+
+    public function listar()
+    {
         try {
             $turnos = $this->service->listarTurnos();
             $this->jsonResponse([
@@ -31,8 +29,9 @@ class TurnoController {
             ], 500);
         }
     }
-    
-    public function obtenerPorPracticante($practicanteID) {
+
+    public function obtenerPorPracticante($practicanteID)
+    {
         try {
             $turnos = $this->service->obtenerTurnosPracticante($practicanteID);
             $this->jsonResponse([
@@ -45,12 +44,5 @@ class TurnoController {
                 'message' => $e->getMessage()
             ], 500);
         }
-    }
-    
-    protected function jsonResponse($data, $status = 200) {
-        header('Content-Type: application/json; charset=utf-8');
-        http_response_code($status);
-        echo json_encode($data, JSON_UNESCAPED_UNICODE);
-        exit;
     }
 }

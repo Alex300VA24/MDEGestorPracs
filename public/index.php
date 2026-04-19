@@ -3,6 +3,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Core\Router;
 use App\Core\Request;
+use App\Core\Container;
 use App\Middleware\SecurityMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -17,8 +18,45 @@ ini_set('log_errors', '1');
 
 SecurityMiddleware::initialize($config);
 
+// ============================================
+// IoC Container - Bindings
+// ============================================
+$container = new Container();
+
+// PDO singleton (a single database connection)
+$container->singleton(\PDO::class, function () {
+    return \App\Config\Database::getInstance()->getConnection();
+});
+
+// Repository bindings (Interface → Implementation)
+$container->bind(\App\Contracts\UsuarioRepositoryInterface::class, \App\Repositories\UsuarioRepository::class);
+$container->bind(\App\Contracts\SolicitudRepositoryInterface::class, \App\Repositories\SolicitudRepository::class);
+$container->bind(\App\Contracts\PracticanteRepositoryInterface::class, \App\Repositories\PracticanteRepository::class);
+$container->bind(\App\Contracts\AsistenciaRepositoryInterface::class, \App\Repositories\AsistenciaRepository::class);
+$container->bind(\App\Contracts\ReportesRepositoryInterface::class, \App\Repositories\ReportesRepository::class);
+$container->bind(\App\Contracts\DashboardRepositoryInterface::class, \App\Repositories\DashboardRepository::class);
+$container->bind(\App\Contracts\CertificadoRepositoryInterface::class, \App\Repositories\CertificadoRepository::class);
+$container->bind(\App\Contracts\DocumentoRepositoryInterface::class, \App\Repositories\DocumentoRepository::class);
+$container->bind(\App\Contracts\MensajeRepositoryInterface::class, \App\Repositories\MensajeRepository::class);
+$container->bind(\App\Contracts\EstadoRepositoryInterface::class, \App\Repositories\EstadoRepository::class);
+$container->bind(\App\Contracts\AreaRepositoryInterface::class, \App\Repositories\AreaRepository::class);
+$container->bind(\App\Contracts\TurnoRepositoryInterface::class, \App\Repositories\TurnoRepository::class);
+
+// Service bindings (Interface → Implementation)
+$container->bind(\App\Contracts\UsuarioServiceInterface::class, \App\Services\UsuarioService::class);
+$container->bind(\App\Contracts\SolicitudServiceInterface::class, \App\Services\SolicitudService::class);
+$container->bind(\App\Contracts\PracticanteServiceInterface::class, \App\Services\PracticanteService::class);
+$container->bind(\App\Contracts\AsistenciaServiceInterface::class, \App\Services\AsistenciaService::class);
+$container->bind(\App\Contracts\ReportesServiceInterface::class, \App\Services\ReportesService::class);
+$container->bind(\App\Contracts\DashboardServiceInterface::class, \App\Services\DashboardService::class);
+$container->bind(\App\Contracts\CertificadoServiceInterface::class, \App\Services\CertificadoService::class);
+$container->bind(\App\Contracts\DocumentoServiceInterface::class, \App\Services\DocumentoService::class);
+$container->bind(\App\Contracts\MensajeServiceInterface::class, \App\Services\MensajeService::class);
+$container->bind(\App\Contracts\AreaServiceInterface::class, \App\Services\AreaService::class);
+$container->bind(\App\Contracts\TurnoServiceInterface::class, \App\Services\TurnoService::class);
+
 $request = new Request();
-$router = new Router();
+$router = new Router($container);
 
 // Middleware global
 $router->addMiddleware(new SecurityMiddleware());
@@ -27,7 +65,7 @@ $router->addMiddleware(new CsrfMiddleware());
 // ============================================
 // RUTAS PÚBLICAS
 // ============================================
-$router->get('/api/csrf-token', function() {
+$router->get('/api/csrf-token', function () {
     header('Content-Type: application/json');
     echo json_encode(['token' => $_SESSION['csrf_token'] ?? '']);
 });
@@ -39,14 +77,14 @@ $router->post('/api/logout', 'UsuarioController@logout');
 // ============================================
 // RUTAS PROTEGIDAS
 // ============================================
-$router->group(['middleware' => AuthMiddleware::class], function($router) {
-    
+$router->group(['middleware' => AuthMiddleware::class], function ($router) {
+
     $router->get('/api/inicio', 'DashboardController@obtenerDatosInicio');
-    
+
     // PRACTICANTES 
-    $router->group(['prefix' => '/api/practicantes'], function($router) {
-        $router->get('', 'PracticanteController@listarPracticantes');  
-        $router->post('', 'PracticanteController@registrarPracticante');  
+    $router->group(['prefix' => '/api/practicantes'], function ($router) {
+        $router->get('', 'PracticanteController@listarPracticantes');
+        $router->post('', 'PracticanteController@registrarPracticante');
         $router->post('/filtrar', 'PracticanteController@filtrarPracticantes');
         $router->post('/aceptar', 'PracticanteController@aceptarPracticante');
         $router->post('/rechazar', 'PracticanteController@rechazarPracticante');
@@ -55,9 +93,9 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->put('/{id}', 'PracticanteController@actualizar');
         $router->delete('/{id}', 'PracticanteController@eliminar');
     });
-    
+
     // DOCUMENTOS /SOLICITUDES
-    $router->group(['prefix' => '/api/solicitudes'], function($router) {
+    $router->group(['prefix' => '/api/solicitudes'], function ($router) {
         $router->get('/por-practicante', 'SolicitudController@obtenerSolicitudPorPracticante');
         $router->get('/documentos', 'SolicitudController@obtenerDocumentosPorPracticante');
         $router->post('/crearSolicitud', 'SolicitudController@crearSolicitud');
@@ -75,22 +113,33 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->get('/activa/{id}', 'SolicitudController@obtenerSolicitudActiva');
         $router->get('/historial/{id}', 'SolicitudController@obtenerHistorialSolicitudes');
     });
-    
+
     // MENSAJES
-    $router->group(['prefix' => '/api/mensajes'], function($router) {
+    $router->group(['prefix' => '/api/mensajes'], function ($router) {
         $router->post('/enviar', 'MensajeController@enviarSolicitud');
         $router->post('/responder', 'MensajeController@responderSolicitud');
         $router->get('/{id}', 'MensajeController@listarMensajes');
         $router->delete('/{id}', 'MensajeController@eliminarMensaje');
     });
-    
+
     // ÁREAS Y TURNOS
     $router->get('/api/areas', 'AreaController@listar');
     $router->get('/api/turnos', 'TurnoController@listar');
     $router->get('/api/turnos/practicante/{id}', 'TurnoController@obtenerPorPracticante');
-    
+
+    // CARRERAS Y UNIVERSIDADES
+    $router->group(['prefix' => '/api/carreras'], function ($router) {
+        $router->get('', 'CarreraController@listar');
+        $router->post('', 'CarreraController@crear');
+    });
+
+    $router->group(['prefix' => '/api/universidades'], function ($router) {
+        $router->get('', 'UniversidadController@listar');
+        $router->post('', 'UniversidadController@crear');
+    });
+
     // ASISTENCIAS
-    $router->group(['prefix' => '/api/asistencias'], function($router) {
+    $router->group(['prefix' => '/api/asistencias'], function ($router) {
         $router->post('', 'AsistenciaController@listarAsistencias');
         $router->get('/obtener', 'AsistenciaController@obtenerAsistenciaCompleta');
         $router->post('/entrada', 'AsistenciaController@registrarEntrada');
@@ -98,9 +147,9 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->post('/pausa/iniciar', 'AsistenciaController@iniciarPausa');
         $router->post('/pausa/finalizar', 'AsistenciaController@finalizarPausa');
     });
-    
+
     // REPORTES
-    $router->group(['prefix' => '/api/reportes'], function($router) {
+    $router->group(['prefix' => '/api/reportes'], function ($router) {
         $router->get('/practicantes-activos', 'ReportesController@practicantesActivos');
         $router->get('/practicantes-completados', 'ReportesController@practicantesCompletados');
         $router->get('/por-area', 'ReportesController@practicantesPorArea');
@@ -118,9 +167,9 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->post('/exportar-excel', 'ReportesController@exportarExcel');
         $router->post('/exportar-word', 'ReportesController@exportarWord');
     });
-    
+
     // USUARIOS: '' en lugar de '/'
-    $router->group(['prefix' => '/api/usuarios'], function($router) {
+    $router->group(['prefix' => '/api/usuarios'], function ($router) {
         $router->get('', 'UsuarioController@listar');  //  Sin barra
         $router->post('', 'UsuarioController@crear');  // Sin barra
         $router->post('/filtrar', 'UsuarioController@filtrar');
@@ -129,9 +178,9 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
         $router->delete('/{id}', 'UsuarioController@eliminar');
         $router->put('/{id}/password', 'UsuarioController@cambiarPassword');
     });
-    
+
     // CERTIFICADOS
-    $router->group(['prefix' => '/api/certificados'], function($router) {
+    $router->group(['prefix' => '/api/certificados'], function ($router) {
         $router->get('/estadisticas', 'CertificadoController@obtenerEstadisticas');
         $router->get('/listar-practicantes', 'CertificadoController@listarPracticantesParaCertificado');
         $router->post('/generar', 'CertificadoController@generarCertificado');
@@ -142,15 +191,15 @@ $router->group(['middleware' => AuthMiddleware::class], function($router) {
 // ============================================
 // VISTAS
 // ============================================
-$router->get('/', function() {
+$router->get('/', function () {
     require __DIR__ . '/../app/views/login.php';
 });
 
-$router->get('/login', function() {
+$router->get('/login', function () {
     require __DIR__ . '/../app/views/login.php';
 });
 
-$router->get('/dashboard', function() {
+$router->get('/dashboard', function () {
     if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
         require __DIR__ . '/../app/views/login.php';
         exit;

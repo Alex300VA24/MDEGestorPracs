@@ -48,6 +48,28 @@ class API {
                 const error = new Error(data.message || `HTTP ${response.status}`);
                 error.status = response.status;
                 error.data = data;
+                
+                // Manejar sesión expirada (401)
+                if (response.status === 401) {
+                    // Destruir sesión del cliente
+                    sessionStorage.clear();
+                    localStorage.removeItem('currentPage');
+                    
+                    // Mostrar alerta de sesión expirada
+                    if (typeof mostrarAlerta === 'function') {
+                        mostrarAlerta({
+                            tipo: 'warning',
+                            titulo: 'Sesión Expirada',
+                            mensaje: data.message || 'Su sesión ha expirado. Por favor, inicie sesión nuevamente.'
+                        });
+                    }
+                    
+                    // Redirigir al login después de un breve delay
+                    setTimeout(() => {
+                        window.location.href = 'login';
+                    }, 2000);
+                }
+                
                 throw error;
             }
 

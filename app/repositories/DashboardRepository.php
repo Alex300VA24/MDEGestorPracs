@@ -1,17 +1,23 @@
 <?php
+
 namespace App\Repositories;
 
+use App\Contracts\DashboardRepositoryInterface;
 use App\Config\Database;
+use PDO;
 
-class DashboardRepository {
+class DashboardRepository implements DashboardRepositoryInterface
+{
     private $db;
 
-    public function __construct() {
-        $this->db = Database::getInstance()->getConnection();
+    public function __construct(?PDO $db = null)
+    {
+        $this->db = $db ?? Database::getInstance()->getConnection();
     }
 
     // 🔹 Total de practicantes (filtrado por área si aplica)
-    public function obtenerTotalPracticantes($areaID = null) {
+    public function obtenerTotalPracticantes($areaID = null)
+    {
         if ($areaID) {
             $sql = "
                 SELECT COUNT(DISTINCT p.PracticanteID) AS total
@@ -31,7 +37,8 @@ class DashboardRepository {
     }
 
     // 🔹 Pendientes de aprobación (EstadoID = 6)
-    public function obtenerPendientesAprobacion($areaID = null) {
+    public function obtenerPendientesAprobacion($areaID = null)
+    {
         if ($areaID) {
             $sql = "
                 SELECT COUNT(DISTINCT p.PracticanteID) AS total
@@ -51,7 +58,8 @@ class DashboardRepository {
     }
 
     // 🔹 Practicantes activos (EstadoID = 7)
-    public function obtenerPracticantesActivos($areaID = null) {
+    public function obtenerPracticantesActivos($areaID = null)
+    {
         if ($areaID) {
             $sql = "
                 SELECT COUNT(DISTINCT p.PracticanteID) AS total
@@ -71,7 +79,8 @@ class DashboardRepository {
     }
 
     // 🔹 Asistencias de hoy
-    public function obtenerAsistenciasHoy($areaID = null) {
+    public function obtenerAsistenciasHoy($areaID = null)
+    {
         if ($areaID) {
             $sql = "
                 SELECT COUNT(DISTINCT a.AsistenciaID) AS total
@@ -97,17 +106,18 @@ class DashboardRepository {
     }
     // En DashboardRepository.php - después del método obtenerAsistenciasHoy()
 
-    public function obtenerActividadReciente($limite = 10, $usuarioID = null, $areaID = null, $cargoID = null) {
+    public function obtenerActividadReciente($limite = 10, $usuarioID = null, $areaID = null, $cargoID = null)
+    {
         try {
             $usuarioIDParam = $usuarioID ?? 0;
             $areaIDParam = $areaID ?? 0;
             $cargoIDParam = $cargoID ?? 0;
-            
-            error_log("Parametors: ". $limite . " " . $areaID . " " . $cargoID . " " . $usuarioID);
+
+            error_log("Parametors: " . $limite . " " . $areaID . " " . $cargoID . " " . $usuarioID);
             $sql = "EXEC sp_ObtenerActividadReciente @Limite = ?, @AreaID = ?, @UsuarioID = ?, @CargoID = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$limite, $areaIDParam, $usuarioIDParam, $cargoIDParam]);
-            
+
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Exception $e) {
             error_log("Error en obtenerActividadReciente: " . $e->getMessage());

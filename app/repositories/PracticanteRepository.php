@@ -1,19 +1,23 @@
 <?php
+
 namespace App\Repositories;
 
+use App\Contracts\PracticanteRepositoryInterface;
 use App\Models\Practicante;
 use PDO;
 use PDOException;
 
-class PracticanteRepository extends BaseRepository {
-    
+class PracticanteRepository extends BaseRepository implements PracticanteRepositoryInterface
+{
+
     protected $table = 'Practicantes';
     protected $primaryKey = 'PracticanteID';
 
     /**
      * Lista todos los practicantes con su información completa
      */
-    public function listarPracticantes() {
+    public function listarPracticantes()
+    {
         try {
             return $this->executeSP('sp_ListarPracticantes', [], 'all');
         } catch (\Exception $e) {
@@ -25,7 +29,8 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Obtiene un practicante por ID (incluye estado y área más reciente)
      */
-    public function obtenerPorID($practicanteID) {
+    public function obtenerPorID($practicanteID)
+    {
         try {
             error_log("Obteniendo practicante por ID: $practicanteID");
             return $this->executeSP('sp_ObtenerPracticantePorID', [
@@ -43,7 +48,8 @@ class PracticanteRepository extends BaseRepository {
      * @param int|null $areaID
      * @return int ID del practicante creado
      */
-    public function registrarPracticante(Practicante $p, $areaID = null) {
+    public function registrarPracticante(Practicante $p, $areaID = null)
+    {
         try {
             $params = [
                 $p->getDNI(),
@@ -59,9 +65,8 @@ class PracticanteRepository extends BaseRepository {
             ];
 
             $result = $this->executeSPPositional('sp_RegistrarPracticante', $params);
-            
+
             return $result['PracticanteID'] ?? null;
-            
         } catch (\Exception $e) {
             throw $e;
         }
@@ -70,7 +75,8 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Actualiza un practicante existente
      */
-    public function actualizar($id, $data) {
+    public function actualizar($id, $data)
+    {
         try {
             $params = [
                 'PracticanteID' => $id,
@@ -87,9 +93,8 @@ class PracticanteRepository extends BaseRepository {
             ];
 
             $this->executeSP('sp_ActualizarPracticante', $params, 'none');
-            
+
             return "Practicante actualizado correctamente";
-            
         } catch (\Exception $e) {
             error_log("Error al actualizar practicante: " . $e->getMessage());
             throw new \Exception("Error al actualizar practicante");
@@ -99,14 +104,14 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Elimina un practicante
      */
-    public function eliminar($id) {
+    public function eliminar($id)
+    {
         try {
             $this->executeSP('sp_EliminarPracticante', [
                 'PracticanteID' => $id
             ], 'none');
 
             return true;
-
         } catch (\Exception $e) {
 
             $msg = $this->cleanErrorMessage($e);
@@ -125,13 +130,13 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Filtra practicantes por nombre y/o área
      */
-    public function filtrarPracticantes($nombre = null, $areaID = null) {
+    public function filtrarPracticantes($nombre = null, $areaID = null)
+    {
         try {
             return $this->executeSP('sp_FiltrarPracticantes', [
                 'Nombre' => $nombre,
                 'AreaID' => $areaID
             ], 'all');
-            
         } catch (\Exception $e) {
             error_log("Error al filtrar practicantes: " . $e->getMessage());
             throw new \Exception("Error al filtrar practicantes");
@@ -141,7 +146,8 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Lista solo nombres de practicantes (para dropdowns)
      */
-    public function listarNombresPracticantes() {
+    public function listarNombresPracticantes()
+    {
         try {
             return $this->executeSP('sp_ListarNombresPracticantes', [], 'all');
         } catch (\Exception $e) {
@@ -153,7 +159,8 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Acepta un practicante en el sistema
      */
-    public function aceptarPracticante($practicanteID, $solicitudID, $areaID, $fechaEntrada, $fechaSalida, $mensajeRespuesta) {
+    public function aceptarPracticante($practicanteID, $solicitudID, $areaID, $fechaEntrada, $fechaSalida, $mensajeRespuesta)
+    {
         try {
             $params = [
                 $practicanteID,
@@ -165,9 +172,8 @@ class PracticanteRepository extends BaseRepository {
             ];
 
             $result = $this->executeSPPositional('sp_AceptarPracticante', $params);
-            
+
             return $result && isset($result['Resultado']) && $result['Resultado'] == 1;
-            
         } catch (\Exception $e) {
             error_log("Error al aceptar practicante: " . $e->getMessage());
             throw new \Exception("Error al aceptar practicante");
@@ -177,7 +183,8 @@ class PracticanteRepository extends BaseRepository {
     /**
      * Rechaza un practicante
      */
-    public function rechazarPracticante($practicanteID, $solicitudID, $mensajeRespuesta) {
+    public function rechazarPracticante($practicanteID, $solicitudID, $mensajeRespuesta)
+    {
         try {
             $params = [
                 $practicanteID,
@@ -186,9 +193,8 @@ class PracticanteRepository extends BaseRepository {
             ];
 
             $this->executeSPPositional('sp_RechazarPracticante', $params, 'none');
-            
+
             return true;
-            
         } catch (\Exception $e) {
             error_log("Error al rechazar practicante: " . $e->getMessage());
             throw new \Exception("Error al rechazar practicante");

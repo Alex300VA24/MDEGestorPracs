@@ -16,7 +16,7 @@ $permisos = Permisos::obtenerPermisos($cargoID);
     <div id="dashboardLoading" class="loading-overlay loading-overlay--dashboard" style="display:none;">
         <div class="flex flex-col items-center gap-5">
             <div class="loading-brand">
-                <i class="fas fa-landmark text-white text-xl"></i>
+                <img src="<?= BASE_URL ?>/assets/images/muni2.png" alt="">
             </div>
             <div class="loading-spinner loading-spinner--lg"></div>
             <p id="dashboardLoadingText" class="text-slate-500 text-sm font-medium">Cargando...</p>

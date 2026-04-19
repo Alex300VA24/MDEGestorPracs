@@ -57,40 +57,26 @@ function render_practicante_modal()
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <div class="form-group md:col-span-2">
                             <label class="form-label" for="Carrera">Carrera</label>
-                            <select id="Carrera" name="Carrera" class="form-input" required>
-                                <option value="">Seleccione una carrera...</option>
-                                <option value="INGENIERÍA DE SISTEMAS">INGENIERÍA DE SISTEMAS</option>
-                                <option value="INGENIERÍA CIVIL">INGENIERÍA CIVIL</option>
-                                <option value="INGENIERÍA INDUSTRIAL">INGENIERÍA INDUSTRIAL</option>
-                                <option value="ADMINISTRACIÓN">ADMINISTRACIÓN</option>
-                                <option value="CONTABILIDAD">CONTABILIDAD</option>
-                                <option value="DERECHO">DERECHO</option>
-                                <option value="PSICOLOGÍA">PSICOLOGÍA</option>
-                                <option value="ENFERMERÍA">ENFERMERÍA</option>
-                                <option value="MEDICINA">MEDICINA</option>
-                                <option value="ARQUITECTURA">ARQUITECTURA</option>
-                                <option value="EDUCACIÓN">EDUCACIÓN</option>
-                                <option value="TRABAJO SOCIAL">TRABAJO SOCIAL</option>
-                                <option value="OTRA">OTRA (Especificar en observaciones)</option>
-                            </select>
+                            <div class="flex gap-2">
+                                <select id="Carrera" name="Carrera" class="form-input flex-1" required>
+                                    <option value="">Cargando...</option>
+                                </select>
+                                <button type="button" id="btnAgregarCarrera" class="btn-secondary px-3" title="Agregar nueva carrera">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="form-group md:col-span-2">
                             <label class="form-label" for="Universidad">Universidad</label>
-                            <select id="Universidad" name="Universidad" class="form-input" required>
-                                <option value="">Seleccione una universidad...</option>
-                                <option value="UNIVERSIDAD NACIONAL DE TRUJILLO">UNIVERSIDAD NACIONAL DE TRUJILLO</option>
-                                <option value="UNIVERSIDAD PRIVADA ANTENOR ORREGO">UNIVERSIDAD PRIVADA ANTENOR ORREGO</option>
-                                <option value="UNIVERSIDAD CÉSAR VALLEJO">UNIVERSIDAD CÉSAR VALLEJO</option>
-                                <option value="UNIVERSIDAD PRIVADA DEL NORTE">UNIVERSIDAD PRIVADA DEL NORTE</option>
-                                <option value="UNIVERSIDAD CATÓLICA DE TRUJILLO">UNIVERSIDAD CATÓLICA DE TRUJILLO</option>
-                                <option value="UNIVERSIDAD ALAS PERUANAS">UNIVERSIDAD ALAS PERUANAS</option>
-                                <option value="UNIVERSIDAD SEÑOR DE SIPÁN">UNIVERSIDAD SEÑOR DE SIPÁN</option>
-                                <option value="UNIVERSIDAD SAN PEDRO">UNIVERSIDAD SAN PEDRO</option>
-                                <option value="SENATI">SENATI</option>
-                                <option value="TECSUP">TECSUP</option>
-                                <option value="OTRA">OTRA (Especificar en observaciones)</option>
-                            </select>
+                            <div class="flex gap-2">
+                                <select id="Universidad" name="Universidad" class="form-input flex-1" required>
+                                    <option value="">Cargando...</option>
+                                </select>
+                                <button type="button" id="btnAgregarUniversidad" class="btn-secondary px-3" title="Agregar nueva universidad">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -116,10 +102,57 @@ function render_practicante_modal()
                     </div>
 
                     <div class="flex gap-3">
-                        <button type="button" class="modal-close btn-secondary flex-1">
-                            <i class="fas fa-times"></i> Cancelar
-                        </button>
                         <button type="submit" id="btnGuardarPracticante" class="btn-success flex-1">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar nueva carrera -->
+    <div id="NuevaCarreraModal" class="modal-overlay hidden">
+        <div class="modal-content max-w-md">
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 class="text-white text-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-graduation-cap"></i> Nueva Carrera
+                </h3>
+                <button type="button" class="modal-close text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6">
+                <form id="formNuevaCarrera">
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="nuevaCarrera">Nombre de la Carrera</label>
+                        <input type="text" id="nuevaCarrera" name="nombre" class="form-input" placeholder="Ej: Ingeniería de Datos" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" id="btnGuardarCarrera" class="btn-success flex-1">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar nueva universidad -->
+    <div id="NuevaUniversidadModal" class="modal-overlay hidden">
+        <div class="modal-content max-w-md">
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 class="text-white text-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-university"></i> Nueva Universidad
+                </h3>
+                <button type="button" class="modal-close text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6">
+                <form id="formNuevaUniversidad">
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="nuevaUniversidad">Nombre de la Universidad</label>
+                        <input type="text" id="nuevaUniversidad" name="nombre" class="form-input" placeholder="Ej: Universidad Tecnológica del Perú" required>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" id="btnGuardarUniversidad" class="btn-success flex-1">
                             <i class="fas fa-save"></i> Guardar
                         </button>
                     </div>

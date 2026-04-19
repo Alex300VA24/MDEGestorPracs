@@ -1,14 +1,44 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once 'C:/xampp7.4/htdocs/MDEGestorPracs/app/config/SecurityConfig.php';
 
-if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-    header('Location: ' . BASE_URL . 'login');
-    exit;
+if (session_status() === PHP_SESSION_NONE) {
+    session_name('PRACS_SESSION');
+    session_start();
 }
 
-$nombreUsuario = $_SESSION['nombreUsuario'] ?? 'Usuario';
-$nombreCargo   = $_SESSION['nombreCargo'] ?? 'Sin cargo';
-$nombreArea    = $_SESSION['nombreArea'] ?? 'Sin área';
+// Validar sesión antes de renderizar (para detectar expiración por timeout/inactividad)
+$sesionExpirada = false;
+if (isset($_SESSION['authenticated']) && $_SESSION['authenticated']) {
+    // Guardar datos antes de validar (en caso de que expire)
+    $tempNombreUsuario = $_SESSION['nombreUsuario'] ?? 'Usuario';
+    $tempNombreCargo = $_SESSION['nombreCargo'] ?? 'Sin cargo';
+    $tempNombreArea = $_SESSION['nombreArea'] ?? 'Sin área';
+    
+    try {
+        \App\Config\SecurityConfig::validateSession();
+    } catch (\Exception $e) {
+        $_SESSION['sesion_expirada'] = $e->getMessage();
+        $sesionExpirada = true;
+    }
+    
+    if (!$sesionExpirada) {
+        $nombreUsuario = $tempNombreUsuario;
+        $nombreCargo = $tempNombreCargo;
+        $nombreArea = $tempNombreArea;
+    }
+} else {
+    $sesionExpirada = true;
+}
+
+if ($sesionExpirada) {
+    $mensajeExpiracion = isset($_SESSION['sesion_expirada']) ? $_SESSION['sesion_expirada'] : 'Su sesión ha expirado. Por favor, inicie sesión nuevamente.';
+    unset($_SESSION['sesion_expirada']);
+    $nombreUsuario = 'Usuario';
+    $nombreCargo = 'Sin cargo';
+    $nombreArea = 'Sin área';
+} else {
+    $mensajeExpiracion = null;
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,7 +46,7 @@ $nombreArea    = $_SESSION['nombreArea'] ?? 'Sin área';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Gestión de Practicantes</title>
-    
+    <link rel="icon" href="<?= BASE_URL ?>assets/images/logopracs.svg" type="image/x-icon">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/fontawesome/css/all.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
     <style>
@@ -66,3 +96,27 @@ $nombreArea    = $_SESSION['nombreArea'] ?? 'Sin área';
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen overflow-hidden font-sans">
+
+<?php if ($sesionExpirada && $mensajeExpiracion): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof mostrarAlerta === 'function') {
+        mostrarAlerta({
+            tipo: 'warning',
+            titulo: 'Sesión Expirada',
+            mensaje: '<?= htmlspecialchars($mensajeExpiracion, ENT_QUOTES, 'UTF-8') ?>'
+        }).then(() => {
+            window.location.href = '<?= BASE_URL ?>login';
+        });
+    } else {
+        window.location.href = '<?= BASE_URL ?>login';
+    }
+});
+</script>
+<?php elseif ($sesionExpirada): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    window.location.href = '<?= BASE_URL ?>login';
+});
+</script>
+<?php endif; ?>

@@ -11,11 +11,8 @@ $accesoBasico = ($cargo === 'Usuario de Área');
 $accesoAreaUsuario = ($cargo === 'Gerente de Sistemas');
 
 $iniciales = '';
-$nombres = explode(' ', $_SESSION['nombreUsuario'] ?? 'U');
-foreach ($nombres as $n) {
-    if (strlen($iniciales) < 2) $iniciales .= strtoupper(substr($n, 0, 1));
-}
-if (strlen($iniciales) < 2) $iniciales = 'U';
+$nombres = $_SESSION['nombreUsuario'] ?? 'Usuario';
+$iniciales = strtoupper($nombres[0]) ?? 'U';
 ?>
 
 <aside id="sidebar" class="fixed left-0 top-0 h-full text-white z-50 flex flex-col shadow-2xl overflow-hidden">
@@ -23,7 +20,7 @@ if (strlen($iniciales) < 2) $iniciales = 'U';
     <div class="h-20 flex items-center border-b border-slate-700/50 relative">
         <div class="flex items-center gap-3 px-4 w-[260px]">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 via-red-500 to-purple-600 flex items-center justify-center shadow-lg flex-shrink-0 ring-2 ring-white/20">
-                <i class="fas fa-landmark text-white text-sm"></i>
+                <img src="<?= BASE_URL ?>/assets/images/muni2.png" alt="">
             </div>
             <div class="nav-text">
                 <h1 class="font-bold text-lg tracking-tight">MDE</h1>

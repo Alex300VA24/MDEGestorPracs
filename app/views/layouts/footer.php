@@ -30,6 +30,7 @@ window.addEventListener('error', event => {
 <script src="<?= BASE_URL ?>assets/js/asistencias.js"></script>
 <script src="<?= BASE_URL ?>assets/js/reportes.js"></script>
 <script src="<?= BASE_URL ?>assets/js/certificados.js"></script>
+<script src="<?= BASE_URL ?>assets/js/usuariosTemplates.js"></script>
 <script src="<?= BASE_URL ?>assets/js/usuarios.js"></script>
 
 <script>

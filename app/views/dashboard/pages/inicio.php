@@ -4,7 +4,8 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
         
         <div class="relative z-10">
-            <h1 class="text-3xl lg:text-4xl font-bold text-gradient mb-2">Sistema de Gestión de Practicantes</h1>
+            
+            <h1 class="text-3xl lg:text-4xl font-bold text-gradient mb-2 flex items-center gap-3"><i class="fas fa-id-card"></i>Sistema de Gestión de Practicantes</h1>
             <p class="text-slate-500 text-lg">Panel de control del sistema de gestión de practicantes</p>
         </div>
     </div>

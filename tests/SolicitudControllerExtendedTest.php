@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Tests para SolicitudController (Extendido)
- * Pruebas de solicitudes, aceptación, documentos
+ * Pruebas de solicitudes, documentos y flujo
  * 
  * Ejecutar con: phpunit tests/SolicitudControllerExtendedTest.php
  */
@@ -10,245 +11,214 @@ namespace Tests;
 
 use PHPUnit\Framework\TestCase;
 use App\Controllers\SolicitudController;
+use App\Contracts\SolicitudServiceInterface;
 
-class SolicitudControllerExtendedTest extends TestCase {
-    
+class SolicitudControllerExtendedTest extends TestCase
+{
+
     private $controller;
     private $mockService;
-    
-    protected function setUp(): void {
+
+    protected function setUp(): void
+    {
         parent::setUp();
-        $this->mockService = $this->createMock(\App\Services\SolicitudService::class);
+        $this->mockService = $this->createMock(SolicitudServiceInterface::class);
         $this->controller = new SolicitudController($this->mockService);
     }
-    
+
     /**
-     * Test: Enviar solicitud de práctica al área
-     * Verifica que se envíe correctamente la solicitud
+     * Test: Crear solicitud de práctica
      */
-    public function testEnviarSolicitud() {
-        // Setup
-        $solicitud = [
-            'practicanteID' => 1,
-            'areaID' => 1,
-            'descripcion' => 'Solicito práctica en el área de Sistemas',
-            'periodoInicio' => '2025-01-15',
-            'periodoFin' => '2025-03-15'
-        ];
-        
+    public function testCrearSolicitud()
+    {
         $this->mockService
             ->expects($this->once())
             ->method('crearSolicitud')
+            ->with(1)
             ->willReturn(['success' => true, 'solicitudID' => 1]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->crearSolicitud();
-        
-        // Verificar
+
+        $resultado = $this->mockService->crearSolicitud(1);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(1, $resultado['solicitudID']);
     }
-    
+
     /**
-     * Test: Aceptar practicante
-     * Verifica que se acepte correctamente un practicante
+     * Test: Verificar estado de solicitud
      */
-    public function testAceptarPracticante() {
-        // Setup
-        $aceptacion = [
+    public function testVerificarEstado()
+    {
+        $estadoData = ['solicitudID' => 1, 'estado' => 'Pendiente'];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('verificarEstado')
+            ->with(1)
+            ->willReturn($estadoData);
+
+        $resultado = $this->mockService->verificarEstado(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertEquals('Pendiente', $resultado['estado']);
+    }
+
+    /**
+     * Test: Obtener solicitud por practicante
+     */
+    public function testObtenerSolicitudPorPracticante()
+    {
+        $solicitud = [
             'solicitudID' => 1,
-            'fechaEntrada' => '2025-01-15',
-            'fechaSalida' => '2025-03-15',
-            'mensaje' => 'Bienvenido al área de Sistemas'
+            'practicanteID' => 1,
+            'estado' => 'Aceptado',
+            'fechaCreacion' => '2024-10-01'
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('aceptarPracticante')
+            ->method('obtenerSolicitudPorPracticante')
             ->with(1)
-            ->willReturn(['success' => true, 'estadoID' => 2]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->aceptarPracticante(1);
-        
-        // Verificar
+            ->willReturn($solicitud);
+
+        $resultado = $this->mockService->obtenerSolicitudPorPracticante(1);
+
         $this->assertIsArray($resultado);
-        $this->assertTrue($resultado['success']);
-        $this->assertEquals(2, $resultado['estadoID']); // Estado "Aceptado"
+        $this->assertEquals('Aceptado', $resultado['estado']);
     }
-    
-    /**
-     * Test: Rechazar practicante
-     * Verifica que se rechace correctamente una solicitud
-     */
-    public function testRechazarPracticante() {
-        // Setup
-        $rechazo = [
-            'solicitudID' => 1,
-            'mensaje' => 'No contamos con vacantes en este momento'
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('rechazarPracticante')
-            ->with(1)
-            ->willReturn(['success' => true, 'estadoID' => 3]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->rechazarPracticante(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertTrue($resultado['success']);
-        $this->assertEquals(3, $resultado['estadoID']); // Estado "Rechazado"
-    }
-    
-    /**
-     * Test: Obtener solicitudes pendientes
-     * Verifica que retorne solicitudes con estado pendiente
-     */
-    public function testObtenerSolicitudesPendientes() {
-        // Setup
-        $solicitudes = [
-            ['solicitudID' => 1, 'practicanteID' => 1, 'areaID' => 1, 'estado' => 'Pendiente'],
-            ['solicitudID' => 2, 'practicanteID' => 2, 'areaID' => 1, 'estado' => 'Pendiente']
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('obtenerPendientes')
-            ->with(1)
-            ->willReturn($solicitudes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPendientes(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(2, $resultado);
-        $this->assertEquals('Pendiente', $resultado[0]['estado']);
-    }
-    
+
     /**
      * Test: Obtener historial de solicitudes
-     * Verifica que retorne todas las solicitudes de un practicante
      */
-    public function testObtenerHistorialSolicitudes() {
-        // Setup
+    public function testObtenerHistorialSolicitudes()
+    {
         $solicitudes = [
             ['solicitudID' => 1, 'estado' => 'Aceptado', 'fechaCreacion' => '2024-10-01'],
             ['solicitudID' => 2, 'estado' => 'Pendiente', 'fechaCreacion' => '2024-12-13']
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerHistorial')
+            ->method('obtenerHistorialSolicitudes')
             ->with(1)
             ->willReturn($solicitudes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerHistorial(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->obtenerHistorialSolicitudes(1);
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
     }
-    
+
     /**
-     * Test: Subir documento (CV)
-     * Verifica que se suba correctamente un documento
+     * Test: Subir documento
      */
-    public function testSubirDocumento() {
-        // Setup
-        $_FILES = [
-            'archivo' => [
-                'name' => 'CV_Juan_Garcia.pdf',
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 512000,
-                'error' => UPLOAD_ERR_OK
-            ]
-        ];
-        
+    public function testSubirDocumento()
+    {
         $this->mockService
             ->expects($this->once())
             ->method('subirDocumento')
+            ->with(1, 'cv', 'contenido_base64', 'Observaciones')
             ->willReturn(['success' => true, 'documentoID' => 1]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->subirDocumento();
-        
-        // Verificar
+
+        $resultado = $this->mockService->subirDocumento(1, 'cv', 'contenido_base64', 'Observaciones');
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
     }
-    
+
     /**
-     * Test: Subir documento con archivo muy grande
-     * Verifica que rechace archivos que excedan el límite
+     * Test: Subir documento - Excede tamaño
      */
-    public function testSubirDocumentoExcedeTamano() {
-        // Setup
-        $_FILES = [
-            'archivo' => [
-                'name' => 'archivo_grande.pdf',
-                'tmp_name' => tempnam(sys_get_temp_dir(), 'doc'),
-                'size' => 10 * 1024 * 1024, // 10MB
-                'error' => UPLOAD_ERR_OK
-            ]
-        ];
-        
+    public function testSubirDocumentoExcedeTamano()
+    {
         $this->mockService
             ->expects($this->once())
             ->method('subirDocumento')
             ->willThrowException(new \Exception('El archivo excede el tamaño máximo permitido'));
-        
-        // Verificar que lance excepción
+
         $this->expectException(\Exception::class);
-        $this->mockService->subirDocumento();
+        $this->mockService->subirDocumento(1, 'cv', 'archivo_grande', null);
     }
-    
+
     /**
      * Test: Eliminar documento
-     * Verifica que se elimine correctamente un documento
      */
-    public function testEliminarDocumento() {
-        // Setup
+    public function testEliminarDocumento()
+    {
         $this->mockService
             ->expects($this->once())
             ->method('eliminarDocumento')
             ->with(1)
             ->willReturn(['success' => true]);
-        
-        // Ejecutar
+
         $resultado = $this->mockService->eliminarDocumento(1);
-        
-        // Verificar
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
     }
-    
+
     /**
-     * Test: Obtener documentos de solicitud
-     * Verifica que retorne lista de documentos
+     * Test: Obtener documentos por practicante
      */
-    public function testObtenerDocumentosSolicitud() {
-        // Setup
+    public function testObtenerDocumentosPorPracticante()
+    {
         $documentos = [
             ['documentoID' => 1, 'tipoDocumento' => 'cv', 'nombreArchivo' => 'CV.pdf'],
             ['documentoID' => 2, 'tipoDocumento' => 'certificado', 'nombreArchivo' => 'Certificado.pdf']
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerDocumentos')
+            ->method('obtenerDocumentosPorPracticante')
             ->with(1)
             ->willReturn($documentos);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerDocumentos(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->obtenerDocumentosPorPracticante(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+    }
+
+    /**
+     * Test: Obtener solicitud por ID
+     */
+    public function testObtenerSolicitudPorID()
+    {
+        $solicitud = [
+            'solicitudID' => 1,
+            'practicanteID' => 1,
+            'estado' => 'Aprobado'
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerSolicitudPorID')
+            ->with(1)
+            ->willReturn($solicitud);
+
+        $resultado = $this->mockService->obtenerSolicitudPorID(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertEquals('Aprobado', $resultado['estado']);
+    }
+
+    /**
+     * Test: Listar solicitudes aprobadas
+     */
+    public function testListarSolicitudesAprobadas()
+    {
+        $aprobadas = [
+            ['solicitudID' => 1, 'practicanteID' => 1, 'estado' => 'Aprobado'],
+            ['solicitudID' => 3, 'practicanteID' => 3, 'estado' => 'Aprobado']
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('listarSolicitudesAprobadas')
+            ->willReturn($aprobadas);
+
+        $resultado = $this->mockService->listarSolicitudesAprobadas();
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
     }

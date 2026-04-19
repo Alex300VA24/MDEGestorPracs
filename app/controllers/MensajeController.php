@@ -1,33 +1,31 @@
 <?php
+
 namespace App\Controllers;
 
+use App\Contracts\MensajeServiceInterface;
 use App\Services\MensajeService;
 
-class MensajeController {
+class MensajeController extends BaseController
+{
     private $service;
-    
-    public function __construct() {
-        $this->service = new MensajeService();
-        $this->checkAuth();
+
+    public function __construct(?MensajeServiceInterface $service = null)
+    {
+        $this->service = $service ?? new MensajeService();
     }
-    
-    private function checkAuth() {
-        if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-            $this->jsonResponse(['success' => false, 'message' => 'No autorizado'], 401);
-        }
-    }
-    
-    public function enviarSolicitud() {
+
+    public function enviarSolicitud()
+    {
         try {
             $data = json_decode(file_get_contents('php://input'), true);
-            
+
             $resultado = $this->service->enviarSolicitudArea(
                 $data['solicitudID'],
                 $data['remitenteAreaID'],
                 $data['destinatarioAreaID'],
                 $data['contenido']
             );
-            
+
             $this->jsonResponse([
                 'success' => true,
                 'message' => 'Solicitud enviada correctamente',
@@ -40,17 +38,18 @@ class MensajeController {
             ], 500);
         }
     }
-    
-    public function responderSolicitud() {
+
+    public function responderSolicitud()
+    {
         try {
             $data = json_decode(file_get_contents('php://input'), true);
-            
+
             $this->service->responderSolicitud(
                 $data['mensajeID'],
                 $data['respuesta'],
                 $data['contenido']
             );
-            
+
             $this->jsonResponse([
                 'success' => true,
                 'message' => 'Respuesta enviada correctamente'
@@ -62,8 +61,9 @@ class MensajeController {
             ], 500);
         }
     }
-    
-    public function listarMensajes($areaID) {
+
+    public function listarMensajes($areaID)
+    {
         try {
             $mensajes = $this->service->listarMensajesPorArea($areaID);
             $this->jsonResponse([
@@ -78,30 +78,20 @@ class MensajeController {
         }
     }
 
-    public function eliminarMensaje($mensajeID) {
+    public function eliminarMensaje($mensajeID)
+    {
         try {
             $resultado = $this->service->eliminarMensaje($mensajeID);
 
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
+            $this->jsonResponse([
                 'success' => $resultado['success'],
                 'message' => $resultado['message']
             ]);
         } catch (\Exception $e) {
-            header('Content-Type: application/json; charset=utf-8', true, 500);
-            echo json_encode([
+            $this->jsonResponse([
                 'success' => false,
                 'message' => 'Error en el servidor: ' . $e->getMessage()
-            ]);
+            ], 500);
         }
-    }
-
-
-    
-    protected function jsonResponse($data, $status = 200) {
-        header('Content-Type: application/json; charset=utf-8');
-        http_response_code($status);
-        echo json_encode($data, JSON_UNESCAPED_UNICODE);
-        exit;
     }
 }

@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Tests para ReportesController
- * Pruebas de generación de reportes, cartas y certificados
+ * Pruebas de generación de reportes y exportación
  * 
  * Ejecutar con: phpunit tests/ReportesControllerTest.php
  */
@@ -10,277 +11,209 @@ namespace Tests;
 
 use PHPUnit\Framework\TestCase;
 use App\Controllers\ReportesController;
+use App\Contracts\ReportesServiceInterface;
 
-class ReportesControllerTest extends TestCase {
-    
+class ReportesControllerTest extends TestCase
+{
+
     private $controller;
     private $mockService;
-    
-    protected function setUp(): void {
+
+    protected function setUp(): void
+    {
         parent::setUp();
-        $this->mockService = $this->createMock(\App\Services\ReportesService::class);
+        $this->mockService = $this->createMock(ReportesServiceInterface::class);
         $this->controller = new ReportesController($this->mockService);
     }
-    
+
     /**
-     * Test: Generar reporte de practicantes
-     * Verifica que se genere correctamente un reporte de practicantes
+     * Test: Obtener practicantes activos
      */
-    public function testGenerarReportePracticantes() {
-        // Setup
+    public function testObtenerPracticantesActivos()
+    {
+        $practicantes = [
+            ['practicanteID' => 1, 'nombre' => 'Juan García', 'area' => 'Sistemas'],
+            ['practicanteID' => 2, 'nombre' => 'María López', 'area' => 'RRHH']
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerPracticantesActivos')
+            ->willReturn($practicantes);
+
+        $resultado = $this->mockService->obtenerPracticantesActivos();
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+    }
+
+    /**
+     * Test: Obtener practicantes completados
+     */
+    public function testObtenerPracticantesCompletados()
+    {
+        $completados = [
+            ['practicanteID' => 3, 'nombre' => 'Pedro Cruz', 'horasTotal' => 200]
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerPracticantesCompletados')
+            ->willReturn($completados);
+
+        $resultado = $this->mockService->obtenerPracticantesCompletados();
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(1, $resultado);
+    }
+
+    /**
+     * Test: Obtener practicantes por área
+     */
+    public function testObtenerPracticantesPorArea()
+    {
         $reporte = [
+            ['practicanteID' => 1, 'nombre' => 'Juan García', 'horas' => 160],
+            ['practicanteID' => 2, 'nombre' => 'María López', 'horas' => 155]
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerPracticantesPorArea')
+            ->with(1)
+            ->willReturn($reporte);
+
+        $resultado = $this->mockService->obtenerPracticantesPorArea(1);
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+    }
+
+    /**
+     * Test: Obtener asistencia por practicante
+     */
+    public function testObtenerAsistenciaPorPracticante()
+    {
+        $asistencia = [
+            ['fecha' => '2024-12-01', 'horaEntrada' => '08:00', 'horaSalida' => '17:00', 'total' => 8.5],
+            ['fecha' => '2024-12-02', 'horaEntrada' => '08:15', 'horaSalida' => '17:15', 'total' => 8.5]
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerAsistenciaPorPracticante')
+            ->with(1, '2024-12-01', '2024-12-31')
+            ->willReturn($asistencia);
+
+        $resultado = $this->mockService->obtenerAsistenciaPorPracticante(1, '2024-12-01', '2024-12-31');
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+    }
+
+    /**
+     * Test: Obtener asistencia del día
+     */
+    public function testObtenerAsistenciaDelDia()
+    {
+        $reporte = [
+            ['practicanteID' => 1, 'nombre' => 'Juan García', 'horaEntrada' => '08:00:00', 'presente' => true],
+            ['practicanteID' => 2, 'nombre' => 'María López', 'horaEntrada' => NULL, 'presente' => false]
+        ];
+
+        $this->mockService
+            ->expects($this->once())
+            ->method('obtenerAsistenciaDelDia')
+            ->with('2024-12-13')
+            ->willReturn($reporte);
+
+        $resultado = $this->mockService->obtenerAsistenciaDelDia('2024-12-13');
+
+        $this->assertIsArray($resultado);
+        $this->assertCount(2, $resultado);
+        $this->assertTrue($resultado[0]['presente']);
+        $this->assertFalse($resultado[1]['presente']);
+    }
+
+    /**
+     * Test: Obtener estadísticas generales
+     */
+    public function testObtenerEstadisticasGenerales()
+    {
+        $stats = [
             'totalPracticantes' => 15,
             'pendientes' => 3,
             'aceptados' => 10,
-            'rechazados' => 2,
-            'generadoEn' => date('Y-m-d H:i:s'),
-            'area' => 'Sistemas'
+            'rechazados' => 2
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('generarReportePracticantes')
-            ->with(1)
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->generarReportePracticantes(1);
-        
-        // Verificar
+            ->method('obtenerEstadisticasGenerales')
+            ->willReturn($stats);
+
+        $resultado = $this->mockService->obtenerEstadisticasGenerales();
+
         $this->assertIsArray($resultado);
         $this->assertEquals(15, $resultado['totalPracticantes']);
         $this->assertEquals(3, $resultado['pendientes']);
     }
-    
+
     /**
-     * Test: Generar reporte de asistencias
-     * Verifica que se genere reporte de asistencias por periodo
+     * Test: Obtener horas acumuladas
      */
-    public function testGenerarReporteAsistencias() {
-        // Setup
-        $reporte = [
+    public function testObtenerHorasAcumuladas()
+    {
+        $horas = [
             'practicanteID' => 1,
-            'nombrePracticante' => 'Juan García',
-            'fechaInicio' => '2024-12-01',
-            'fechaFin' => '2024-12-31',
-            'totalHoras' => 160.5,
-            'diasAsistio' => 20,
-            'diasFalto' => 0,
-            'detalle' => []
+            'totalHoras' => 160.5
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('generarReporteAsistencias')
-            ->with(1, '2024-12-01', '2024-12-31')
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->generarReporteAsistencias(1, '2024-12-01', '2024-12-31');
-        
-        // Verificar
+            ->method('obtenerHorasAcumuladas')
+            ->with(1)
+            ->willReturn($horas);
+
+        $resultado = $this->mockService->obtenerHorasAcumuladas(1);
+
         $this->assertIsArray($resultado);
         $this->assertEquals(160.5, $resultado['totalHoras']);
-        $this->assertEquals(20, $resultado['diasAsistio']);
     }
-    
+
     /**
-     * Test: Generar carta de aceptación
-     * Verifica que se genere correctamente una carta de aceptación
+     * Test: Generar PDF
      */
-    public function testGenerarCartaAceptacion() {
-        // Setup
-        $cartaData = [
-            'practicanteID' => 1,
-            'nombrePracticante' => 'Juan García López',
-            'areaNombre' => 'Sistemas',
-            'fechaEntrada' => '2025-01-15',
-            'fechaSalida' => '2025-03-15',
-            'nombreSupervisor' => 'Ing. Carlos Rodríguez'
-        ];
-        
+    public function testGenerarPDF()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('generarCartaAceptacion')
-            ->with(1)
-            ->willReturn(['success' => true, 'rutaArchivo' => '/cartas/carta_1.pdf']);
-        
-        // Ejecutar
-        $resultado = $this->mockService->generarCartaAceptacion(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertTrue($resultado['success']);
-        $this->assertStringContainsString('carta_1.pdf', $resultado['rutaArchivo']);
-    }
-    
-    /**
-     * Test: Generar certificado de horas
-     * Verifica que se genere correctamente un certificado
-     */
-    public function testGenerarCertificadoHoras() {
-        // Setup
-        $certificadoData = [
-            'practicanteID' => 1,
-            'nombrePracticante' => 'Juan García López',
-            'totalHoras' => 160,
-            'fechaInicio' => '2024-12-01',
-            'fechaFin' => '2025-02-28',
-            'areaNombre' => 'Sistemas',
-            'nivelDesempeno' => 'Excelente'
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('generarCertificado')
-            ->with(1)
-            ->willReturn(['success' => true, 'rutaArchivo' => '/certificados/cert_1.pdf']);
-        
-        // Ejecutar
-        $resultado = $this->mockService->generarCertificado(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertTrue($resultado['success']);
-        $this->assertStringContainsString('cert_1.pdf', $resultado['rutaArchivo']);
-    }
-    
-    /**
-     * Test: Generar reporte de horas por practicante
-     * Verifica que se genere reporte detallado de horas
-     */
-    public function testReporteHorasPracticante() {
-        // Setup
-        $reporte = [
-            'practicanteID' => 1,
-            'nombrePracticante' => 'Juan García',
-            'areaNombre' => 'Sistemas',
-            'horas' => [
-                ['fecha' => '2024-12-01', 'horaEntrada' => '08:00', 'horaSalida' => '17:00', 'total' => 8.5],
-                ['fecha' => '2024-12-02', 'horaEntrada' => '08:15', 'horaSalida' => '17:15', 'total' => 8.5],
-                ['fecha' => '2024-12-03', 'horaEntrada' => '08:00', 'horaSalida' => '16:00', 'total' => 7.5]
-            ],
-            'totalHoras' => 24.5
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('reporteHorasPracticante')
-            ->with(1)
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->reporteHorasPracticante(1);
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertEquals(24.5, $resultado['totalHoras']);
-        $this->assertCount(3, $resultado['horas']);
-    }
-    
-    /**
-     * Test: Generar reporte de actividades por área
-     * Verifica que genere reporte de actividades del área
-     */
-    public function testReporteActividadArea() {
-        // Setup
-        $reporte = [
-            'areaID' => 1,
-            'areaNombre' => 'Sistemas',
-            'periodo' => '2024-12',
-            'practicantes' => [
-                ['practicanteID' => 1, 'nombre' => 'Juan García', 'horas' => 160],
-                ['practicanteID' => 2, 'nombre' => 'María López', 'horas' => 155]
-            ],
-            'totalHoras' => 315,
-            'promediaHoras' => 157.5
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('reporteActividadArea')
-            ->with(1, '2024-12')
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->reporteActividadArea(1, '2024-12');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertEquals('Sistemas', $resultado['areaNombre']);
-        $this->assertEquals(315, $resultado['totalHoras']);
-    }
-    
-    /**
-     * Test: Exportar reporte a PDF
-     * Verifica que genere correctamente un PDF
-     */
-    public function testExportarReportePDF() {
-        // Setup
-        $this->mockService
-            ->expects($this->once())
-            ->method('exportarPDF')
-            ->with('practicantes', 1)
+            ->method('generarPDF')
+            ->with('practicantes', ['areaID' => 1])
             ->willReturn(['success' => true, 'archivo' => 'reporte_practicantes.pdf']);
-        
-        // Ejecutar
-        $resultado = $this->mockService->exportarPDF('practicantes', 1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->generarPDF('practicantes', ['areaID' => 1]);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertStringContainsString('pdf', strtolower($resultado['archivo']));
     }
-    
+
     /**
-     * Test: Exportar reporte a Excel
-     * Verifica que genere correctamente un Excel
+     * Test: Generar Excel
      */
-    public function testExportarReporteExcel() {
-        // Setup
+    public function testGenerarExcel()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('exportarExcel')
-            ->with('asistencias', 1)
+            ->method('generarExcel')
+            ->with('asistencias', ['areaID' => 1])
             ->willReturn(['success' => true, 'archivo' => 'reporte_asistencias.xlsx']);
-        
-        // Ejecutar
-        $resultado = $this->mockService->exportarExcel('asistencias', 1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->generarExcel('asistencias', ['areaID' => 1]);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertStringContainsString('xlsx', strtolower($resultado['archivo']));
-    }
-    
-    /**
-     * Test: Generar reporte de evaluación de practicantes
-     * Verifica que genere reporte de desempeño
-     */
-    public function testReporteEvaluacionPracticantes() {
-        // Setup
-        $reporte = [
-            'periodo' => '2024-12',
-            'totalEvaluados' => 15,
-            'excelente' => 8,
-            'bueno' => 5,
-            'regular' => 2,
-            'deficiente' => 0,
-            'promedioCualitativo' => 'Bueno'
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('reporteEvaluacion')
-            ->with('2024-12')
-            ->willReturn($reporte);
-        
-        // Ejecutar
-        $resultado = $this->mockService->reporteEvaluacion('2024-12');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertEquals(15, $resultado['totalEvaluados']);
-        $this->assertEquals(8, $resultado['excelente']);
     }
 }

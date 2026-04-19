@@ -1,27 +1,21 @@
 <?php
+
 namespace App\Controllers;
 
+use App\Contracts\AreaServiceInterface;
 use App\Services\AreaService;
 
-class AreaController {
+class AreaController extends BaseController
+{
     private $service;
-    
-    public function __construct() {
-        $this->service = new AreaService();
-        $this->checkAuth();
-    }
-    
-    private function checkAuth() {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
 
-        if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-            $this->jsonResponse(['success' => false, 'message' => 'No autorizado'], 401);
-        }
+    public function __construct(?AreaServiceInterface $service = null)
+    {
+        $this->service = $service ?? new AreaService();
     }
-    
-    public function listar() {
+
+    public function listar()
+    {
         try {
             $areas = $this->service->listarAreas();
             $this->jsonResponse([
@@ -34,16 +28,5 @@ class AreaController {
                 'message' => $e->getMessage()
             ], 500);
         }
-    }
-    
-    protected function jsonResponse($data, $status = 200) {
-        header('Content-Type: application/json; charset=utf-8');
-        http_response_code($status);
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE);
-        if ($json === false) {
-            $json = json_encode(['success' => false, 'message' => 'Error al codificar JSON']);
-        }
-        echo $json;
-        exit;
     }
 }

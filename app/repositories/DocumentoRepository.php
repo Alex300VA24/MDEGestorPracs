@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Contracts\DocumentoRepositoryInterface;
 use App\Config\Database;
 use PDO;
 use PDOException;
@@ -10,20 +11,21 @@ use PDOException;
  * Repositorio para acceso a datos de documentos de solicitudes
  * Maneja las operaciones con la tabla DocumentoSolicitud
  */
-class DocumentoRepository {
-    private $db;
+class DocumentoRepository implements DocumentoRepositoryInterface
+{
     private $conn;
 
-    public function __construct() {
-        $this->db = Database::getInstance();
-        $this->conn = $this->db->getConnection();
+    public function __construct(?PDO $db = null)
+    {
+        $this->conn = $db ?? Database::getInstance()->getConnection();
     }
 
     /**
      * Obtener documentos de la solicitud ACTIVA del practicante
      * Solo retorna documentos de solicitudes con estado PEN, REV o APR
      */
-    public function obtenerDocumentosSolicitudActiva($practicanteID) {
+    public function obtenerDocumentosSolicitudActiva($practicanteID)
+    {
         try {
             $query = "
                 SELECT 
@@ -48,7 +50,6 @@ class DocumentoRepository {
             $documentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return $documentos;
-
         } catch (PDOException $e) {
             throw new \Exception('Error al obtener documentos: ' . $e->getMessage());
         }
@@ -57,7 +58,8 @@ class DocumentoRepository {
     /**
      * Obtener documento por ID
      */
-    public function obtenerPorID($documentoID) {
+    public function obtenerPorID($documentoID)
+    {
         try {
             $query = "
                 SELECT 
@@ -78,7 +80,6 @@ class DocumentoRepository {
             $documento = $stmt->fetch(PDO::FETCH_ASSOC);
 
             return $documento ?: null;
-
         } catch (PDOException $e) {
             throw new \Exception('Error al obtener documento: ' . $e->getMessage());
         }
@@ -87,7 +88,8 @@ class DocumentoRepository {
     /**
      * Obtener todos los documentos de una solicitud específica
      */
-    public function obtenerPorSolicitud($solicitudID) {
+    public function obtenerPorSolicitud($solicitudID)
+    {
         try {
             $query = "
                 SELECT 
@@ -109,7 +111,6 @@ class DocumentoRepository {
             $documentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return $documentos;
-
         } catch (PDOException $e) {
             throw new \Exception('Error al obtener documentos por solicitud: ' . $e->getMessage());
         }
@@ -118,7 +119,8 @@ class DocumentoRepository {
     /**
      * Crear nuevo documento
      */
-    public function crearDocumento($solicitudID, $tipoDocumento, $archivo, $observaciones = null) {
+    public function crearDocumento($solicitudID, $tipoDocumento, $archivo, $observaciones = null)
+    {
         try {
             $query = "
                 INSERT INTO DocumentoSolicitud (SolicitudID, TipoDocumento, Archivo, Observaciones, FechaSubida)
@@ -136,7 +138,6 @@ class DocumentoRepository {
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
             return $result['DocumentoID'];
-
         } catch (PDOException $e) {
             throw new \Exception('Error al crear documento: ' . $e->getMessage());
         }
@@ -145,15 +146,15 @@ class DocumentoRepository {
     /**
      * Eliminar documento
      */
-    public function eliminarDocumento($documentoID) {
+    public function eliminarDocumento($documentoID)
+    {
         try {
             $query = "DELETE FROM DocumentoSolicitud WHERE DocumentoID = :documentoID";
 
             $stmt = $this->conn->prepare($query);
             $stmt->bindParam(':documentoID', $documentoID, PDO::PARAM_INT);
-            
-            return $stmt->execute();
 
+            return $stmt->execute();
         } catch (PDOException $e) {
             throw new \Exception('Error al eliminar documento: ' . $e->getMessage());
         }

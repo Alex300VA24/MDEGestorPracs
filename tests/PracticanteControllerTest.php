@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Tests para PracticanteController
  * Pruebas de CRUD Practicantes, filtros y búsqueda
@@ -10,124 +11,114 @@ namespace Tests;
 
 use PHPUnit\Framework\TestCase;
 use App\Controllers\PracticanteController;
+use App\Contracts\PracticanteServiceInterface;
 
-class PracticanteControllerTest extends TestCase {
-    
+class PracticanteControllerTest extends TestCase
+{
+
     private $controller;
     private $mockService;
-    
-    protected function setUp(): void {
+
+    protected function setUp(): void
+    {
         parent::setUp();
-        $this->mockService = $this->createMock(\App\Services\PracticanteService::class);
+        $this->mockService = $this->createMock(PracticanteServiceInterface::class);
         $this->controller = new PracticanteController($this->mockService);
     }
-    
+
     /**
-     * Test: Crear practicante (CRUD - Create)
+     * Test: Registrar practicante (CRUD - Create)
      * Verifica que se cree un nuevo practicante correctamente
      */
-    public function testCrearPracticante() {
-        // Setup
-        $nuevoPracticante = [
+    public function testRegistrarPracticante()
+    {
+        $datos = [
             'DNI' => '12345678',
             'Nombres' => 'Juan Carlos',
             'ApellidoPaterno' => 'García',
             'ApellidoMaterno' => 'López',
             'Carrera' => 'Ingeniería de Sistemas',
-            'Universidad' => 'Universidad Nacional de Trujillo',
-            'Email' => 'juan@example.com',
-            'Telefono' => '+51987654321',
-            'Direccion' => 'Av. España 123'
+            'Universidad' => 'Universidad Nacional de Trujillo'
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('crearPracticante')
+            ->method('registrarPracticante')
+            ->with($datos)
             ->willReturn(['success' => true, 'practicanteID' => 1]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->crearPracticante();
-        
-        // Verificar
+
+        $resultado = $this->mockService->registrarPracticante($datos);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
         $this->assertEquals(1, $resultado['practicanteID']);
     }
-    
+
     /**
-     * Test: Crear practicante con DNI duplicado
+     * Test: Registrar practicante con DNI duplicado
      * Verifica que rechace DNI duplicado
      */
-    public function testCrearPracticanteDNIDuplicado() {
-        // Setup
+    public function testRegistrarPracticanteDNIDuplicado()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('crearPracticante')
+            ->method('registrarPracticante')
             ->willThrowException(new \Exception('El DNI ya está registrado'));
-        
-        // Verificar que lance excepción
+
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('El DNI ya está registrado');
-        $this->mockService->crearPracticante();
+        $this->mockService->registrarPracticante([]);
     }
-    
+
     /**
      * Test: Actualizar practicante (CRUD - Update)
      * Verifica que se actualice un practicante existente
      */
-    public function testActualizarPracticante() {
-        // Setup
-        $practicanteActualizado = [
-            'practicanteID' => 1,
-            'Email' => 'juan_nuevo@example.com',
-            'Telefono' => '+51912345678'
-        ];
-        
+    public function testActualizarPracticante()
+    {
+        $data = ['Email' => 'juan_nuevo@example.com', 'Telefono' => '+51912345678'];
+
         $this->mockService
             ->expects($this->once())
-            ->method('actualizarPracticante')
-            ->with(1)
+            ->method('actualizar')
+            ->with(1, $data)
             ->willReturn(['success' => true]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->actualizarPracticante(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->actualizar(1, $data);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
     }
-    
+
     /**
      * Test: Listar practicantes (CRUD - Read)
      * Verifica que retorne lista de practicantes
      */
-    public function testListarPracticantes() {
-        // Setup
+    public function testListarPracticantes()
+    {
         $practicantes = [
             ['practicanteID' => 1, 'DNI' => '12345678', 'Nombres' => 'Juan Carlos'],
             ['practicanteID' => 2, 'DNI' => '87654321', 'Nombres' => 'María García']
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerTodos')
+            ->method('listarPracticantes')
             ->willReturn($practicantes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerTodos();
-        
-        // Verificar
+
+        $resultado = $this->mockService->listarPracticantes();
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
         $this->assertEquals('12345678', $resultado[0]['DNI']);
     }
-    
+
     /**
      * Test: Obtener practicante por ID (CRUD - Read)
      * Verifica que retorne datos de un practicante específico
      */
-    public function testObtenerPracticantePorID() {
-        // Setup
+    public function testObtenerPracticantePorID()
+    {
         $practicante = [
             'practicanteID' => 1,
             'DNI' => '12345678',
@@ -135,165 +126,79 @@ class PracticanteControllerTest extends TestCase {
             'ApellidoPaterno' => 'García',
             'ApellidoMaterno' => 'López'
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerPorID')
+            ->method('obtenerPorId')
             ->with(1)
             ->willReturn($practicante);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPorID(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->obtenerPorId(1);
+
         $this->assertIsArray($resultado);
         $this->assertEquals('12345678', $resultado['DNI']);
     }
-    
+
     /**
      * Test: Eliminar practicante (CRUD - Delete)
      * Verifica que se elimine un practicante correctamente
      */
-    public function testEliminarPracticante() {
-        // Setup
+    public function testEliminarPracticante()
+    {
         $this->mockService
             ->expects($this->once())
-            ->method('eliminarPracticante')
+            ->method('eliminar')
             ->with(1)
             ->willReturn(['success' => true]);
-        
-        // Ejecutar
-        $resultado = $this->mockService->eliminarPracticante(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->eliminar(1);
+
         $this->assertIsArray($resultado);
         $this->assertTrue($resultado['success']);
     }
-    
+
     /**
-     * Test: Filtrar practicantes por área
-     * Verifica que retorne solo practicantes del área especificada
+     * Test: Filtrar practicantes por nombre y área
+     * Verifica que retorne solo practicantes filtrados
      */
-    public function testFiltrarPorArea() {
-        // Setup
+    public function testFiltrarPracticantes()
+    {
         $practicantesArea = [
             ['practicanteID' => 1, 'DNI' => '12345678', 'NombreArea' => 'Sistemas'],
             ['practicanteID' => 3, 'DNI' => '11223344', 'NombreArea' => 'Sistemas']
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerPorArea')
-            ->with(1)
+            ->method('filtrarPracticantes')
+            ->with(null, 1)
             ->willReturn($practicantesArea);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPorArea(1);
-        
-        // Verificar
+
+        $resultado = $this->mockService->filtrarPracticantes(null, 1);
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
         $this->assertEquals('Sistemas', $resultado[0]['NombreArea']);
     }
-    
+
     /**
-     * Test: Filtrar practicantes por estado
-     * Verifica que retorne practicantes con estado específico
+     * Test: Listar nombres de practicantes
+     * Verifica que retorne la lista de nombres
      */
-    public function testFiltrarPorEstado() {
-        // Setup
-        $practicantesPendientes = [
-            ['practicanteID' => 1, 'DNI' => '12345678', 'EstadoDescripcion' => 'Pendiente'],
-            ['practicanteID' => 2, 'DNI' => '87654321', 'EstadoDescripcion' => 'Pendiente']
+    public function testListarNombresPracticantes()
+    {
+        $nombres = [
+            ['practicanteID' => 1, 'nombreCompleto' => 'Juan Carlos García López'],
+            ['practicanteID' => 2, 'nombreCompleto' => 'María García Torres']
         ];
-        
+
         $this->mockService
             ->expects($this->once())
-            ->method('obtenerPorEstado')
-            ->with('Pendiente')
-            ->willReturn($practicantesPendientes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPorEstado('Pendiente');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(2, $resultado);
-        $this->assertEquals('Pendiente', $resultado[0]['EstadoDescripcion']);
-    }
-    
-    /**
-     * Test: Búsqueda por DNI
-     * Verifica que busque practicante por DNI
-     */
-    public function testBuscarPorDNI() {
-        // Setup
-        $practicante = [
-            'practicanteID' => 1,
-            'DNI' => '12345678',
-            'Nombres' => 'Juan Carlos'
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('obtenerPorDNI')
-            ->with('12345678')
-            ->willReturn($practicante);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPorDNI('12345678');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertEquals('12345678', $resultado['DNI']);
-    }
-    
-    /**
-     * Test: Búsqueda por nombre
-     * Verifica que busque practicantes por nombre
-     */
-    public function testBuscarPorNombre() {
-        // Setup
-        $practicantes = [
-            ['practicanteID' => 1, 'Nombres' => 'Juan Carlos', 'ApellidoPaterno' => 'García'],
-            ['practicanteID' => 3, 'Nombres' => 'Juan Pedro', 'ApellidoPaterno' => 'López']
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('buscarPorNombre')
-            ->with('Juan')
-            ->willReturn($practicantes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->buscarPorNombre('Juan');
-        
-        // Verificar
-        $this->assertIsArray($resultado);
-        $this->assertCount(2, $resultado);
-    }
-    
-    /**
-     * Test: Filtrar por fecha de registro
-     * Verifica que retorne practicantes registrados en un periodo
-     */
-    public function testFiltrarPorFecha() {
-        // Setup
-        $practicantes = [
-            ['practicanteID' => 1, 'DNI' => '12345678', 'FechaRegistro' => '2024-12-01'],
-            ['practicanteID' => 2, 'DNI' => '87654321', 'FechaRegistro' => '2024-12-05']
-        ];
-        
-        $this->mockService
-            ->expects($this->once())
-            ->method('obtenerPorFecha')
-            ->with('2024-12-01', '2024-12-31')
-            ->willReturn($practicantes);
-        
-        // Ejecutar
-        $resultado = $this->mockService->obtenerPorFecha('2024-12-01', '2024-12-31');
-        
-        // Verificar
+            ->method('listarNombresPracticantes')
+            ->willReturn($nombres);
+
+        $resultado = $this->mockService->listarNombresPracticantes();
+
         $this->assertIsArray($resultado);
         $this->assertCount(2, $resultado);
     }

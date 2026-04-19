@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Contracts\AsistenciaRepositoryInterface;
+use App\Contracts\AsistenciaServiceInterface;
 use App\Repositories\AsistenciaRepository;
 
-class AsistenciaService extends BaseService
+class AsistenciaService extends BaseService implements AsistenciaServiceInterface
 {
     // Configuración de turnos
     const TURNOS = [
@@ -20,10 +22,10 @@ class AsistenciaService extends BaseService
         ]
     ];
 
-    public function __construct()
+    public function __construct(?AsistenciaRepositoryInterface $repository = null)
     {
         date_default_timezone_set('America/Lima');
-        $this->repository = new AsistenciaRepository();
+        $this->repository = $repository ?? new AsistenciaRepository();
     }
 
     /**
@@ -184,7 +186,7 @@ class AsistenciaService extends BaseService
     private function validarFechaEntradaPracticante($practicanteID, $fechaActual)
     {
         $fechaEntradaPracticante = $this->repository->obtenerFechaEntradaPracticante($practicanteID);
-        
+
         if ($fechaEntradaPracticante && $fechaEntradaPracticante > $fechaActual) {
             throw new \Exception(
                 "No se puede registrar asistencia. La fecha de inicio de prácticas ({$fechaEntradaPracticante}) es posterior a la fecha actual."

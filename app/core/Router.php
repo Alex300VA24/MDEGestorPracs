@@ -1,17 +1,27 @@
 <?php
+
 namespace App\Core;
 
-class Router {
+class Router
+{
     private $routes = [];
     private $middleware = [];
     private $groupPrefix = '';
     private $groupMiddleware = [];
+    private ?Container $container = null;
 
-    public function addMiddleware($middleware) {
+    public function __construct(?Container $container = null)
+    {
+        $this->container = $container;
+    }
+
+    public function addMiddleware($middleware)
+    {
         $this->middleware[] = $middleware;
     }
 
-    public function group(array $attributes, callable $callback) {
+    public function group(array $attributes, callable $callback)
+    {
         $previousPrefix = $this->groupPrefix;
         $previousMiddleware = $this->groupMiddleware;
 
@@ -32,25 +42,30 @@ class Router {
         $this->groupMiddleware = $previousMiddleware;
     }
 
-    public function get($path, $handler, $attributes = []) {
+    public function get($path, $handler, $attributes = [])
+    {
         $this->addRoute('GET', $path, $handler, $attributes);
     }
 
-    public function post($path, $handler, $attributes = []) {
+    public function post($path, $handler, $attributes = [])
+    {
         $this->addRoute('POST', $path, $handler, $attributes);
     }
 
-    public function put($path, $handler, $attributes = []) {
+    public function put($path, $handler, $attributes = [])
+    {
         $this->addRoute('PUT', $path, $handler, $attributes);
     }
 
-    public function delete($path, $handler, $attributes = []) {
+    public function delete($path, $handler, $attributes = [])
+    {
         $this->addRoute('DELETE', $path, $handler, $attributes);
     }
 
-    private function addRoute($method, $path, $handler, $attributes = []) {
+    private function addRoute($method, $path, $handler, $attributes = [])
+    {
         $fullPath = $this->groupPrefix . $path;
-        
+
         $this->routes[] = [
             'method' => $method,
             'path' => $fullPath,
@@ -60,21 +75,22 @@ class Router {
         ];
     }
 
-    public function dispatch(Request $request) {
+    public function dispatch(Request $request)
+    {
         $method = $request->getMethod();
         $path = $request->getPath();
 
         // PASO 1: Buscar la ruta primero
         $matchedRoute = null;
         $params = [];
-        
+
         foreach ($this->routes as $route) {
             if ($route['method'] !== $method) {
                 continue;
             }
 
             $routeParams = $this->matchRoute($route['path'], $path);
-            
+
             if ($routeParams !== false) {
                 $matchedRoute = $route;
                 $params = $routeParams;
@@ -117,7 +133,8 @@ class Router {
         $this->executeHandler($matchedRoute['handler'], $params);
     }
 
-    private function matchRoute($routePath, $requestPath) {
+    private function matchRoute($routePath, $requestPath)
+    {
         // Convertir parámetros {id} a regex
         $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '([^/]+)', $routePath);
         $pattern = '#^' . $pattern . '$#';
@@ -130,7 +147,8 @@ class Router {
         return false;
     }
 
-    private function executeHandler($handler, $params = []) {
+    private function executeHandler($handler, $params = [])
+    {
         if (is_callable($handler)) {
             call_user_func_array($handler, $params);
             return;
@@ -139,9 +157,11 @@ class Router {
         if (is_string($handler) && strpos($handler, '@') !== false) {
             [$controller, $method] = explode('@', $handler);
             $controllerClass = "App\\Controllers\\$controller";
-            
+
             if (class_exists($controllerClass)) {
-                $instance = new $controllerClass();
+                $instance = $this->container
+                    ? $this->container->make($controllerClass)
+                    : new $controllerClass();
                 if (method_exists($instance, $method)) {
                     call_user_func_array([$instance, $method], $params);
                     return;

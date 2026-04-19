@@ -7,7 +7,8 @@ namespace App\Config;
 class SecurityConfig {
     
     // Session configuration
-    const SESSION_TIMEOUT = 3600;           // 1 hora
+    const SESSION_TIMEOUT = 3600;           // 1 hora (tiempo máximo de sesión)
+    const SESSION_INACTIVITY_TIMEOUT = 1800; // 30 minutos (tiempo de inactividad)
     const SESSION_ABSOLUTE_TIMEOUT = 28800; // 8 horas máximo
     
     // Password configuration
@@ -51,16 +52,39 @@ class SecurityConfig {
     const IP_BLACKLIST = [];
     
     /**
-     * Validar sesión actual
+     * Actualizar tiempo de actividad del usuario (llamado en cada request)
+     */
+    public static function updateActivity() {
+        if (isset($_SESSION['authenticated']) && $_SESSION['authenticated']) {
+            $_SESSION['last_activity'] = time();
+        }
+    }
+    
+    /**
+     * Validar sesión actual - incluye timeout por inactividad
+     * @throws \Exception si la sesión ha expirado por inactividad
      */
     public static function validateSession() {
-        // Verificar si la sesión ha expirado
+        // Verificar autenticación básica
+        if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
+            return;
+        }
+        
+        // Verificar si la sesión ha expirado por tiempo máximo
         if (isset($_SESSION['login_time'])) {
             $elapsed = time() - $_SESSION['login_time'];
             
             if ($elapsed > self::SESSION_TIMEOUT) {
-                session_destroy();
-                throw new \Exception("Sesión expirada. Por favor, inicie sesión nuevamente.");
+                throw new \Exception("Su sesión ha expirado. Por favor, inicie sesión nuevamente.");
+            }
+        }
+        
+        // Verificar inactividad (nuevo)
+        if (isset($_SESSION['last_activity'])) {
+            $inactive = time() - $_SESSION['last_activity'];
+            
+            if ($inactive > self::SESSION_INACTIVITY_TIMEOUT) {
+                throw new \Exception("Su sesión se ha cerrado por inactividad. Por favor, inicie sesión nuevamente.");
             }
         }
         
@@ -68,10 +92,49 @@ class SecurityConfig {
         if (isset($_SESSION['ip'])) {
             $currentIP = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
             if ($_SESSION['ip'] !== $currentIP) {
-                session_destroy();
                 throw new \Exception("Cambio de IP detectado. Sesión invalidada por seguridad.");
             }
         }
+    }
+    
+    /**
+     * Validar solo timeout de sesión (para APIs que no actualizan actividad)
+     */
+    public static function validateSessionTimeout() {
+        if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
+            return;
+        }
+        
+        if (isset($_SESSION['login_time'])) {
+            $elapsed = time() - $_SESSION['login_time'];
+            
+            if ($elapsed > self::SESSION_TIMEOUT) {
+                self::destroySession();
+                throw new \Exception("Su sesión ha expirado. Por favor, inicie sesión nuevamente.");
+            }
+        }
+    }
+    
+    /**
+     * Destruir sesión de forma segura
+     */
+    public static function destroySession() {
+        $_SESSION = [];
+        
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params["path"],
+                $params["domain"],
+                $params["secure"],
+                $params["httponly"]
+            );
+        }
+        
+        session_destroy();
     }
     
     /**
@@ -112,5 +175,22 @@ class SecurityConfig {
         }
         
         return true;
+    }
+    
+    /**
+     * Obtener tiempo restante de sesión activa
+     */
+    public static function getSessionTimeRemaining(): ?int {
+        if (!isset($_SESSION['login_time']) || !isset($_SESSION['last_activity'])) {
+            return null;
+        }
+        
+        $loginElapsed = time() - $_SESSION['login_time'];
+        $inactiveElapsed = time() - $_SESSION['last_activity'];
+        
+        $maxTimeout = self::SESSION_TIMEOUT - $loginElapsed;
+        $inactiveTimeout = self::SESSION_INACTIVITY_TIMEOUT - $inactiveElapsed;
+        
+        return min($maxTimeout, $inactiveTimeout);
     }
 }

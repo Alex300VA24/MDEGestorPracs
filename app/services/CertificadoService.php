@@ -1,6 +1,9 @@
 <?php
+
 namespace App\Services;
 
+use App\Contracts\CertificadoRepositoryInterface;
+use App\Contracts\CertificadoServiceInterface;
 use App\Repositories\CertificadoRepository;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
@@ -8,27 +11,39 @@ use PhpOffice\PhpWord\Shared\Converter;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-class CertificadoService extends BaseService {
-    
+class CertificadoService extends BaseService implements CertificadoServiceInterface
+{
+
     private const DIRECTORIO_CERTIFICADOS = __DIR__ . '/../../public/certificados/';
     private const URL_BASE_CERTIFICADOS = '/MDEGestorPracs/public/certificados/';
-    
+
     private const MESES = [
-        1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril',
-        5 => 'mayo', 6 => 'junio', 7 => 'julio', 8 => 'agosto',
-        9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre'
+        1 => 'enero',
+        2 => 'febrero',
+        3 => 'marzo',
+        4 => 'abril',
+        5 => 'mayo',
+        6 => 'junio',
+        7 => 'julio',
+        8 => 'agosto',
+        9 => 'septiembre',
+        10 => 'octubre',
+        11 => 'noviembre',
+        12 => 'diciembre'
     ];
-    
-    public function __construct() {
-        $this->repository = new CertificadoRepository();
+
+    public function __construct(?CertificadoRepositoryInterface $repository = null)
+    {
+        $this->repository = $repository ?? new CertificadoRepository();
     }
 
     /**
      * Obtener estadísticas de certificados
      */
-    public function obtenerEstadisticas() {
+    public function obtenerEstadisticas()
+    {
         $estadisticas = $this->repository->obtenerEstadisticas();
-        
+
         return $this->successResult([
             'totalVigentes' => (int) ($estadisticas['totalVigentes'] ?? 0),
             'totalFinalizados' => (int) ($estadisticas['totalFinalizados'] ?? 0)
@@ -38,9 +53,10 @@ class CertificadoService extends BaseService {
     /**
      * Listar practicantes elegibles para certificado
      */
-    public function listarPracticantesParaCertificado() {
+    public function listarPracticantesParaCertificado()
+    {
         $practicantes = $this->repository->listarPracticantesParaCertificado();
-        
+
         return $this->successResult(
             $practicantes,
             'Practicantes obtenidos correctamente'
@@ -50,23 +66,25 @@ class CertificadoService extends BaseService {
     /**
      * Obtener información completa del practicante para certificado
      */
-    public function obtenerInformacionCompleta($practicanteID) {
+    public function obtenerInformacionCompleta($practicanteID)
+    {
         // Validaciones
         $this->validateId($practicanteID, 'PracticanteID');
-        
+
         $info = $this->repository->obtenerInformacionCompleta($practicanteID);
-        
+
         if (!$info) {
             throw new \Exception('Practicante no encontrado');
         }
-        
+
         return $this->successResult($info, 'Información obtenida correctamente');
     }
 
     /**
      * Generar certificado en formato PDF o Word
      */
-    public function generarCertificado($practicanteID, $numeroExpediente, $formato) {
+    public function generarCertificado($practicanteID, $numeroExpediente, $formato)
+    {
         // Validaciones
         $this->validateId($practicanteID, 'PracticanteID');
         $this->validateRequiredFields(
@@ -74,10 +92,10 @@ class CertificadoService extends BaseService {
             ['numeroExpediente']
         );
         $this->validateInList($formato, ['pdf', 'word'], 'Formato');
-        
+
         // Obtener información del practicante
         $info = $this->repository->obtenerInformacionCompleta($practicanteID);
-        
+
         if (!$info) {
             throw new \Exception('Practicante no encontrado');
         }
@@ -101,7 +119,7 @@ class CertificadoService extends BaseService {
 
         // Cambiar estado del practicante a Finalizado
         $this->repository->cambiarEstadoAFinalizado($practicanteID);
-        
+
         // Registrar certificado generado
         /*$this->repository->registrarCertificadoGenerado(
             $practicanteID, 
@@ -118,13 +136,14 @@ class CertificadoService extends BaseService {
     /**
      * Obtener historial de certificados generados
      */
-    public function obtenerHistorialCertificados($practicanteID = null) {
+    public function obtenerHistorialCertificados($practicanteID = null)
+    {
         if ($practicanteID) {
             $this->validateId($practicanteID, 'PracticanteID');
         }
-        
+
         $historial = $this->repository->obtenerHistorialCertificados($practicanteID);
-        
+
         return $this->successResult(
             $historial,
             'Historial obtenido correctamente'
@@ -134,7 +153,8 @@ class CertificadoService extends BaseService {
     /**
      * Validar elegibilidad del practicante para certificado
      */
-    private function validarElegibilidadCertificado($info) {
+    private function validarElegibilidadCertificado($info)
+    {
         if (!in_array($info['EstadoAbrev'], ['VIG', 'FIN'])) {
             throw new \Exception('Solo se pueden generar certificados para practicantes vigentes o finalizados');
         }
@@ -151,7 +171,8 @@ class CertificadoService extends BaseService {
     /**
      * Crear directorio de certificados si no existe
      */
-    private function crearDirectorioCertificados() {
+    private function crearDirectorioCertificados()
+    {
         if (!file_exists(self::DIRECTORIO_CERTIFICADOS)) {
             if (!mkdir(self::DIRECTORIO_CERTIFICADOS, 0777, true)) {
                 throw new \Exception('No se pudo crear el directorio de certificados');
@@ -162,18 +183,20 @@ class CertificadoService extends BaseService {
     /**
      * Generar nombre del archivo del certificado
      */
-    private function generarNombreArchivo($nombreCompleto, $formato) {
+    private function generarNombreArchivo($nombreCompleto, $formato)
+    {
         $anio = date('Y');
         $nombreCompleto = strtoupper($this->sanitizeString($nombreCompleto));
         $extension = ($formato === 'pdf') ? 'pdf' : 'docx';
-        
+
         return "CERTIFICADO_{$anio}_{$nombreCompleto}.{$extension}";
     }
 
     /**
      * Generar certificado en formato Word
      */
-    private function generarWord($info, $numeroExpediente, $rutaArchivo) {
+    private function generarWord($info, $numeroExpediente, $rutaArchivo)
+    {
         $phpWord = new PhpWord();
         $phpWord->setDefaultFontName('Arial');
         $phpWord->setDefaultFontSize(11);
@@ -191,13 +214,13 @@ class CertificadoService extends BaseService {
             ['bold' => true, 'size' => 11],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
-        
+
         $section->addText(
             'MUNICIPALIDAD DISTRITAL DE LA ESPERANZA',
             ['bold' => true, 'size' => 11],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
-        
+
         $section->addText(
             'QUE SUSCRIBE:',
             ['bold' => true, 'size' => 11],
@@ -220,9 +243,9 @@ class CertificadoService extends BaseService {
 
         // Texto principal con mejor formato
         $textoPrincipal = "Que, {$tratamiento} {$nombreCompleto}, identificado(a) con DNI N° {$info['DNI']}, " .
-                         "estudiante de la Carrera Profesional de {$carrera} en la {$universidad}, " .
-                         "ha realizado su Voluntariado Municipal en la {$area} de la Municipalidad " .
-                         "Distrital de La Esperanza (RUC N° 20164091547).";
+            "estudiante de la Carrera Profesional de {$carrera} en la {$universidad}, " .
+            "ha realizado su Voluntariado Municipal en la {$area} de la Municipalidad " .
+            "Distrital de La Esperanza (RUC N° 20164091547).";
 
         $section->addText(
             $textoPrincipal,
@@ -262,8 +285,8 @@ class CertificadoService extends BaseService {
         // ==================== TEXTO DE CIERRE ====================
         $section->addText(
             'Durante su permanencia como voluntario(a) en esta entidad, ha demostrado gran espíritu ' .
-            'de colaboración, responsabilidad e identificación, contribuyendo en las actividades ' .
-            'encomendadas a satisfacción de esta Comuna.',
+                'de colaboración, responsabilidad e identificación, contribuyendo en las actividades ' .
+                'encomendadas a satisfacción de esta Comuna.',
             ['size' => 11],
             ['alignment' => 'both', 'spaceAfter' => 600]
         );
@@ -284,14 +307,15 @@ class CertificadoService extends BaseService {
         // Guardar archivo
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
         $objWriter->save($rutaArchivo);
-        
+
         $this->log("Certificado Word generado: {$rutaArchivo}", 'INFO');
     }
 
     /**
      * Generar certificado en formato PDF
      */
-    private function generarPDF($info, $numeroExpediente, $rutaArchivo) {
+    private function generarPDF($info, $numeroExpediente, $rutaArchivo)
+    {
         // Datos formateados
         $tratamiento = ($info['Genero'] === 'F') ? 'la SRTA.' : 'el SR.';
         $nombreCompleto = strtoupper($info['NombreCompleto']);
@@ -411,41 +435,43 @@ class CertificadoService extends BaseService {
         $options->set('isHtml5ParserEnabled', true);
         $options->set('isRemoteEnabled', true);
         $options->set('defaultFont', 'Arial');
-        
+
         $dompdf = new Dompdf($options);
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
-        
+
         // Guardar el PDF
         if (!file_put_contents($rutaArchivo, $dompdf->output())) {
             throw new \Exception('No se pudo guardar el archivo PDF');
         }
-        
+
         $this->log("Certificado PDF generado: {$rutaArchivo}", 'INFO');
     }
 
     /**
      * Formatear fecha larga (DD.MM.YYYY)
      */
-    private function formatearFechaLarga($fecha) {
+    private function formatearFechaLarga($fecha)
+    {
         if (!$fecha) return '';
 
         // Extraer solo YYYY-MM-DD
         $fechaSolo = substr($fecha, 0, 10);
         [$y, $m, $d] = explode('-', $fechaSolo);
-        
+
         return sprintf('%02d.%02d.%s', $d, $m, $y);
     }
 
     /**
      * Formatear fecha completa (La Esperanza, DD de mes de YYYY)
      */
-    private function formatearFechaCompleta() {
+    private function formatearFechaCompleta()
+    {
         $dia = date('d');
         $mes = self::MESES[(int)date('m')];
         $anio = date('Y');
-        
+
         return "La Esperanza, {$dia} de {$mes} de {$anio}";
     }
 }

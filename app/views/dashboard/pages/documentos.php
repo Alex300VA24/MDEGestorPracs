@@ -11,12 +11,6 @@
         </div>
     </div>
 
-    <div class="flex gap-3 mb-6">
-        <button class="btn-primary" id="btnSubirDocumento">
-            <i class="fas fa-upload"></i> Subir Documentos
-        </button>
-    </div>
-
     <!-- Filtros -->
     <div class="content-card">
         <h3 class="card-title">Filtros</h3>
@@ -38,20 +32,36 @@
     </div>
 
     <div class="content-card">
-        <h3 class="card-title">Documentos Requeridos por Practicante</h3>
-        
-        <div class="form-group mb-6">
-            <label class="form-label" for="selectPracticanteDoc">Seleccionar Practicante:</label>
-            <select id="selectPracticanteDoc" class="form-input">
-                <option value="">Seleccionar...</option>
-            </select>
+        <h3 class="card-title">Documentos por Practicante</h3>
+        <div class="table-container">
+            <table id="tablaDocumentos" class="data-table">
+                <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombre Completo</th>
+                        <th>Carrera</th>
+                        <th>Universidad</th>
+                        <th>Área</th>
+                        <th>CV</th>
+                        <th>DNI</th>
+                        <th>Carnet Vac.</th>
+                        <th>Carta Pres.</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="10" class="text-center py-8 text-slate-400">
+                            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                            <p>Cargando practicantes...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
-        
-        <div id="listaDocumentos">
-            <div class="text-center py-8 text-slate-400">
-                <i class="fas fa-folder-open text-4xl mb-3"></i>
-                <p>Seleccione un practicante para ver sus documentos</p>
-            </div>
+        <div class="pagination-container" id="paginacionDocumentos">
+            <div class="pagination-info" id="infoPaginacionDocumentos"></div>
+            <div class="pagination-controls" id="controlesPaginacionDocumentos"></div>
         </div>
     </div>
 </div>
@@ -68,17 +78,15 @@
         
         <div class="p-6">
             <form id="formSubirDocumentos" enctype="multipart/form-data">
-                <div class="form-group mb-4">
-                    <label class="form-label" for="practicanteDocumento">Practicante:</label>
-                    <select id="practicanteDocumento" name="practicanteID" class="form-input" required>
-                        <option value="">Seleccionar practicante...</option>
-                    </select>
-                </div>
-
+                <input type="hidden" id="practicanteIDDocumento" name="practicanteID">
                 <input type="hidden" id="solicitudID" name="solicitudID">
                 
-                <div id="contenedorDocumentos" class="hidden space-y-4">
-                    
+                <div class="mb-4 p-4 bg-slate-50 rounded-xl">
+                    <h4 id="nombrePracticanteDocumento" class="font-semibold text-slate-700"></h4>
+                </div>
+                
+                <div id="contenedorDocumentos" class="space-y-4">
+                     
                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                         <label class="flex items-center gap-2 font-medium text-slate-700 mb-2">
                             <i class="fas fa-file-alt text-blue-500"></i> Curriculum Vitae (CV)
@@ -117,14 +125,27 @@
                 </div>
 
                 <div class="flex gap-3 mt-6">
-                    <button type="submit" class="btn-success flex-1 hidden" id="btnGuardarDocumentos">
+                    <button type="submit" class="btn-success flex-1" id="btnGuardarDocumentos">
                         <i class="fas fa-save"></i> Guardar Documentos
-                    </button>
-                    <button type="button" class="btn-secondary flex-1 modal-close">
-                        <i class="fas fa-times"></i> Cancelar
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ver Solicitud -->
+<div id="modalVerSolicitud" class="modal-overlay hidden">
+    <div class="modal-content max-w-2xl">
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-500 p-5 rounded-t-2xl flex justify-between items-center">
+            <h3 class="text-white text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-file-alt"></i> Detalles de Solicitud
+            </h3>
+            <button class="text-white/80 hover:text-white text-2xl leading-none transition-colors modal-close">&times;</button>
+        </div>
+        
+        <div class="p-6" id="contenidoVerSolicitud">
+            <!-- Contenido dinámico -->
         </div>
     </div>
 </div>

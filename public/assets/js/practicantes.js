@@ -413,6 +413,21 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                 addListener(modalEnviarSolicitud, 'click', handlerClickOutside);
             }
 
+            // Botones de agregar carrera y universidad
+            const btnAgregarCarrera = document.getElementById('btnAgregarCarrera');
+            addListener(btnAgregarCarrera, 'click', () => this.abrirModalAgregarCarrera());
+
+            const btnAgregarUniversidad = document.getElementById('btnAgregarUniversidad');
+            addListener(btnAgregarUniversidad, 'click', () => this.abrirModalAgregarUniversidad());
+
+            // Formulario nueva carrera
+            const formNuevaCarrera = document.getElementById('formNuevaCarrera');
+            addListener(formNuevaCarrera, 'submit', (e) => this.handleSubmitNuevaCarrera(e));
+
+            // Formulario nueva universidad
+            const formNuevaUniversidad = document.getElementById('formNuevaUniversidad');
+            addListener(formNuevaUniversidad, 'submit', (e) => this.handleSubmitNuevaUniversidad(e));
+
             // Validaciones
             this.configurarValidacionesInputs();
         }
@@ -453,6 +468,88 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                     { element: telefonoInput, event: 'focus', handler: handlerFocus },
                     { element: telefonoInput, event: 'input', handler: handlerInput }
                 );
+            }
+        }
+
+        // ============ AGREGAR NUEVA CARRERA ============
+
+        abrirModalAgregarCarrera() {
+            document.getElementById('NuevaCarreraModal').classList.remove('hidden');
+            document.getElementById('NuevaCarreraModal').style.display = 'flex';
+            document.getElementById('nuevaCarrera').value = '';
+            document.getElementById('nuevaCarrera').focus();
+        }
+
+        cerrarModalAgregarCarrera() {
+            const el = document.getElementById('NuevaCarreraModal');
+            if (el) {
+                el.style.display = 'none';
+                el.classList.add('hidden');
+            }
+        }
+
+        async handleSubmitNuevaCarrera(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('nuevaCarrera').value.trim();
+            
+            if (!nombre) {
+                mostrarAlerta({ tipo: 'warning', titulo: 'Error', mensaje: 'Ingrese el nombre de la carrera' });
+                return;
+            }
+
+            try {
+                const response = await api.post('/carreras', { nombre });
+                
+                if (response.success) {
+                    mostrarAlerta({ tipo: 'success', titulo: 'Éxito', mensaje: 'Carrera creada correctamente' });
+                    this.cerrarModalAgregarCarrera();
+                    await this.cargarCarrerasYUniversidades();
+                } else {
+                    mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: response.message });
+                }
+            } catch (error) {
+                mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: 'Error al crear la carrera' });
+            }
+        }
+
+        // ============ AGREGAR NUEVA UNIVERSIDAD ============
+
+        abrirModalAgregarUniversidad() {
+            document.getElementById('NuevaUniversidadModal').classList.remove('hidden');
+            document.getElementById('NuevaUniversidadModal').style.display = 'flex';
+            document.getElementById('nuevaUniversidad').value = '';
+            document.getElementById('nuevaUniversidad').focus();
+        }
+
+        cerrarModalAgregarUniversidad() {
+            const el = document.getElementById('NuevaUniversidadModal');
+            if (el) {
+                el.style.display = 'none';
+                el.classList.add('hidden');
+            }
+        }
+
+        async handleSubmitNuevaUniversidad(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('nuevaUniversidad').value.trim();
+            
+            if (!nombre) {
+                mostrarAlerta({ tipo: 'warning', titulo: 'Error', mensaje: 'Ingrese el nombre de la universidad' });
+                return;
+            }
+
+            try {
+                const response = await api.post('/universidades', { nombre });
+                
+                if (response.success) {
+                    mostrarAlerta({ tipo: 'success', titulo: 'Éxito', mensaje: 'Universidad creada correctamente' });
+                    this.cerrarModalAgregarUniversidad();
+                    await this.cargarCarrerasYUniversidades();
+                } else {
+                    mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: response.message });
+                }
+            } catch (error) {
+                mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: 'Error al crear la universidad' });
             }
         }
 
@@ -511,7 +608,42 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
             document.getElementById("formPracticante").reset();
             document.getElementById("practicanteID").value = "";
             
+            this.cargarCarrerasYUniversidades();
             this.abrirModal();
+        }
+
+        async cargarCarrerasYUniversidades() {
+            try {
+                const [carrerasRes, universidadesRes] = await Promise.all([
+                    api.get('/carreras'),
+                    api.get('/universidades')
+                ]);
+                
+                const carreraSelect = document.getElementById('Carrera');
+                const universidadSelect = document.getElementById('Universidad');
+                
+                if (carreraSelect && carrerasRes.success && carrerasRes.data) {
+                    carreraSelect.innerHTML = '<option value="">Seleccione una carrera...</option>';
+                    carrerasRes.data.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.NombreCarrera;
+                        option.textContent = c.NombreCarrera;
+                        carreraSelect.appendChild(option);
+                    });
+                }
+                
+                if (universidadSelect && universidadesRes.success && universidadesRes.data) {
+                    universidadSelect.innerHTML = '<option value="">Seleccione una universidad...</option>';
+                    universidadesRes.data.forEach(u => {
+                        const option = document.createElement('option');
+                        option.value = u.NombreUniversidad;
+                        option.textContent = u.NombreUniversidad;
+                        universidadSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error al cargar carreras y universidades:', error);
+            }
         }
 
         async abrirModalEditar(id) {
@@ -523,6 +655,8 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
 
                 const res = await api.getPracticante(id);
                 const p = res.data;
+
+                await this.cargarCarrerasYUniversidades();
 
                 document.getElementById("practicanteID").value = p.ID || "";
                 document.getElementById("Nombres").value = p.Nombres || "";
@@ -1410,12 +1544,17 @@ const moduleDefinition = {
     async init() {
         const instance = new PracticantesModule();
         await instance.init();
+        
+        // Exponer instancia globalmente para paginación
+        window.practicantesModule = instance;
+        
         return instance;
     },
     
     async destroy(instance) {
         if (instance && instance.destroy) {
             await instance.destroy();
+            delete window.practicantesModule;
         }
     }
 };

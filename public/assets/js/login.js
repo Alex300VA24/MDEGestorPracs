@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var cui = document.getElementById('cui').value;
         if (!cui || cui.length < 1) {
-            mostrarAlerta({tipo:'info', mensaje:'Por favor ingrese un CUI válido'});
+            mostrarAlerta({tipo:'warning', mensaje:'Por favor ingrese un CUI válido'});
             return;
         }
 

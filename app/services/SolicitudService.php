@@ -1,21 +1,28 @@
 <?php
+
 namespace App\Services;
 
+use App\Contracts\SolicitudRepositoryInterface;
+use App\Contracts\SolicitudServiceInterface;
+use App\Contracts\EstadoRepositoryInterface;
 use App\Repositories\SolicitudRepository;
 use App\Repositories\EstadoRepository;
 
-class SolicitudService extends BaseService {
+class SolicitudService extends BaseService implements SolicitudServiceInterface
+{
     private $estadoRepo;
 
-    public function __construct() {
-        $this->repository = new SolicitudRepository();
-        $this->estadoRepo = new EstadoRepository();
+    public function __construct(?SolicitudRepositoryInterface $repository = null, ?EstadoRepositoryInterface $estadoRepo = null)
+    {
+        $this->repository = $repository ?? new SolicitudRepository();
+        $this->estadoRepo = $estadoRepo ?? new EstadoRepository();
     }
 
     /**
      * Obtener documentos por practicante
      */
-    public function obtenerDocumentosPorPracticante($practicanteID) {
+    public function obtenerDocumentosPorPracticante($practicanteID)
+    {
         return $this->executeOperation(
             fn() => $this->repository->obtenerDocumentosPorPracticante($practicanteID),
             'Error al obtener documentos por practicante'
@@ -25,7 +32,8 @@ class SolicitudService extends BaseService {
     /**
      * Subir documento
      */
-    public function subirDocumento($solicitudID, $tipo, $archivo, $observaciones = null) {
+    public function subirDocumento($solicitudID, $tipo, $archivo, $observaciones = null)
+    {
         $this->validateId($solicitudID, 'SolicitudID');
         $this->validateRequiredFields(['tipo' => $tipo, 'archivo' => $archivo], ['tipo', 'archivo']);
 
@@ -38,7 +46,8 @@ class SolicitudService extends BaseService {
     /**
      * Actualizar documento
      */
-    public function actualizarDocumento($solicitudID, $tipo = null, $archivo = null, $observaciones = null) {
+    public function actualizarDocumento($solicitudID, $tipo = null, $archivo = null, $observaciones = null)
+    {
         $this->validateId($solicitudID, 'SolicitudID');
 
         return $this->executeOperation(
@@ -50,7 +59,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener documento por tipo y practicante
      */
-    public function obtenerDocumentoPorTipoYPracticante($practicanteID, $tipoDocumento) {
+    public function obtenerDocumentoPorTipoYPracticante($practicanteID, $tipoDocumento)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
         $this->validateRequiredFields(['tipoDocumento' => $tipoDocumento], ['tipoDocumento']);
 
@@ -63,7 +73,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener documento por solicitud y tipo
      */
-    public function obtenerDocumentoPorTipoYSolicitud($solicitudID, $tipoDocumento) {
+    public function obtenerDocumentoPorTipoYSolicitud($solicitudID, $tipoDocumento)
+    {
         $this->validateId($solicitudID, 'SolicitudID');
         $this->validateRequiredFields(['tipoDocumento' => $tipoDocumento], ['tipoDocumento']);
 
@@ -76,7 +87,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener solicitud por practicante
      */
-    public function obtenerSolicitudPorPracticante($practicanteID) {
+    public function obtenerSolicitudPorPracticante($practicanteID)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         return $this->executeOperation(
@@ -88,7 +100,8 @@ class SolicitudService extends BaseService {
     /**
      * Crear solicitud simple
      */
-    public function crearSolicitud($practicanteID) {
+    public function crearSolicitud($practicanteID)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         return $this->executeOperation(
@@ -100,7 +113,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener solicitud por ID
      */
-    public function obtenerSolicitudPorID($solicitudID) {
+    public function obtenerSolicitudPorID($solicitudID)
+    {
         $this->validateId($solicitudID, 'SolicitudID');
 
         return $this->executeOperation(
@@ -112,7 +126,8 @@ class SolicitudService extends BaseService {
     /**
      * Eliminar documento
      */
-    public function eliminarDocumento($documentoID) {
+    public function eliminarDocumento($documentoID)
+    {
         $this->validateId($documentoID, 'DocumentoID');
 
         return $this->executeOperation(
@@ -124,7 +139,8 @@ class SolicitudService extends BaseService {
     /**
      * Verificar estado de solicitud
      */
-    public function verificarEstado($solicitudID) {
+    public function verificarEstado($solicitudID)
+    {
         $this->validateId($solicitudID, 'SolicitudID');
 
         $solicitud = $this->repository->obtenerSolicitudPorID($solicitudID);
@@ -143,7 +159,8 @@ class SolicitudService extends BaseService {
     /**
      * Generar carta de aceptación con validaciones completas
      */
-    public function generarCartaAceptacion($solicitudID, $numeroExpediente, $formato, $nombreDirector, $cargoDirector) {
+    public function generarCartaAceptacion($solicitudID, $numeroExpediente, $formato, $nombreDirector, $cargoDirector)
+    {
         error_log("=== SERVICE generarCartaAceptacion ===");
         error_log("SolicitudID: $solicitudID, Expediente: $numeroExpediente, Formato: $formato");
 
@@ -215,7 +232,6 @@ class SolicitudService extends BaseService {
                     'area' => $datosCarta['NombreArea']
                 ]
             ], 'Carta generada exitosamente');
-
         } catch (\Exception $e) {
             error_log("EXCEPCIÓN en generarCartaAceptacion: " . $e->getMessage());
             error_log("Stack trace: " . $e->getTraceAsString());
@@ -226,7 +242,8 @@ class SolicitudService extends BaseService {
     /**
      * Verificar si una solicitud puede generar carta
      */
-    public function verificarSolicitud($solicitudID) {
+    public function verificarSolicitud($solicitudID)
+    {
         try {
             $this->validateId($solicitudID, 'SolicitudID');
             return $this->repository->verificarSolicitudAprobada($solicitudID);
@@ -241,7 +258,8 @@ class SolicitudService extends BaseService {
     /**
      * Listar solicitudes aprobadas
      */
-    public function listarSolicitudesAprobadas() {
+    public function listarSolicitudesAprobadas()
+    {
         return $this->executeOperation(
             fn() => $this->repository->listarSolicitudesAprobadas(),
             'Error al listar solicitudes aprobadas'
@@ -251,7 +269,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener solicitud activa del practicante
      */
-    public function obtenerSolicitudActiva($practicanteID) {
+    public function obtenerSolicitudActiva($practicanteID)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         $solicitud = $this->repository->obtenerSolicitudActivaPorPracticante($practicanteID);
@@ -273,7 +292,8 @@ class SolicitudService extends BaseService {
     /**
      * Crear nueva solicitud con validación y opción de migración
      */
-    public function crearNuevaSolicitud($practicanteID, $migrarDocumentos = false) {
+    public function crearNuevaSolicitud($practicanteID, $migrarDocumentos = false)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         // Validar que NO tenga solicitudes activas
@@ -328,7 +348,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener historial completo de solicitudes
      */
-    public function obtenerHistorialSolicitudes($practicanteID) {
+    public function obtenerHistorialSolicitudes($practicanteID)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         $solicitudes = $this->repository->obtenerHistorialPorPracticante($practicanteID);
@@ -337,7 +358,7 @@ class SolicitudService extends BaseService {
         foreach ($solicitudes as &$solicitud) {
             $solicitud = $this->formatearFechasSolicitud($solicitud);
         }
-        
+
         return [
             'success' => true,
             'data' => $solicitudes,
@@ -348,7 +369,8 @@ class SolicitudService extends BaseService {
     /**
      * Obtener documentos de la solicitud activa
      */
-    public function obtenerDocumentosSolicitudActiva($practicanteID) {
+    public function obtenerDocumentosSolicitudActiva($practicanteID)
+    {
         $this->validateId($practicanteID, 'PracticanteID');
 
         $documentos = $this->repository->obtenerDocumentosSolicitudActiva($practicanteID);
@@ -371,14 +393,16 @@ class SolicitudService extends BaseService {
     /**
      * Validar formato de expediente
      */
-    private function validarFormatoExpediente($numeroExpediente) {
+    private function validarFormatoExpediente($numeroExpediente)
+    {
         return preg_match('/^\d{5,6}-\d{4}-\d{1,2}$/', $numeroExpediente);
     }
 
     /**
      * Validar datos del practicante
      */
-    private function validarDatosPracticante($datos) {
+    private function validarDatosPracticante($datos)
+    {
         $camposRequeridos = [
             'Nombres',
             'ApellidoPaterno',
@@ -420,7 +444,8 @@ class SolicitudService extends BaseService {
     /**
      * Validar fechas de entrada y salida
      */
-    private function validarFechas($fechaEntrada, $fechaSalida) {
+    private function validarFechas($fechaEntrada, $fechaSalida)
+    {
         $entrada = strtotime($fechaEntrada);
         $salida = strtotime($fechaSalida);
 
@@ -437,7 +462,8 @@ class SolicitudService extends BaseService {
     /**
      * Generar archivo de carta según formato
      */
-    private function generarArchivoCarta($datosCarta, $numeroExpediente, $formato, $nombreDirector, $cargoDirector) {
+    private function generarArchivoCarta($datosCarta, $numeroExpediente, $formato, $nombreDirector, $cargoDirector)
+    {
         try {
             error_log("Generando archivo en formato: $formato");
 
@@ -448,7 +474,6 @@ class SolicitudService extends BaseService {
             }
 
             throw new \Exception("Formato no reconocido: $formato");
-
         } catch (\Exception $e) {
             error_log("Error al generar archivo: " . $e->getMessage());
             return null;
@@ -458,13 +483,14 @@ class SolicitudService extends BaseService {
     /**
      * Registrar generación de carta (auditoría)
      */
-    private function registrarGeneracionCarta($solicitudID, $numeroExpediente, $formato, $nombreDirector, $cargoDirector) {
+    private function registrarGeneracionCarta($solicitudID, $numeroExpediente, $formato, $nombreDirector, $cargoDirector)
+    {
         try {
             error_log("📄 Carta generada - Solicitud: $solicitudID, Expediente: $numeroExpediente, Formato: $formato, Director: $nombreDirector, Cargo: $cargoDirector");
-            
+
             // Aquí puedes agregar lógica para guardar en tabla de auditoría
             // $this->repository->insertarLogGeneracionCarta($solicitudID, $numeroExpediente, $formato);
-            
+
         } catch (\Exception $e) {
             error_log("⚠️ Error al registrar generación de carta: " . $e->getMessage());
         }
@@ -473,7 +499,8 @@ class SolicitudService extends BaseService {
     /**
      * Formatear fechas de solicitud
      */
-    private function formatearFechasSolicitud($solicitud) {
+    private function formatearFechasSolicitud($solicitud)
+    {
         if (isset($solicitud['FechaSolicitud']) && $solicitud['FechaSolicitud'] instanceof \DateTime) {
             $solicitud['FechaSolicitud'] = $solicitud['FechaSolicitud']->format('Y-m-d H:i:s');
         }
@@ -483,7 +510,8 @@ class SolicitudService extends BaseService {
     /**
      * Formatear documento con limpieza de datos
      */
-    private function formatearDocumento($doc) {
+    private function formatearDocumento($doc)
+    {
         // Formatear fecha
         if (isset($doc['FechaSubida']) && $doc['FechaSubida'] instanceof \DateTime) {
             $doc['FechaSubida'] = $doc['FechaSubida']->format('Y-m-d H:i:s');
