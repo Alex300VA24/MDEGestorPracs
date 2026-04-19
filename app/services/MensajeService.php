@@ -4,15 +4,14 @@ namespace App\Services;
 
 use App\Contracts\MensajeRepositoryInterface;
 use App\Contracts\MensajeServiceInterface;
-use App\Repositories\MensajeRepository;
 
 class MensajeService implements MensajeServiceInterface
 {
     private $repository;
 
-    public function __construct(?MensajeRepositoryInterface $repository = null)
+    public function __construct(MensajeRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new MensajeRepository();
+        $this->repository = $repository;
     }
 
     public function enviarSolicitudArea($solicitudID, $remitenteAreaID, $destinatarioAreaID, $contenido)

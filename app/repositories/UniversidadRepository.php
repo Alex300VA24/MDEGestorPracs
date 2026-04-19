@@ -2,11 +2,12 @@
 
 namespace App\Repositories;
 
+use App\Contracts\UniversidadRepositoryInterface;
 use App\Models\Universidad;
 use PDO;
 use PDOException;
 
-class UniversidadRepository extends BaseRepository
+class UniversidadRepository extends BaseRepository implements UniversidadRepositoryInterface
 {
     protected $table = 'Universidad';
     protected $primaryKey = 'UniversidadID';

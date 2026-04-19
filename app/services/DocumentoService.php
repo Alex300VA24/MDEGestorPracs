@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Contracts\DocumentoRepositoryInterface;
 use App\Contracts\DocumentoServiceInterface;
-use App\Repositories\DocumentoRepository;
 use DateTime;
 
 /**
@@ -15,9 +14,9 @@ class DocumentoService implements DocumentoServiceInterface
 {
     private $documentoRepository;
 
-    public function __construct(?DocumentoRepositoryInterface $documentoRepository = null)
+    public function __construct(DocumentoRepositoryInterface $documentoRepository)
     {
-        $this->documentoRepository = $documentoRepository ?? new DocumentoRepository();
+        $this->documentoRepository = $documentoRepository;
     }
 
     /**

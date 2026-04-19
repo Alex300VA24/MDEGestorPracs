@@ -67,11 +67,12 @@ class Router
         $fullPath = $this->groupPrefix . $path;
 
         $this->routes[] = [
-            'method' => $method,
-            'path' => $fullPath,
-            'handler' => $handler,
+            'method'     => $method,
+            'path'       => $fullPath,
+            'handler'    => $handler,
             'middleware' => $this->groupMiddleware,
-            'skip_csrf' => $attributes['skip_csrf'] ?? false  // Nuevo
+            'skip_csrf'  => $attributes['skip_csrf'] ?? false,
+            'permission' => $attributes['permission'] ?? null,
         ];
     }
 
@@ -125,6 +126,14 @@ class Router
         foreach ($matchedRoute['middleware'] as $middlewareClass) {
             $middleware = new $middlewareClass();
             if (!$middleware->handle($request)) {
+                return;
+            }
+        }
+
+        // 🔑 PASO 4b: Ejecutar PermissionMiddleware si la ruta define un permiso requerido
+        if (!empty($matchedRoute['permission'])) {
+            $permMiddleware = new \App\Middleware\PermissionMiddleware($matchedRoute['permission']);
+            if (!$permMiddleware->handle($request)) {
                 return;
             }
         }

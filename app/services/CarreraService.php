@@ -2,16 +2,15 @@
 
 namespace App\Services;
 
-use App\Repositories\CarreraRepository;
+use App\Contracts\CarreraServiceInterface;
+use App\Contracts\CarreraRepositoryInterface;
 use Exception;
 
-class CarreraService extends BaseService
+class CarreraService extends BaseService implements CarreraServiceInterface
 {
-    protected $repository;
-
-    public function __construct($repository = null)
+    public function __construct(CarreraRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new CarreraRepository();
+        $this->repository = $repository;
     }
 
     public function listarTodos()

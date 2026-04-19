@@ -4,6 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Core\Router;
 use App\Core\Request;
 use App\Core\Container;
+use App\Core\Logger;
 use App\Middleware\SecurityMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -15,6 +16,28 @@ error_reporting(E_ALL);
 ini_set('display_startup_errors', $config['debug'] ? '1' : '0');
 ini_set('display_errors', $config['debug'] ? '1' : '0');
 ini_set('log_errors', '1');
+
+// Configurar logger según entorno
+Logger::configure($config['debug']);
+
+// Handler global para excepciones no capturadas
+set_exception_handler(function (Throwable $e) use ($config) {
+    $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? (int) $e->getCode() : 500;
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+
+    Logger::error('Unhandled exception', [
+        'message' => $e->getMessage(),
+        'file'    => $e->getFile(),
+        'line'    => $e->getLine(),
+    ]);
+
+    echo json_encode([
+        'success' => false,
+        'message' => $config['debug'] ? $e->getMessage() : 'Error interno del servidor',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+});
 
 SecurityMiddleware::initialize($config);
 
@@ -41,6 +64,8 @@ $container->bind(\App\Contracts\MensajeRepositoryInterface::class, \App\Reposito
 $container->bind(\App\Contracts\EstadoRepositoryInterface::class, \App\Repositories\EstadoRepository::class);
 $container->bind(\App\Contracts\AreaRepositoryInterface::class, \App\Repositories\AreaRepository::class);
 $container->bind(\App\Contracts\TurnoRepositoryInterface::class, \App\Repositories\TurnoRepository::class);
+$container->bind(\App\Contracts\CarreraRepositoryInterface::class, \App\Repositories\CarreraRepository::class);
+$container->bind(\App\Contracts\UniversidadRepositoryInterface::class, \App\Repositories\UniversidadRepository::class);
 
 // Service bindings (Interface → Implementation)
 $container->bind(\App\Contracts\UsuarioServiceInterface::class, \App\Services\UsuarioService::class);
@@ -54,6 +79,8 @@ $container->bind(\App\Contracts\DocumentoServiceInterface::class, \App\Services\
 $container->bind(\App\Contracts\MensajeServiceInterface::class, \App\Services\MensajeService::class);
 $container->bind(\App\Contracts\AreaServiceInterface::class, \App\Services\AreaService::class);
 $container->bind(\App\Contracts\TurnoServiceInterface::class, \App\Services\TurnoService::class);
+$container->bind(\App\Contracts\CarreraServiceInterface::class, \App\Services\CarreraService::class);
+$container->bind(\App\Contracts\UniversidadServiceInterface::class, \App\Services\UniversidadService::class);
 
 $request = new Request();
 $router = new Router($container);

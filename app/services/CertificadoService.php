@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Contracts\CertificadoRepositoryInterface;
 use App\Contracts\CertificadoServiceInterface;
-use App\Repositories\CertificadoRepository;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Shared\Converter;
@@ -32,9 +31,9 @@ class CertificadoService extends BaseService implements CertificadoServiceInterf
         12 => 'diciembre'
     ];
 
-    public function __construct(?CertificadoRepositoryInterface $repository = null)
+    public function __construct(CertificadoRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new CertificadoRepository();
+        $this->repository = $repository;
     }
 
     /**

@@ -14,26 +14,19 @@ class Database {
     private $port;
     
     private function __construct() {
-        $this->loadEnv();
+        $this->loadConfig();
         $this->connect();
     }
-    
-    private function loadEnv() {
-        $envFile = __DIR__ . '/../../.env';
-        if (file_exists($envFile)) {
-            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            foreach ($lines as $line) {
-                if (strpos(trim($line), '#') === 0) continue;
-                list($name, $value) = explode('=', $line, 2);
-                $_ENV[trim($name)] = trim($value);
-            }
-        }
-        $this->host = $_ENV['DB_HOST'] ?? null;
-        $this->database = $_ENV['DB_NAME'] ?? null;
-        $this->username = $_ENV['DB_USER'] ?? null;
-        $this->password = $_ENV['DB_PASS'] ?? null;
-        $this->port = $_ENV['DB_PORT'] ?? '1433';
-        
+
+    private function loadConfig(): void
+    {
+        \App\Core\EnvLoader::load(__DIR__ . '/../../.env');
+
+        $this->host     = \App\Core\EnvLoader::get('DB_HOST');
+        $this->database = \App\Core\EnvLoader::get('DB_NAME');
+        $this->username = \App\Core\EnvLoader::get('DB_USER');
+        $this->password = \App\Core\EnvLoader::get('DB_PASS');
+        $this->port     = \App\Core\EnvLoader::get('DB_PORT', '1433');
     }
     
     private function connect() {

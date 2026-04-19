@@ -2,13 +2,13 @@
 
 namespace App\Controllers;
 
-use App\Services\ReportesService;
+use App\Contracts\ReportesServiceInterface;
 
 class ReportesController extends BaseController {
-    private $reportesService;
+    private ReportesServiceInterface $reportesService;
     
-    public function __construct($reportesService = null) {
-        $this->reportesService = $reportesService ?? new ReportesService();
+    public function __construct(ReportesServiceInterface $reportesService) {
+        $this->reportesService = $reportesService;
     }
     
     // ==================== REPORTES DE PRACTICANTES ====================

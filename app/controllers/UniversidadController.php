@@ -1,16 +1,16 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\UniversidadService;
+use App\Contracts\UniversidadServiceInterface;
 use Exception;
 
 class UniversidadController extends BaseController
 {
-    private $service;
+    private UniversidadServiceInterface $service;
 
-    public function __construct($service = null)
+    public function __construct(UniversidadServiceInterface $service)
     {
-        $this->service = $service ?? new UniversidadService();
+        $this->service = $service;
     }
 
     public function listar()

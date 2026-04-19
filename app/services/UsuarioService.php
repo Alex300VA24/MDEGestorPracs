@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Contracts\UsuarioRepositoryInterface;
 use App\Contracts\UsuarioServiceInterface;
-use App\Repositories\UsuarioRepository;
 use App\Security\PasswordUtil;
 use App\Security\InputValidator;
 
@@ -32,9 +31,9 @@ class UsuarioService extends BaseService implements UsuarioServiceInterface
         'password'
     ];
 
-    public function __construct(?UsuarioRepositoryInterface $repository = null)
+    public function __construct(UsuarioRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new UsuarioRepository();
+        $this->repository = $repository;
     }
 
     /**

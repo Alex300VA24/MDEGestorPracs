@@ -5,17 +5,15 @@ namespace App\Services;
 use App\Contracts\SolicitudRepositoryInterface;
 use App\Contracts\SolicitudServiceInterface;
 use App\Contracts\EstadoRepositoryInterface;
-use App\Repositories\SolicitudRepository;
-use App\Repositories\EstadoRepository;
 
 class SolicitudService extends BaseService implements SolicitudServiceInterface
 {
     private $estadoRepo;
 
-    public function __construct(?SolicitudRepositoryInterface $repository = null, ?EstadoRepositoryInterface $estadoRepo = null)
+    public function __construct(SolicitudRepositoryInterface $repository, EstadoRepositoryInterface $estadoRepo)
     {
-        $this->repository = $repository ?? new SolicitudRepository();
-        $this->estadoRepo = $estadoRepo ?? new EstadoRepository();
+        $this->repository = $repository;
+        $this->estadoRepo = $estadoRepo;
     }
 
     /**

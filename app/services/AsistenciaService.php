@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Contracts\AsistenciaRepositoryInterface;
 use App\Contracts\AsistenciaServiceInterface;
-use App\Repositories\AsistenciaRepository;
 
 class AsistenciaService extends BaseService implements AsistenciaServiceInterface
 {
@@ -22,10 +21,10 @@ class AsistenciaService extends BaseService implements AsistenciaServiceInterfac
         ]
     ];
 
-    public function __construct(?AsistenciaRepositoryInterface $repository = null)
+    public function __construct(AsistenciaRepositoryInterface $repository)
     {
         date_default_timezone_set('America/Lima');
-        $this->repository = $repository ?? new AsistenciaRepository();
+        $this->repository = $repository;
     }
 
     /**

@@ -1,13 +1,13 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\PracticanteService;
+use App\Contracts\PracticanteServiceInterface;
 
 class PracticanteController extends BaseController {
-    private $practicanteService;
+    private PracticanteServiceInterface $practicanteService;
     
-    public function __construct($practicanteService = null) {
-        $this->practicanteService = $practicanteService ?? new PracticanteService();
+    public function __construct(PracticanteServiceInterface $practicanteService) {
+        $this->practicanteService = $practicanteService;
     }
     
     /**

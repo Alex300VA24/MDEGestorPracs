@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Contracts\ReportesRepositoryInterface;
 use App\Contracts\ReportesServiceInterface;
-use App\Repositories\ReportesRepository;
 use DateTime;
 use Dompdf\Dompdf;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -16,9 +15,9 @@ class ReportesService extends BaseService implements ReportesServiceInterface
 {
     private $reportesRepository;
 
-    public function __construct(?ReportesRepositoryInterface $reportesRepository = null)
+    public function __construct(ReportesRepositoryInterface $reportesRepository)
     {
-        $this->reportesRepository = $reportesRepository ?? new ReportesRepository();
+        $this->reportesRepository = $reportesRepository;
     }
 
     // ==================== PRACTICANTES ====================

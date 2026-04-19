@@ -3,19 +3,14 @@
 namespace App\Controllers;
 
 use App\Contracts\DashboardServiceInterface;
-use App\Services\DashboardService;
-use App\Config\Database;
-use PDO;
 
 class DashboardController extends BaseController
 {
-    private $service;
-    private $db;
+    private DashboardServiceInterface $service;
 
-    public function __construct(?DashboardServiceInterface $service = null, ?PDO $db = null)
+    public function __construct(DashboardServiceInterface $service)
     {
-        $this->service = $service ?? new DashboardService();
-        $this->db = $db ?? Database::getInstance()->getConnection();
+        $this->service = $service;
     }
 
     public function obtenerDatosInicio()

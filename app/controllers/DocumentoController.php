@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Contracts\DocumentoServiceInterface;
-use App\Services\DocumentoService;
 
 /**
  * Controlador para gestionar documentos de solicitudes
@@ -11,11 +10,11 @@ use App\Services\DocumentoService;
  */
 class DocumentoController extends BaseController
 {
-    private $documentoService;
+    private DocumentoServiceInterface $documentoService;
 
-    public function __construct(?DocumentoServiceInterface $documentoService = null)
+    public function __construct(DocumentoServiceInterface $documentoService)
     {
-        $this->documentoService = $documentoService ?? new DocumentoService();
+        $this->documentoService = $documentoService;
     }
 
     /**

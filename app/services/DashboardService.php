@@ -4,16 +4,15 @@ namespace App\Services;
 
 use App\Contracts\DashboardRepositoryInterface;
 use App\Contracts\DashboardServiceInterface;
-use App\Repositories\DashboardRepository;
 
 class DashboardService implements DashboardServiceInterface
 {
     private $repo;
     private const CACHE_TTL = 30;
 
-    public function __construct(?DashboardRepositoryInterface $repo = null)
+    public function __construct(DashboardRepositoryInterface $repo)
     {
-        $this->repo = $repo ?? new DashboardRepository();
+        $this->repo = $repo;
     }
 
     public function obtenerDatosInicio($usuarioID = null, $areaID = null, $cargoID = null)

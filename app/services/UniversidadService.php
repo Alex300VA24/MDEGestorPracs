@@ -2,16 +2,15 @@
 
 namespace App\Services;
 
-use App\Repositories\UniversidadRepository;
+use App\Contracts\UniversidadServiceInterface;
+use App\Contracts\UniversidadRepositoryInterface;
 use Exception;
 
-class UniversidadService extends BaseService
+class UniversidadService extends BaseService implements UniversidadServiceInterface
 {
-    protected $repository;
-
-    public function __construct($repository = null)
+    public function __construct(UniversidadRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new UniversidadRepository();
+        $this->repository = $repository;
     }
 
     public function listarTodos()

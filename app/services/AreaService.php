@@ -4,15 +4,14 @@ namespace App\Services;
 
 use App\Contracts\AreaRepositoryInterface;
 use App\Contracts\AreaServiceInterface;
-use App\Repositories\AreaRepository;
 
 class AreaService implements AreaServiceInterface
 {
     private $repository;
 
-    public function __construct(?AreaRepositoryInterface $repository = null)
+    public function __construct(AreaRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new AreaRepository();
+        $this->repository = $repository;
     }
 
     public function listarAreas()

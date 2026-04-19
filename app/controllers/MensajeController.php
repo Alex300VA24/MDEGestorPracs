@@ -3,15 +3,14 @@
 namespace App\Controllers;
 
 use App\Contracts\MensajeServiceInterface;
-use App\Services\MensajeService;
 
 class MensajeController extends BaseController
 {
-    private $service;
+    private MensajeServiceInterface $service;
 
-    public function __construct(?MensajeServiceInterface $service = null)
+    public function __construct(MensajeServiceInterface $service)
     {
-        $this->service = $service ?? new MensajeService();
+        $this->service = $service;
     }
 
     public function enviarSolicitud()

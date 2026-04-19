@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\UsuarioService;
+use App\Contracts\UsuarioServiceInterface;
 use App\Security\RateLimiter;
 use App\Security\RateLimitException;
 use App\Security\Authorization;
@@ -9,10 +9,10 @@ use Exception;
 
 class UsuarioController extends BaseController {
     
-    private $service;
+    private UsuarioServiceInterface $service;
     
-    public function __construct($service = null) {
-        $this->service = $service ?? new UsuarioService();
+    public function __construct(UsuarioServiceInterface $service) {
+        $this->service = $service;
     }
     
     /**

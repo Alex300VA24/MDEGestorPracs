@@ -2,11 +2,12 @@
 
 namespace App\Repositories;
 
+use App\Contracts\CarreraRepositoryInterface;
 use App\Models\Carrera;
 use PDO;
 use PDOException;
 
-class CarreraRepository extends BaseRepository
+class CarreraRepository extends BaseRepository implements CarreraRepositoryInterface
 {
     protected $table = 'Carrera';
     protected $primaryKey = 'CarreraID';

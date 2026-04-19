@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Config\SecurityConfig;
+use App\Core\Logger;
 
 abstract class BaseController {
     
@@ -39,7 +40,6 @@ abstract class BaseController {
     }
     
     protected function validateMethod($expectedMethod) {
-        error_log("Validating method: expected $expectedMethod, actual " . $_SERVER['REQUEST_METHOD']);
         if ($_SERVER['REQUEST_METHOD'] !== $expectedMethod) {
             throw new \Exception("Método no permitido. Se esperaba $expectedMethod");
         }
@@ -64,18 +64,12 @@ abstract class BaseController {
     }
     
     protected function requireAuth() {
-        error_log("Verificando autenticación...");
-        error_log("Sesión actual: " . print_r($_SESSION['usuarioID'] ?? 'NO SET', true));
-        error_log("Autenticado: " . print_r($_SESSION['authenticated'] ?? 'NO SET', true));
-        
         if (!isset($_SESSION['usuarioID']) || !isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
             throw new \Exception("Sesión no iniciada o no autenticada", 401);
         }
         
-        // Validar sesión (timeout e inactividad) - lanza excepción si expiró
         try {
             SecurityConfig::validateSession();
-            // Actualizar tiempo de actividad
             SecurityConfig::updateActivity();
         } catch (\Exception $e) {
             $_SESSION['sesion_expirada'] = $e->getMessage();
@@ -86,12 +80,12 @@ abstract class BaseController {
     protected function getCurrentUser() {
         $this->requireAuth();
         return [
-            'usuarioID' => $_SESSION['usuarioID'],
+            'usuarioID'    => $_SESSION['usuarioID'],
             'nombreUsuario' => $_SESSION['nombreUsuario'] ?? null,
-            'nombreCargo' => $_SESSION['nombreCargo'] ?? null,
-            'nombreArea' => $_SESSION['nombreArea'] ?? null,
-            'cargoID' => $_SESSION['cargoID'] ?? null,
-            'userRole' => $_SESSION['userRole'] ?? null
+            'nombreCargo'  => $_SESSION['nombreCargo'] ?? null,
+            'nombreArea'   => $_SESSION['nombreArea'] ?? null,
+            'cargoID'      => $_SESSION['cargoID'] ?? null,
+            'userRole'     => $_SESSION['userRole'] ?? null,
         ];
     }
     
@@ -100,9 +94,8 @@ abstract class BaseController {
             return $_SERVER['HTTP_CLIENT_IP'];
         } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
             return $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } else {
-            return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         }
+        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     }
     
     protected function validateRequired(array $data, array $requiredFields) {
@@ -121,9 +114,6 @@ abstract class BaseController {
         return true;
     }
     
-    /**
-     * Valida que un ID sea válido
-     */
     protected function validateId($id, $fieldName = 'ID') {
         if (empty($id) || !is_numeric($id) || $id <= 0) {
             throw new \Exception("$fieldName inválido");
@@ -137,7 +127,6 @@ abstract class BaseController {
     
     protected function sanitizeData(array $data) {
         $sanitized = [];
-        
         foreach ($data as $key => $value) {
             if (is_string($value)) {
                 $sanitized[$key] = $this->sanitizeString($value);
@@ -147,66 +136,52 @@ abstract class BaseController {
                 $sanitized[$key] = $value;
             }
         }
-        
         return $sanitized;
     }
     
-    /**
-     * Wrapper genérico para ejecutar acciones del servicio
-     * Reduce el código repetitivo en los controllers
-     */
     protected function executeServiceAction(callable $action) {
         try {
             $result = $action();
             
             if (is_array($result) && isset($result['message'])) {
                 $this->successResponse(
-                    $result['data'] ?? null, 
-                    $result['message'], 
+                    $result['data'] ?? null,
+                    $result['message'],
                     $result['statusCode'] ?? 200
                 );
             } else {
                 $this->successResponse($result);
             }
         } catch (\Exception $e) {
-            error_log("Error en executeServiceAction: " . $e->getMessage());
-            $statusCode = $e->getCode() > 0 ? $e->getCode() : 500;
+            $statusCode = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            if ($statusCode >= 500) {
+                Logger::error('Service action failed', ['message' => $e->getMessage()]);
+            }
             $this->errorResponse($e->getMessage(), $statusCode);
         }
     }
     
-    /**
-     * Valida y obtiene parámetros de paginación
-     */
     protected function getPaginationParams(array $input = null) {
         $input = $input ?? $this->getJsonInput();
         
-        $page = isset($input['page']) ? max(1, (int)$input['page']) : 1;
-        $limit = isset($input['limit']) ? min(100, max(1, (int)$input['limit'])) : 10;
+        $page   = isset($input['page'])  ? max(1, (int) $input['page'])          : 1;
+        $limit  = isset($input['limit']) ? min(100, max(1, (int) $input['limit'])) : 10;
         $offset = ($page - 1) * $limit;
         
-        return [
-            'page' => $page,
-            'limit' => $limit,
-            'offset' => $offset
-        ];
+        return ['page' => $page, 'limit' => $limit, 'offset' => $offset];
     }
     
-    /**
-     * Destruir sesión de forma segura (puede ser usado por cualquier controller)
-     */
     protected function destroySession() {
         $_SESSION = [];
         
         if (ini_get("session.use_cookies")) {
             $params = session_get_cookie_params();
             setcookie(
-                session_name(), 
-                '', 
+                session_name(), '',
                 time() - 42000,
-                $params["path"], 
+                $params["path"],
                 $params["domain"],
-                $params["secure"], 
+                $params["secure"],
                 $params["httponly"]
             );
         }
@@ -214,28 +189,21 @@ abstract class BaseController {
         session_destroy();
     }
     
-    /**
-     * Log de auditoría genérico
-     */
     protected function logAction($action, $details = []) {
         try {
             $user = $this->getCurrentUser();
-            $logData = [
-                'timestamp' => date('Y-m-d H:i:s'),
+            Logger::info('AUDIT', [
+                'timestamp'  => date('Y-m-d H:i:s'),
                 'usuario_id' => $user['usuarioID'],
-                'action' => $action,
-                'ip' => $this->getClientIP(),
-                'details' => $details
-            ];
-            error_log("AUDIT: " . json_encode($logData));
+                'action'     => $action,
+                'ip'         => $this->getClientIP(),
+                'details'    => $details,
+            ]);
         } catch (\Exception $e) {
-            error_log("Error logging action: " . $e->getMessage());
+            Logger::warning('Error logging action', ['message' => $e->getMessage()]);
         }
     }
 
-    /**
-     * Validar y obtener input JSON de forma segura
-     */
     protected function getValidatedInput(array $requiredFields = []) {
         $input = $this->getJsonInput();
         

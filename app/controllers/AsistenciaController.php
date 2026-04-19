@@ -1,13 +1,13 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\AsistenciaService;
+use App\Contracts\AsistenciaServiceInterface;
 
 class AsistenciaController extends BaseController {
-    private $service;
+    private AsistenciaServiceInterface $service;
 
-    public function __construct($service = null) {
-        $this->service = $service ?? new AsistenciaService();
+    public function __construct(AsistenciaServiceInterface $service) {
+        $this->service = $service;
     }
 
     /**

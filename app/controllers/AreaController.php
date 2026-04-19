@@ -3,15 +3,14 @@
 namespace App\Controllers;
 
 use App\Contracts\AreaServiceInterface;
-use App\Services\AreaService;
 
 class AreaController extends BaseController
 {
-    private $service;
+    private AreaServiceInterface $service;
 
-    public function __construct(?AreaServiceInterface $service = null)
+    public function __construct(AreaServiceInterface $service)
     {
-        $this->service = $service ?? new AreaService();
+        $this->service = $service;
     }
 
     public function listar()

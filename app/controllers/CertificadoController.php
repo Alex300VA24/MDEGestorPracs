@@ -1,13 +1,13 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\CertificadoService;
+use App\Contracts\CertificadoServiceInterface;
 
 class CertificadoController extends BaseController {
-    private $service;
+    private CertificadoServiceInterface $service;
     
-    public function __construct($service = null) {
-        $this->service = $service ?? new CertificadoService();
+    public function __construct(CertificadoServiceInterface $service) {
+        $this->service = $service;
     }
 
     /**

@@ -4,16 +4,15 @@ namespace App\Services;
 
 use App\Contracts\PracticanteRepositoryInterface;
 use App\Contracts\PracticanteServiceInterface;
-use App\Repositories\PracticanteRepository;
 use App\Models\Practicante;
 use App\Security\InputValidator;
 
 class PracticanteService extends BaseService implements PracticanteServiceInterface
 {
 
-    public function __construct(?PracticanteRepositoryInterface $repository = null)
+    public function __construct(PracticanteRepositoryInterface $repository)
     {
-        $this->repository = $repository ?? new PracticanteRepository();
+        $this->repository = $repository;
     }
 
     /**

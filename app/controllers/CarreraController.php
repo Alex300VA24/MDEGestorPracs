@@ -1,16 +1,16 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\CarreraService;
+use App\Contracts\CarreraServiceInterface;
 use Exception;
 
 class CarreraController extends BaseController
 {
-    private $service;
+    private CarreraServiceInterface $service;
 
-    public function __construct($service = null)
+    public function __construct(CarreraServiceInterface $service)
     {
-        $this->service = $service ?? new CarreraService();
+        $this->service = $service;
     }
 
     public function listar()

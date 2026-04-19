@@ -3,15 +3,14 @@
 namespace App\Controllers;
 
 use App\Contracts\TurnoServiceInterface;
-use App\Services\TurnoService;
 
 class TurnoController extends BaseController
 {
-    private $service;
+    private TurnoServiceInterface $service;
 
-    public function __construct(?TurnoServiceInterface $service = null)
+    public function __construct(TurnoServiceInterface $service)
     {
-        $this->service = $service ?? new TurnoService();
+        $this->service = $service;
     }
 
     public function listar()

@@ -1,13 +1,13 @@
 <?php
 namespace App\Controllers;
 
-use App\Services\SolicitudService;
+use App\Contracts\SolicitudServiceInterface;
 
 class SolicitudController extends BaseController {
-    private $service;
+    private SolicitudServiceInterface $service;
 
-    public function __construct($service = null) {
-        $this->service = $service ?? new SolicitudService();
+    public function __construct(SolicitudServiceInterface $service) {
+        $this->service = $service;
     }
 
     /**
