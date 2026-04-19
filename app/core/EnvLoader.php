@@ -57,9 +57,10 @@ class EnvLoader
     /**
      * Obtener una variable de entorno con valor por defecto.
      */
-    public static function get(string $key, mixed $default = null): mixed
+    public static function get(string $key, $default = null)
     {
-        return $_ENV[$key] ?? getenv($key) ?: $default;
+        $value = $_ENV[$key] ?? getenv($key);
+        return ($value !== false && $value !== null) ? $value : $default;
     }
 
     /**
