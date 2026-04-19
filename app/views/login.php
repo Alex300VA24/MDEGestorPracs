@@ -120,7 +120,9 @@ if (isset($_SESSION['sesion_expirada'])) {
         }
     </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen"
+      data-sesion-expirada="<?= $sesionExpirada ? '1' : '0' ?>"
+      data-mensaje-expiracion="<?= htmlspecialchars($mensajeExpiracion, ENT_QUOTES, 'UTF-8') ?>">
 
 <div class="min-h-screen flex">
 
@@ -289,27 +291,6 @@ if (isset($_SESSION['sesion_expirada'])) {
 <script src="<?= BASE_URL ?>assets/js/api.js"></script>
 <script src="<?= BASE_URL ?>assets/js/login.js"></script>
 <script src="<?= BASE_URL ?>assets/js/sweetalert2/dist/sweetalert2.all.min.js"></script>
-
-<script>
-    document.getElementById('togglePassword').addEventListener('click', function () {
-        const input = document.getElementById('password');
-        const icon  = this.querySelector('i');
-        input.type  = input.type === 'password' ? 'text' : 'password';
-        icon.classList.toggle('fa-eye-slash');
-        icon.classList.toggle('fa-eye');
-    });
-
-    <?php if ($sesionExpirada): ?>
-    document.addEventListener('DOMContentLoaded', function () {
-        if (typeof mostrarAlerta === 'function') {
-            mostrarAlerta({
-                tipo: 'warning',
-                titulo: 'Sesión Expirada',
-                mensaje: '<?= htmlspecialchars($mensajeExpiracion, ENT_QUOTES, 'UTF-8') ?>'
-            });
-        }
-    });
-    <?php endif; ?>
-</script>
+<script src="<?= BASE_URL ?>assets/js/login-init.js"></script>
 </body>
 </html>

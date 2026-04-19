@@ -1,5 +1,12 @@
 RewriteEngine On
 
+# Headers CORS para assets estáticos (fuentes, imágenes, CSS, JS)
+<FilesMatch "\.(woff|woff2|ttf|otf|eot|svg|css|js|png|jpg|jpeg|gif|ico|webp)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header set Access-Control-Allow-Headers "Origin, Accept, Content-Type"
+</FilesMatch>
+
 # Redirige todo a index.php, excepto los archivos existentes
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
