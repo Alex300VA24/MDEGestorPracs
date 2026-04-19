@@ -21,9 +21,9 @@ class SecurityHeaders {
         header('Referrer-Policy: strict-origin-when-cross-origin');
         
         // Content Security Policy
-        header("Content-Security-Policy: " . self::getCSPHeader($nonce));
+        header("Content-Security-Policy: " . self::getCSPHeader($isHttps, $nonce));
         
-        // Permitir solo conexiones HTTPS
+        // HSTS solo en HTTPS real
         if ($isHttps) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
         }
@@ -42,25 +42,40 @@ class SecurityHeaders {
     }
     
     /**
-     * Obtener CSP header completo con nonce para scripts inline
+     * Obtener CSP header completo con nonce para scripts inline.
+     * En HTTP (desarrollo) se permiten recursos http: para no bloquear assets locales.
+     * En HTTPS (producción) solo se permiten recursos https:.
      */
     public static function generateNonce(): string
     {
         return base64_encode(random_bytes(16));
     }
 
-    private static function getCSPHeader(string $nonce = ''): string
+    private static function getCSPHeader(bool $isHttps = true, string $nonce = ''): string
     {
-        $scriptSrc = $nonce
-            ? "script-src 'self' 'nonce-{$nonce}'"
-            : "script-src 'self'";
+        // En producción (HTTPS) solo https:, en desarrollo también http:
+        $externalScheme = $isHttps ? 'https:' : 'http: https:';
+
+        // script-src: con nonce permite inline; sin nonce solo 'self' + esquema del entorno
+        if ($nonce) {
+            $scriptSrc = "script-src 'self' 'nonce-{$nonce}'";
+        } else {
+            $scriptSrc = $isHttps
+                ? "script-src 'self'"
+                : "script-src 'self' http:";
+        }
+
+        // style-src: permite inline (necesario para Tailwind/estilos en <style>) + esquema
+        $styleSrc = $isHttps
+            ? "style-src 'self' 'unsafe-inline'"
+            : "style-src 'self' 'unsafe-inline' http:";
 
         $directives = [
             "default-src 'self'",
             $scriptSrc,
-            "style-src 'self' 'unsafe-inline'",  // inline styles son menos riesgosos que scripts
-            "img-src 'self' data: https:",
-            "font-src 'self' data:",
+            $styleSrc,
+            "img-src 'self' data: {$externalScheme}",
+            "font-src 'self' data: {$externalScheme}",
             "connect-src 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",
