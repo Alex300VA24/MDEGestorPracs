@@ -95,28 +95,7 @@ if ($sesionExpirada) {
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen overflow-hidden font-sans">
-
-<?php if ($sesionExpirada && $mensajeExpiracion): ?>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    if (typeof mostrarAlerta === 'function') {
-        mostrarAlerta({
-            tipo: 'warning',
-            titulo: 'Sesión Expirada',
-            mensaje: '<?= htmlspecialchars($mensajeExpiracion, ENT_QUOTES, 'UTF-8') ?>'
-        }).then(() => {
-            window.location.href = '<?= BASE_URL ?>login';
-        });
-    } else {
-        window.location.href = '<?= BASE_URL ?>login';
-    }
-});
-</script>
-<?php elseif ($sesionExpirada): ?>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    window.location.href = '<?= BASE_URL ?>login';
-});
-</script>
-<?php endif; ?>
+<body class="bg-slate-50 min-h-screen overflow-hidden font-sans"
+      data-sesion-expirada="<?= $sesionExpirada ? '1' : '0' ?>"
+      data-mensaje-expiracion="<?= htmlspecialchars((string)$mensajeExpiracion, ENT_QUOTES, 'UTF-8') ?>"
+      data-login-url="<?= BASE_URL ?>login">
