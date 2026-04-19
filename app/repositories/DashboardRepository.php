@@ -110,18 +110,26 @@ class DashboardRepository implements DashboardRepositoryInterface
     {
         try {
             $usuarioIDParam = $usuarioID ?? 0;
-            $areaIDParam = $areaID ?? 0;
-            $cargoIDParam = $cargoID ?? 0;
+            $areaIDParam    = $areaID    ?? 0;
+            $cargoIDParam   = $cargoID   ?? 0;
 
-            error_log("Parametors: " . $limite . " " . $areaID . " " . $cargoID . " " . $usuarioID);
-            $sql = "EXEC sp_ObtenerActividadReciente @Limite = ?, @AreaID = ?, @UsuarioID = ?, @CargoID = ?";
+            $sql  = "EXEC sp_ObtenerActividadReciente @Limite = ?, @AreaID = ?, @UsuarioID = ?, @CargoID = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$limite, $areaIDParam, $usuarioIDParam, $cargoIDParam]);
 
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Exception $e) {
-            error_log("Error en obtenerActividadReciente: " . $e->getMessage());
             return [];
+        }
+    }
+
+    public function establecerContextoUsuario($usuarioID): void
+    {
+        try {
+            $stmt = $this->db->prepare("EXEC sp_SetCurrentUser @UsuarioID = ?");
+            $stmt->execute([$usuarioID]);
+        } catch (\Exception $e) {
+            // No crítico — solo loguear si falla
         }
     }
 }
