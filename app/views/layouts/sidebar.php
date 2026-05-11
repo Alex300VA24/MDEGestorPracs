@@ -31,7 +31,7 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
 
     <nav class="flex-1 py-6 px-2 space-y-1 overflow-y-auto overflow-x-hidden">
         
-        <a href="#" class="nav-item active" onclick="showPage('inicio', this); return false;">
+        <a href="#" class="nav-item active" data-action="showPage" data-args="inicio">
             <div class="nav-icon bg-blue-500/20">
                 <i class="fas fa-home text-blue-400 text-sm"></i>
             </div>
@@ -39,7 +39,7 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
         </a>
 
         <?php if ($accesoArea || $accesoTotal || $accesoAreaUsuario): ?>
-        <a href="#" class="nav-item" onclick="showPage('practicantes', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="practicantes">
             <div class="nav-icon">
                 <i class="fas fa-users text-indigo-400 text-sm"></i>
             </div>
@@ -48,7 +48,7 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
         <?php endif; ?>
 
         <?php if ($accesoBasico || $accesoArea || $accesoTotal || $accesoAreaUsuario): ?>
-        <a href="#" class="nav-item" onclick="showPage('asistencias', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="asistencias">
             <div class="nav-icon">
                 <i class="fas fa-clipboard-check text-emerald-400 text-sm"></i>
             </div>
@@ -57,21 +57,21 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
         <?php endif; ?>
 
         <?php if ($accesoTotal): ?>
-        <a href="#" class="nav-item" onclick="showPage('documentos', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="documentos">
             <div class="nav-icon">
                 <i class="fas fa-file-alt text-amber-400 text-sm"></i>
             </div>
             <span class="nav-text font-medium text-sm">Documentos</span>
         </a>
 
-        <a href="#" class="nav-item" onclick="showPage('reportes', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="reportes">
             <div class="nav-icon">
                 <i class="fas fa-chart-bar text-cyan-400 text-sm"></i>
             </div>
             <span class="nav-text font-medium text-sm">Reportes</span>
         </a>
 
-        <a href="#" class="nav-item" onclick="showPage('certificados', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="certificados">
             <div class="nav-icon">
                 <i class="fas fa-certificate text-purple-400 text-sm"></i>
             </div>
@@ -80,7 +80,7 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
         <?php endif; ?>
 
         <?php if ($accesoAreaUsuario): ?>
-        <a href="#" class="nav-item" onclick="showPage('usuarios', this); return false;">
+        <a href="#" class="nav-item" data-action="showPage" data-args="usuarios">
             <div class="nav-icon">
                 <i class="fas fa-users-cog text-pink-400 text-sm"></i>
             </div>
@@ -98,7 +98,7 @@ $iniciales = strtoupper($nombres[0]) ?? 'U';
                 <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-slate-800 pulse-indicator"></div>
             </div>
             <div class="user-info-collapsed">
-                <p class="font-semibold text-sm text-white"><?= htmlspecialchars($nombreUsuario) ?></p>
+                <p class="font-semibold text-sm text-white"><?= htmlspecialchars($nombres) ?></p>
                 <p class="text-xs text-slate-400 leading-tight"><?= htmlspecialchars($cargo) ?></p>
                 <p class="text-[10px] text-slate-500"><?= htmlspecialchars($area) ?></p>
             </div>

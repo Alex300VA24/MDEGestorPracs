@@ -178,6 +178,11 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
      */
     public function actualizarDocumento($solicitudID, $tipoDocumento, $archivo = null, $observaciones = null)
     {
+        error_log('=== actualizarDocumento repository ===');
+        error_log('solicitudID: ' . $solicitudID . ' tipo: ' . gettype($solicitudID));
+        error_log('tipoDocumento: ' . $tipoDocumento);
+        error_log('archivo: ' . ($archivo ? '存在 (' . strlen($archivo) . ' bytes)' : 'null'));
+        
         if ($archivo !== null) {
             return $this->executeSPWithLOB('sp_ActualizarDocumento', [
                 'solicitudID' => (int)$solicitudID,

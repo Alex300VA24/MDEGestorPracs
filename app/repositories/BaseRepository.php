@@ -115,9 +115,14 @@ abstract class BaseRepository
                 $i++;
             }
 
-
-            return $stmt->execute();
+            $result = $stmt->execute();
+            error_log("execute() result: " . ($result ? 'true' : 'false'));
+            error_log("rowCount: " . $stmt->rowCount());
+            error_log("errorInfo: " . print_r($stmt->errorInfo(), true));
+            
+            return $result;
         } catch (PDOException $e) {
+            error_log("PDOException in executeSPWithLOB: " . $e->getMessage());
             throw new \Exception($this->cleanErrorMessage($e));
         }
     }

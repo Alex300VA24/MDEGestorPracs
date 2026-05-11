@@ -6,6 +6,7 @@
 <script src="<?= BASE_URL ?>assets/js/ModuleLoader.js"></script>
 <script src="<?= BASE_URL ?>assets/js/ModuleManager.js"></script>
 <script src="<?= BASE_URL ?>assets/js/api.js"></script>
+<script src="<?= BASE_URL ?>assets/js/event-delegate.js"></script>
 <script src="<?= BASE_URL ?>assets/js/dashboard.js"></script>
 
 <!-- Módulos de la aplicación (se cargan bajo demanda) -->

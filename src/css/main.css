@@ -212,9 +212,12 @@
     @media (max-width: 768px) {
         #main-content {
             margin-left: 0 !important;
-            padding-left: calc(var(--sidebar-collapsed) + 1rem);
-            padding-right: 1rem;
+            padding-left: calc(var(--sidebar-collapsed) + 0.5rem);
+            padding-right: 0.5rem;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
             width: 100vw !important;
+            overflow-y: auto;
         }
     }
 
@@ -1830,4 +1833,63 @@ button:disabled {
     display: flex;
     gap: 0.5rem;
     align-items: center;
+}
+
+.file-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.file-input-wrapper input[type="file"] {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.file-input-wrapper .file-input-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: white;
+    border: 2px dashed #cbd5e1;
+    border-radius: 0.625rem;
+    color: #64748b;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.file-input-wrapper .file-input-button:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: #f8fafc;
+}
+
+.file-input-wrapper input[type="file"]:focus + .file-input-button {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.file-input-wrapper .file-name {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #10b981;
+    display: none;
+}
+
+.file-input-wrapper .file-name.show {
+    display: block;
+}
+
+.file-input-wrapper.has-file .file-input-button {
+    border-style: solid;
+    border-color: #10b981;
+    color: #10b981;
+    background: #ecfdf5;
 }

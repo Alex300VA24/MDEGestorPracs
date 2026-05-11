@@ -5,7 +5,7 @@ function render_asistencia_modal() {
     <div class="modal-content max-w-md mx-auto">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-5 rounded-t-2xl flex justify-between items-center">
             <h2 id="modalTitulo" class="text-white text-lg font-bold">Control de Asistencia</h2>
-            <button class="text-white/80 hover:text-white text-2xl leading-none transition-colors modal-close" onclick="asistenciasModule?.cerrarModal()">&times;</button>
+            <button class="text-white/80 hover:text-white text-2xl leading-none transition-colors modal-close" data-action="asistenciasModule.cerrarModal">&times;</button>
         </div>
         
         <div class="p-6">
@@ -51,13 +51,13 @@ function render_asistencia_modal() {
             </div>
 
             <div class="flex flex-col gap-3">
-                <button class="btn-success w-full" id="btnRegistrarEntrada" onclick="asistenciasModule?.registrarEntrada()">
+                <button class="btn-success w-full" id="btnRegistrarEntrada" data-action="asistenciasModule.registrarEntrada">
                     <i class="fas fa-sign-in-alt"></i> Registrar Entrada
                 </button>
-                <button class="btn-warning w-full hidden" id="btnPausa" onclick="asistenciasModule?.togglePausa()">
+                <button class="btn-warning w-full hidden" id="btnPausa" data-action="asistenciasModule.togglePausa">
                     <i class="fas fa-pause"></i> Pausar
                 </button>
-                <button class="btn-danger w-full hidden" id="btnRegistrarSalida" onclick="asistenciasModule?.registrarSalida()">
+                <button class="btn-danger w-full hidden" id="btnRegistrarSalida" data-action="asistenciasModule.registrarSalida">
                     <i class="fas fa-sign-out-alt"></i> Registrar Salida
                 </button>
             </div>

@@ -3,6 +3,50 @@
 (function() {
     'use strict';
 
+    // ==================== FUNCIONES GLOBALES PARA CSP ====================
+    // Estas funciones permiten usar event handlers inline sin 'unsafe-inline'
+    window._docVerArchivo = function(archivo) {
+        if (window.documentosModule) {
+            window.documentosModule.verDocumento(archivo);
+        }
+    };
+    
+    window._docEliminarDoc = function(docId, tipo) {
+        if (window.documentosModule) {
+            window.documentosModule.eliminarDocumento(docId, tipo);
+        }
+    };
+    
+    window._docEliminarDocModal = function(docId, tipo, practicanteId) {
+        if (window.documentosModule) {
+            window.documentosModule.eliminarDocumentoModal(docId, tipo, practicanteId);
+        }
+    };
+    
+    window._docAbrirEnviar = function(solicitudId) {
+        if (window.documentosModule) {
+            window.documentosModule.abrirModalEnviarSolicitud(solicitudId);
+        }
+    };
+    
+    window._docAbrirDialogCarta = function() {
+        if (window.documentosModule) {
+            window.documentosModule.abrirDialogCarta();
+        }
+    };
+    
+    window._docVerHistorial = function(practicanteId) {
+        if (window.documentosModule) {
+            window.documentosModule.mostrarHistorialSolicitudes(practicanteId);
+        }
+    };
+    
+    window._docIrPagina = function(pagina) {
+        if (window.documentosModule) {
+            window.documentosModule.irPagina(pagina);
+        }
+    };
+
     // ==================== CONFIGURACIÓN DEL MÓDULO ====================
     
     const MODULE_NAME = 'documentos';
@@ -68,9 +112,44 @@
                     throw new Error('Respuesta inválida del servidor');
                 }
                 
+                // Para cada practicante, obtener sus documentos
+                for (const p of response.data) {
+                    try {
+                        const solicitudResult = await api.obtenerSolicitudActiva(p.PracticanteID);
+                        console.log('Practicante', p.PracticanteID, 'solicitud:', solicitudResult);
+                        if (solicitudResult.success && solicitudResult.data) {
+                            p.solicitudID = solicitudResult.data.SolicitudID;
+                            
+                            // Obtener documentos
+                            const docsResult = await api.obtenerDocumentosPorPracticante(p.PracticanteID);
+                            console.log('Docs para practicante', p.PracticanteID, ':', docsResult);
+                            if (docsResult.success && docsResult.data && docsResult.data.data) {
+                                const docs = docsResult.data.data;
+                                console.log('Docs array:', docs);
+                                p.Documentos = {
+                                    CV: docs.find(d => d.tipo === 'cv'),
+                                    DNI: docs.find(d => d.tipo === 'dni'),
+                                    Carnet_Vacunacion: docs.find(d => d.tipo === 'carnet_vacunacion'),
+                                    Carta_Presentacion: docs.find(d => d.tipo === 'carta_presentacion')
+                                };
+                                console.log('Documentos asignados:', p.Documentos);
+                            } else {
+                                console.log('No hay docs o estructura diferente:', docsResult);
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Error cargando docs para practicante', p.PracticanteID, e);
+                    }
+                }
+                
                 this.state.practicantesCache = response.data;
                 this.state.totalRegistros = response.data.length;
                 this.state.paginaActual = 1;
+                
+                console.log('Practicantes con documentos:', response.data.map(p => ({
+                    id: p.PracticanteID,
+                    documentos: p.Documentos
+                })));
                 
                 // Renderizar tabla
                 this.renderizarTablaDocumentos(response.data);
@@ -168,6 +247,8 @@
             const areaNombre = p.NombreArea || p.Area || '-';
             const documentos = p.Documentos || {};
             
+            console.log('crearFilaDocumento - practicante:', p.PracticanteID, 'documentos:', documentos);
+            
             const tieneCV = !!documentos.CV;
             const tieneDNI = !!documentos.DNI;
             const tieneCarnet = !!documentos.Carnet_Vacunacion;
@@ -217,19 +298,19 @@
             
             let html = '';
             
-            html += `<button class="pagination-btn" onclick="documentosModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" onclick="_docIrPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
                 <i class="fas fa-chevron-left"></i>
             </button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
-                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="documentosModule.irPagina(${i})">${i}</button>`;
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="_docIrPagina(${i})">${i}</button>`;
                 } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
                     html += `<span class="pagination-ellipsis">...</span>`;
                 }
             }
             
-            html += `<button class="pagination-btn" onclick="documentosModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" onclick="_docIrPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
                 <i class="fas fa-chevron-right"></i>
             </button>`;
             
@@ -549,6 +630,8 @@
                     const previewDiv = document.getElementById(`preview_${tipo}`);
                     
                     if (result.success && result.data) {
+                        const docId = result.data.DocumentoID;
+                        const archivo = result.data.Archivo;
                         previewDiv.innerHTML = `
                             <div class="archivo-actual">
                                 <span>
@@ -556,15 +639,26 @@
                                     Documento subido (${result.data.FechaSubida})
                                 </span>
                                 <div class="btn-group">
-                                    <button type="button" class="btn-view" onclick="documentosModule.verDocumento('${result.data.Archivo}')">
+                                    <button type="button" class="btn-view btn-ver-doc" data-archivo="${archivo}">
                                         <i class="fas fa-eye"></i> Ver
                                     </button>
-                                    <button type="button" class="btn-delete" onclick="documentosModule.eliminarDocumentoModal(${result.data.DocumentoID}, '${tipo}', ${practicanteID})">
+                                    <button type="button" class="btn-delete btn-eliminar-doc" data-doc-id="${docId}" data-tipo="${tipo}" data-practicante="${practicanteID}">
                                         <i class="fas fa-trash"></i> Eliminar
                                     </button>
                                 </div>
                             </div>
                         `;
+                        
+                        // Agregar event listeners
+                        const btnVer = previewDiv.querySelector('.btn-ver-doc');
+                        const btnEliminar = previewDiv.querySelector('.btn-eliminar-doc');
+                        
+                        if (btnVer) {
+                            btnVer.addEventListener('click', () => this.verDocumento(archivo));
+                        }
+                        if (btnEliminar) {
+                            btnEliminar.addEventListener('click', () => this.eliminarDocumentoModal(docId, tipo, practicanteID));
+                        }
                     } else {
                         previewDiv.innerHTML = '';
                     }
@@ -582,25 +676,48 @@
             const input = e.target;
             const preview = document.getElementById(`preview_${tipo}`);
             
-            if (!preview) return;
+            const fileWrapper = input.closest('.file-input-wrapper');
+            const fileNameEl = document.getElementById(`file-name_${tipo}`);
             
             if (input.files.length > 0) {
                 const fileName = input.files[0].name;
-                const existingPreview = preview.querySelector('.archivo-actual');
+                const fileSize = (input.files[0].size / 1024).toFixed(1);
                 
-                if (existingPreview) {
-                    preview.innerHTML = `
-                        ${existingPreview.outerHTML}
-                        <div style="color: orange; padding: 5px; margin-top: 5px;">
-                            <i class="fas fa-file"></i> Se reemplazará con: ${fileName}
-                        </div>
-                    `;
-                } else {
-                    preview.innerHTML = `
-                        <div style="color: #4CAF50; padding: 5px;">
-                            <i class="fas fa-file"></i> Nuevo archivo: ${fileName}
-                        </div>
-                    `;
+                if (fileWrapper) {
+                    fileWrapper.classList.add('has-file');
+                }
+                
+                if (fileNameEl) {
+                    fileNameEl.textContent = `${fileName} (${fileSize} KB)`;
+                    fileNameEl.classList.add('show');
+                }
+                
+                if (preview) {
+                    const existingPreview = preview.querySelector('.archivo-actual');
+                    
+                    if (existingPreview) {
+                        preview.innerHTML = `
+                            ${existingPreview.outerHTML}
+                            <div style="color: orange; padding: 5px; margin-top: 5px;">
+                                <i class="fas fa-file"></i> Se reemplazará con: ${fileName}
+                            </div>
+                        `;
+                    } else {
+                        preview.innerHTML = `
+                            <div style="color: #4CAF50; padding: 5px;">
+                                <i class="fas fa-file"></i> Nuevo archivo: ${fileName}
+                            </div>
+                        `;
+                    }
+                }
+            } else {
+                if (fileWrapper) {
+                    fileWrapper.classList.remove('has-file');
+                }
+                
+                if (fileNameEl) {
+                    fileNameEl.textContent = '';
+                    fileNameEl.classList.remove('show');
                 }
             }
         }
@@ -610,12 +727,22 @@
         async handleSubmitDocumentos(e) {
             e.preventDefault();
 
-            const selectPracticanteModal = document.getElementById('practicanteDocumento');
-            const practicanteID = selectPracticanteModal.value;
+            const practicanteIDInput = document.getElementById('practicanteIDDocumento');
+            const practicanteID = practicanteIDInput ? practicanteIDInput.value : null;
             
             if (!practicanteID) {
                 mostrarAlerta({tipo: 'info', mensaje: 'Por favor selecciona un practicante'});
                 return;
+            }
+            
+            // Si no tenemos solicitudID, obtenerla
+            if (!this.state.solicitudIDActual) {
+                await this.obtenerSolicitudParaDocumentos(practicanteID);
+                
+                if (!this.state.solicitudIDActual) {
+                    mostrarAlerta({tipo: 'error', mensaje: 'El practicante no tiene una solicitud activa'});
+                    return;
+                }
             }
 
             const btn = document.getElementById('btnGuardarDocumentos');
@@ -628,6 +755,8 @@
                         const input = document.getElementById(`archivo_${tipo}`);
                         
                         if (input && input.files.length > 0) {
+                            console.log('Subiendo documento:', tipo, 'solicitudID:', this.state.solicitudIDActual);
+                            
                             const formData = new FormData();
                             formData.append('solicitudID', this.state.solicitudIDActual);
                             formData.append('tipoDocumento', tipo);
@@ -635,12 +764,15 @@
                             formData.append('practicanteID', practicanteID);
 
                             const existente = await api.obtenerDocumentoPorTipoYPracticante(practicanteID, tipo);
+                            console.log('Documento existente:', existente);
                             
                             let response;
                             if (existente.success && existente.data) {
                                 response = await api.actualizarDocumento(formData);
+                                console.log('Respuesta actualizar:', response);
                             } else {
                                 response = await api.subirDocumento(formData);
+                                console.log('Respuesta subir:', response);
                             }
 
                             if (!response.ok) {
@@ -666,21 +798,23 @@
 
                 mostrarAlerta({tipo: 'success', titulo: 'Guardado', mensaje: 'Documentos guardados correctamente'});
 
-                await this.cargarDocumentosExistentes(practicanteID);
-                
+                // Recargar practicantes para actualizar la tabla
+                await this.cargarPracticantes();
+
                 // Limpiar inputs
                 TIPOS_DOCUMENTO.forEach(tipo => {
                     const input = document.getElementById(`archivo_${tipo}`);
                     if (input) input.value = '';
+                    
+                    const wrapper = input?.closest('.file-input-wrapper');
+                    const fileNameEl = document.getElementById(`file-name_${tipo}`);
+                    if (wrapper) wrapper.classList.remove('has-file');
+                    if (fileNameEl) {
+                        fileNameEl.textContent = '';
+                        fileNameEl.classList.remove('show');
+                    }
                 });
 
-                // Recargar lista si es el mismo practicante
-                const selectPracticanteDoc = document.getElementById('selectPracticanteDoc');
-                if (selectPracticanteDoc.value === practicanteID) {
-                    const documentos = await api.obtenerDocumentosPorPracticante(practicanteID);
-                    await this.renderDocumentos(documentos.data.data, this.state.solicitudIDActual);
-                }
-                
                 this.cerrarModal('modalSubirDocumento');
 
             } catch (err) {
@@ -815,7 +949,7 @@
                     <div style="text-align: center; padding: 20px;">
                         <p style="color: #666;">No hay documentos registrados para esta solicitud.</p>
                         ${practicanteID ? `
-                            <button class="btn-info" onclick="documentosModule.mostrarHistorialSolicitudes(${practicanteID})" style="margin-top: 10px;">
+                            <button class="btn-info" onclick="_docVerHistorial(${practicanteID})" style="margin-top: 10px;">
                                 <i class="fas fa-history"></i> Ver Historial de Solicitudes
                             </button>
                         ` : ''}
@@ -858,7 +992,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <h4 style="margin: 0;">Documentos de Solicitud ID #${solicitudID || 'N/A'}</h4>
                     ${practicanteID ? `
-                        <button class="btn-info" onclick="documentosModule.mostrarHistorialSolicitudes(${practicanteID})" style="padding: 8px 15px;">
+                        <button class="btn-info" onclick="_docVerHistorial(${practicanteID})" style="padding: 8px 15px;">
                             <i class="fas fa-history"></i> Ver Historial
                         </button>
                     ` : ''}
@@ -885,11 +1019,10 @@
                                         ${obligatorio ? 'Obligatorio' : 'Opcional'}
                                     </td>
                                     <td>
-                                        <button class="btn-view" 
-                                                onclick="documentosModule.verDocumento('${doc.archivo}')">
+                                        <button class="btn-view" onclick="_docVerArchivo('${doc.archivo}')">
                                             <i class="fas fa-eye"></i> Ver
                                         </button>
-                                        <button class="btn-delete" onclick="documentosModule.eliminarDocumento(${doc.documentoID}, '${normalizar(doc.tipo)}')">
+                                        <button class="btn-delete" onclick="_docEliminarDoc(${doc.documentoID}, '${normalizar(doc.tipo)}')">
                                             <i class="fas fa-trash"></i> Eliminar
                                         </button>
                                     </td>
@@ -903,7 +1036,7 @@
                     <button id="btnEnviarSolicitudArea" 
                             class="btn-info" 
                             ${todosCompletos && (!solicitudEnviada || solicitudRechazada) ? '' : 'disabled'}
-                            onclick="documentosModule.abrirModalEnviarSolicitud(${solicitudID})">
+                            onclick="_docAbrirEnviar(${solicitudID})">
                         <i class="fas fa-${solicitudEnviada && !solicitudRechazada ? 'check' : 'paper-plane'}"></i> 
                         ${solicitudEnviada && !solicitudRechazada ? 'Solicitud Enviada' : 'Enviar Solicitud a Área'}
                     </button>
@@ -911,7 +1044,7 @@
                             class="btn-success" 
                             ${solicitudAprobada ? '' : 'disabled'}
                             style="margin-left: 10px;"
-                            onclick="documentosModule.abrirDialogCarta()">
+                            onclick="_docAbrirDialogCarta()">
                         <i class="fas fa-file-contract"></i> Generar Carta de Aceptación
                     </button>
                     ${
@@ -1022,6 +1155,7 @@
                 modal.removeAttribute('style');
                 
                 document.getElementById('practicanteIDDocumento').value = practicanteID || '';
+                this.state.solicitudIDActual = null;
                 
                 // Mostrar nombre del practicante
                 const p = this.state.practicantesCache?.find(x => x.PracticanteID === practicanteID);
@@ -1031,12 +1165,41 @@
                     nombreEl.textContent = nombre;
                 }
                 
+                // Limpiar inputs
                 TIPOS_DOCUMENTO.forEach(tipo => {
                     var input = document.getElementById(`archivo_${tipo}`);
                     var preview = document.getElementById(`preview_${tipo}`);
                     if (input) input.value = '';
                     if (preview) preview.innerHTML = '';
+                    
+                    var wrapper = input?.closest('.file-input-wrapper');
+                    var fileNameEl = document.getElementById(`file-name_${tipo}`);
+                    if (wrapper) wrapper.classList.remove('has-file');
+                    if (fileNameEl) {
+                        fileNameEl.textContent = '';
+                        fileNameEl.classList.remove('show');
+                    }
                 });
+                
+                // Obtener solicitud activa y cargar documentos existentes
+                this.obtenerSolicitudParaDocumentos(practicanteID);
+            }
+        }
+        
+        async obtenerSolicitudParaDocumentos(practicanteID) {
+            try {
+                const result = await api.obtenerSolicitudActiva(practicanteID);
+                if (result.success && result.data) {
+                    this.state.solicitudIDActual = result.data.SolicitudID;
+                    console.log('SolicitudID obtenido:', this.state.solicitudIDActual);
+                    
+                    // Cargar documentos existentes después de obtener el solicitudID
+                    await this.cargarDocumentosExistentes(practicanteID);
+                } else {
+                    console.warn('No se encontró solicitud activa para el practicante');
+                }
+            } catch (err) {
+                console.error('Error al obtener solicitud activa:', err);
             }
         }
 

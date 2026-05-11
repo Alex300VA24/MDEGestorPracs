@@ -219,7 +219,20 @@ $router->group(['middleware' => AuthMiddleware::class], function ($router) {
 // VISTAS
 // ============================================
 $router->get('/', function () {
-    require __DIR__ . '/../app/views/login.php';
+    if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
+        require __DIR__ . '/../app/views/login.php';
+        return;
+    }
+    
+    try {
+        \App\Config\SecurityConfig::validateSession();
+    } catch (\Exception $e) {
+        \App\Config\SecurityConfig::destroySession();
+        header('Location: ' . BASE_URL . 'login?expired=1');
+        exit;
+    }
+    
+    require __DIR__ . '/../app/views/dashboard/index.php';
 });
 
 $router->get('/login', function () {
@@ -228,9 +241,18 @@ $router->get('/login', function () {
 
 $router->get('/dashboard', function () {
     if (!isset($_SESSION['authenticated']) || !$_SESSION['authenticated']) {
-        require __DIR__ . '/../app/views/login.php';
+        header('Location: ' . BASE_URL . 'login');
         exit;
     }
+    
+    try {
+        \App\Config\SecurityConfig::validateSession();
+    } catch (\Exception $e) {
+        \App\Config\SecurityConfig::destroySession();
+        header('Location: ' . BASE_URL . 'login?expired=1');
+        exit;
+    }
+    
     require __DIR__ . '/../app/views/dashboard/index.php';
 });
 

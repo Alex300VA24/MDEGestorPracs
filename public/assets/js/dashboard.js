@@ -12,9 +12,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.querySelectorAll('.nav-item').forEach(nav => {
                 nav.classList.remove('active');
             });
-            
-            if (element && element.classList.contains('nav-item')) {
-                element.classList.add('active');
+
+            // Si no se pasa element, buscarlo por data-args en el sidebar
+            var activeEl = element;
+            if (!activeEl) {
+                activeEl = document.querySelector('.nav-item[data-args="' + pageId + '"]');
+            }
+            if (activeEl && activeEl.classList.contains('nav-item')) {
+                activeEl.classList.add('active');
             }
 
             // 2. Cargar módulo usando ModuleLoader

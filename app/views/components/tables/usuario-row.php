@@ -24,28 +24,20 @@ function render_usuario_row($usuario) {
         <td><?= $estadoBadge ?></td>
         <td>
             <div class="btn-group">
-                <button onclick="usuariosModule.verUsuario(<?= $usuario['UsuarioID'] ?>)" 
-                        class="btn-view" 
-                        title="Ver detalles"
-                        type="button">
+                <button data-action="usuariosModule.verUsuario" data-args="<?= $usuario['UsuarioID'] ?>"
+                        class="btn-view" title="Ver detalles" type="button">
                     <i class="fas fa-eye"></i>
                 </button>
-                <button onclick="usuariosModule.editarUsuario(<?= $usuario['UsuarioID'] ?>)" 
-                        class="btn-edit" 
-                        title="Editar"
-                        type="button">
+                <button data-action="usuariosModule.editarUsuario" data-args="<?= $usuario['UsuarioID'] ?>"
+                        class="btn-edit" title="Editar" type="button">
                     <i class="fas fa-edit"></i>
                 </button>
-                <button onclick="usuariosModule.cambiarPasswordUsuario(<?= $usuario['UsuarioID'] ?>)" 
-                        class="btn-warning btn-sm" 
-                        title="Cambiar contraseña"
-                        type="button">
+                <button data-action="usuariosModule.cambiarPasswordUsuario" data-args="<?= $usuario['UsuarioID'] ?>"
+                        class="btn-warning btn-sm" title="Cambiar contraseña" type="button">
                     <i class="fas fa-key"></i>
                 </button>
-                <button onclick="usuariosModule.confirmarEliminarUsuario(<?= $usuario['UsuarioID'] ?>)" 
-                        class="btn-delete" 
-                        title="Eliminar"
-                        type="button">
+                <button data-action="usuariosModule.confirmarEliminarUsuario" data-args="<?= $usuario['UsuarioID'] ?>"
+                        class="btn-delete" title="Eliminar" type="button">
                     <i class="fas fa-trash"></i>
                 </button>
             </div>
@@ -80,7 +72,7 @@ function render_usuario_error_state($mensaje = 'Error al cargar usuarios') {
             <div class="empty-state">
                 <i class="fas fa-exclamation-triangle empty-state-icon" style="color: #ef4444;"></i>
                 <p class="empty-state-text"><?= htmlspecialchars($mensaje) ?></p>
-                <button onclick="usuariosModule.cargarUsuarios()" class="btn-primary" style="margin-top: 1rem;">
+                <button data-action="usuariosModule.cargarUsuarios" class="btn-primary" style="margin-top: 1rem;">
                     <i class="fas fa-sync"></i> Reintentar
                 </button>
             </div>

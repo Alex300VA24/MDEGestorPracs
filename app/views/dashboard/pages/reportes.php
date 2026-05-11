@@ -18,7 +18,7 @@
                 <i class="fas fa-users text-indigo-500"></i> Reportes de Practicantes
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReportePracticantesActivos()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReportePracticantesActivos">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
                             <i class="fas fa-user-check text-emerald-600"></i>
@@ -28,7 +28,7 @@
                     <small class="text-slate-400 text-xs">Lista de practicantes en proceso</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReportePracticantesCompletados()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReportePracticantesCompletados">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
                             <i class="fas fa-graduation-cap text-blue-600"></i>
@@ -38,7 +38,7 @@
                     <small class="text-slate-400 text-xs">Histórico de prácticas finalizadas</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReportePorArea()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReportePorArea">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center group-hover:bg-purple-200 transition-colors">
                             <i class="fas fa-building text-purple-600"></i>
@@ -48,7 +48,7 @@
                     <small class="text-slate-400 text-xs">Distribución por departamento</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReportePorUniversidad()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReportePorUniversidad">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center group-hover:bg-amber-200 transition-colors">
                             <i class="fas fa-university text-amber-600"></i>
@@ -65,7 +65,7 @@
                 <i class="fas fa-calendar-check text-emerald-500"></i> Reportes de Asistencia
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteAsistenciaPracticante()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReporteAsistenciaPracticante">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center group-hover:bg-cyan-200 transition-colors">
                             <i class="fas fa-user-clock text-cyan-600"></i>
@@ -75,7 +75,7 @@
                     <small class="text-slate-400 text-xs">Historial completo</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteAsistenciaDia()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReporteAsistenciaDia">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center group-hover:bg-teal-200 transition-colors">
                             <i class="fas fa-calendar-day text-teal-600"></i>
@@ -85,7 +85,7 @@
                     <small class="text-slate-400 text-xs">Registro diario</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteAsistenciaMensual()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReporteAsistenciaMensual">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
                             <i class="fas fa-calendar-alt text-indigo-600"></i>
@@ -95,7 +95,7 @@
                     <small class="text-slate-400 text-xs">Resumen mensual</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteAsistenciaAnual()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="generarReporteAsistenciaAnual">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center group-hover:bg-pink-200 transition-colors">
                             <i class="fas fa-calendar text-pink-600"></i>

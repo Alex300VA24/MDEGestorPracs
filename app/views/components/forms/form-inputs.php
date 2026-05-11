@@ -41,6 +41,6 @@ function render_filter_row($filters = []) {
         }
         echo '</div>';
     }
-    echo '<button type="button" class="btn-primary self-end" onclick="aplicarFiltros()"><i class="fas fa-filter"></i> Filtrar</button>';
+    echo '<button type="button" class="btn-primary self-end" data-action="aplicarFiltros"><i class="fas fa-filter"></i> Filtrar</button>';
     echo '</div>';
 }

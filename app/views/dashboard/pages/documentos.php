@@ -92,7 +92,14 @@
                             <i class="fas fa-file-alt text-blue-500"></i> Curriculum Vitae (CV)
                             <span class="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded-full">Obligatorio</span>
                         </label>
-                        <input type="file" id="archivo_cv" name="archivo_cv" accept=".pdf,.doc,.docx" class="form-input">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivo_cv" name="archivo_cv" accept=".pdf,.doc,.docx">
+                            <div class="file-input-button">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Seleccionar archivo</span>
+                            </div>
+                            <div class="file-name" id="file-name_cv"></div>
+                        </div>
                         <div id="preview_cv" class="mt-2"></div>
                     </div>
 
@@ -101,7 +108,14 @@
                             <i class="fas fa-id-card text-blue-500"></i> DNI
                             <span class="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded-full">Obligatorio</span>
                         </label>
-                        <input type="file" id="archivo_dni" name="archivo_dni" accept=".pdf,.jpg,.png" class="form-input">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivo_dni" name="archivo_dni" accept=".pdf,.jpg,.png">
+                            <div class="file-input-button">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Seleccionar archivo</span>
+                            </div>
+                            <div class="file-name" id="file-name_dni"></div>
+                        </div>
                         <div id="preview_dni" class="mt-2"></div>
                     </div>
 
@@ -110,7 +124,14 @@
                             <i class="fas fa-syringe text-blue-500"></i> Carnet de Vacunación COVID
                             <span class="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded-full">Obligatorio</span>
                         </label>
-                        <input type="file" id="archivo_carnet_vacunacion" name="archivo_carnet_vacunacion" accept=".pdf,.jpg,.png" class="form-input">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivo_carnet_vacunacion" name="archivo_carnet_vacunacion" accept=".pdf,.jpg,.png">
+                            <div class="file-input-button">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Seleccionar archivo</span>
+                            </div>
+                            <div class="file-name" id="file-name_carnet_vacunacion"></div>
+                        </div>
                         <div id="preview_carnet_vacunacion" class="mt-2"></div>
                     </div>
 
@@ -119,7 +140,14 @@
                             <i class="fas fa-envelope text-slate-400"></i> Carta de Presentación
                             <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full">Opcional</span>
                         </label>
-                        <input type="file" id="archivo_carta_presentacion" name="archivo_carta_presentacion" accept=".pdf,.doc,.docx" class="form-input">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="archivo_carta_presentacion" name="archivo_carta_presentacion" accept=".pdf,.doc,.docx">
+                            <div class="file-input-button">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Seleccionar archivo</span>
+                            </div>
+                            <div class="file-name" id="file-name_carta_presentacion"></div>
+                        </div>
                         <div id="preview_carta_presentacion" class="mt-2"></div>
                     </div>
                 </div>

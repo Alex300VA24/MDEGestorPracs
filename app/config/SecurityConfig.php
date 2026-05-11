@@ -95,6 +95,9 @@ class SecurityConfig {
                 throw new \Exception("Cambio de IP detectado. Sesión invalidada por seguridad.");
             }
         }
+        
+        // Actualizar actividad después de validación exitosa
+        self::updateActivity();
     }
     
     /**
