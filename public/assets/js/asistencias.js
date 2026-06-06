@@ -195,14 +195,23 @@
                     <td>${duracion}</td>
                     <td><span class="badge badge-${this.getBadgeClass(row.Estado)}">${row.Estado}</span></td>
                     <td>
-                        <button class="btn-primary" ${btnDisabled} title="${btnTitle}" 
-                                onclick='asistenciasModule.abrirModalAsistencia(${row.PracticanteID}, "${row.NombreCompleto}", "${row.Fecha}", "${row.FechaInicioPracticas || ''}")'>
+                        <button class="btn-primary btn-registrar-asistencia" data-id="${row.PracticanteID}" ${btnDisabled} title="${btnTitle}">
                             <i class="fas fa-clock"></i> Registrar
                         </button>
                     </td>
                 `;
 
                 tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.btn-registrar-asistencia:not([disabled])').forEach(btn => {
+                const id = parseInt(btn.dataset.id);
+                btn.addEventListener('click', () => {
+                    const row = this.state.asistenciasCache.find(r => r.PracticanteID === id);
+                    if (row) {
+                        this.abrirModalAsistencia(row.PracticanteID, row.NombreCompleto, row.Fecha, row.FechaInicioPracticas || '');
+                    }
+                });
             });
         }
 
@@ -214,6 +223,12 @@
             const controlesDiv = document.getElementById('controlesPaginacionAsistencias');
             
             if (!infoDiv || !controlesDiv) return;
+
+            if (this.state.totalRegistros === 0) {
+                infoDiv.textContent = 'Mostrando 0-0 de 0 registros';
+                controlesDiv.innerHTML = '';
+                return;
+            }
             
             const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
             const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
@@ -221,23 +236,28 @@
             
             let html = '';
             
-            html += `<button class="pagination-btn" onclick="asistenciasModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual - 1}" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
                 <i class="fas fa-chevron-left"></i>
             </button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
-                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="asistenciasModule.irPagina(${i})">${i}</button>`;
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" data-page="${i}">${i}</button>`;
                 } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
                     html += `<span class="pagination-ellipsis">...</span>`;
                 }
             }
             
-            html += `<button class="pagination-btn" onclick="asistenciasModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual + 1}" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
                 <i class="fas fa-chevron-right"></i>
             </button>`;
             
             controlesDiv.innerHTML = html;
+
+            controlesDiv.querySelectorAll('.pagination-btn').forEach(btn => {
+                const pagina = parseInt(btn.dataset.page);
+                btn.addEventListener('click', () => this.irPagina(pagina));
+            });
         }
 
         irPagina(pagina) {

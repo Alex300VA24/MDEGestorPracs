@@ -171,6 +171,13 @@ if (isset($_GET['expired']) && $_GET['expired'] === '1') {
         }
         .login-btn:hover { opacity: .92; box-shadow: 0 8px 24px rgba(99,102,241,.35); }
 
+        /* Modal CUI buttons override */
+        #modalValidarCUI .login-btn {
+            width: auto;
+            margin-top: 0;
+            padding: 0.625rem 1rem;
+        }
+
         /* --- Decorative orbs --- */
         .orb {
             position: absolute;
@@ -473,7 +480,7 @@ if (isset($_GET['expired']) && $_GET['expired'] === '1') {
                 </div>
                 <div class="flex gap-3">
                     <button type="button" id="btnCancelarCUI"
-                            class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-sm">
+                            class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-sm flex items-center justify-center">
                         Cancelar
                     </button>
                     <button type="submit" id="btnConfirmarCUI"

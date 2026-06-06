@@ -49,43 +49,67 @@
     var sidebar     = document.getElementById('sidebar');
     var mainContent = document.getElementById('main-content');
     var expandTimeout;
+    var resizeTimeout;
 
-    if (sidebar && mainContent) {
+    function updateSidebarState() {
         var isMobile = window.innerWidth < 768;
-
-        if (!isMobile) {
-            sidebar.addEventListener('mouseenter', function () {
-                clearTimeout(expandTimeout);
+        
+        // Limpiar todos los estilos inline primero
+        mainContent.style.marginLeft = '';
+        mainContent.style.paddingLeft = '';
+        
+        // Remover todas las clases de estado
+        sidebar.classList.remove('expanded', 'collapsed');
+        mainContent.classList.remove('expanded', 'collapsed');
+        
+        if (isMobile) {
+            // Modo móvil: sidebar siempre colapsado
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('collapsed');
+            
+            // Remover event listeners de hover para desktop
+            sidebar.removeEventListener('mouseenter', handleMouseEnter);
+            sidebar.removeEventListener('mouseleave', handleMouseLeave);
+        } else {
+            // Modo desktop: sidebar normal (colapsado por defecto)
+            // Agregar event listeners para hover
+            sidebar.addEventListener('mouseenter', handleMouseEnter);
+            sidebar.addEventListener('mouseleave', handleMouseLeave);
+            
+            // Si el sidebar estaba expandido antes de cambiar a móvil, restaurar
+            if (sidebar.dataset.wasExpanded === 'true') {
                 sidebar.classList.add('expanded');
                 mainContent.classList.add('expanded');
-            });
-
-            sidebar.addEventListener('mouseleave', function () {
-                expandTimeout = setTimeout(function () {
-                    sidebar.classList.remove('expanded');
-                    mainContent.classList.remove('expanded');
-                }, 200);
-            });
-        } else {
-            sidebar.classList.add('collapsed');
-            mainContent.style.marginLeft  = '0';
-            mainContent.style.paddingLeft = '70px';
-        }
-
-        window.addEventListener('resize', function () {
-            var isMobileNow = window.innerWidth < 768;
-            if (isMobileNow) {
-                sidebar.classList.remove('expanded');
-                mainContent.classList.remove('expanded');
-                mainContent.style.marginLeft  = '0';
-                mainContent.style.paddingLeft = '70px';
-            } else {
-                mainContent.style.paddingLeft = '0';
-                if (!sidebar.classList.contains('expanded')) {
-                    mainContent.style.marginLeft = '';
-                }
+                delete sidebar.dataset.wasExpanded;
             }
-        });
+        }
+    }
+
+    function handleMouseEnter() {
+        clearTimeout(expandTimeout);
+        sidebar.classList.add('expanded');
+        mainContent.classList.add('expanded');
+    }
+
+    function handleMouseLeave() {
+        expandTimeout = setTimeout(function () {
+            sidebar.classList.remove('expanded');
+            mainContent.classList.remove('expanded');
+        }, 200);
+    }
+
+    function handleResize() {
+        // Debounce para evitar múltiples ejecuciones rápidas
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(updateSidebarState, 100);
+    }
+
+    if (sidebar && mainContent) {
+        // Estado inicial
+        updateSidebarState();
+        
+        // Manejar redimensionamiento
+        window.addEventListener('resize', handleResize);
     }
 
     // ── Modal close handlers ─────────────────────────────────────────────────

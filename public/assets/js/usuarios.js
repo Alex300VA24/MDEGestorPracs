@@ -115,6 +115,7 @@
                 const tbody = document.getElementById('tablaUsuariosBody');
                 if (tbody) {
                     tbody.innerHTML = usuariosTemplates.errorState('Error al cargar usuarios');
+                    this._vincularAccionesUsuarios(tbody);
                 }
                 
                 mostrarAlerta({
@@ -133,6 +134,12 @@
             const controlesDiv = document.getElementById('controlesPaginacionUsuarios');
             
             if (!infoDiv || !controlesDiv) return;
+
+            if (this.state.totalRegistros === 0) {
+                infoDiv.textContent = 'Mostrando 0-0 de 0 registros';
+                controlesDiv.innerHTML = '';
+                return;
+            }
             
             const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
             const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
@@ -140,23 +147,28 @@
             
             let html = '';
             
-            html += `<button class="pagination-btn" onclick="usuariosModule.irPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual - 1}" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
                 <i class="fas fa-chevron-left"></i>
             </button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
-                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="usuariosModule.irPagina(${i})">${i}</button>`;
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" data-page="${i}">${i}</button>`;
                 } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
                     html += `<span class="pagination-ellipsis">...</span>`;
                 }
             }
             
-            html += `<button class="pagination-btn" onclick="usuariosModule.irPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual + 1}" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
                 <i class="fas fa-chevron-right"></i>
             </button>`;
             
             controlesDiv.innerHTML = html;
+
+            controlesDiv.querySelectorAll('.pagination-btn').forEach(btn => {
+                const pagina = parseInt(btn.dataset.page);
+                btn.addEventListener('click', () => this.irPagina(pagina));
+            });
         }
 
         irPagina(pagina) {
@@ -180,6 +192,7 @@
             
             if (!usuarios || usuarios.length === 0) {
                 tbody.innerHTML = usuariosTemplates.emptyState('No hay usuarios registrados');
+                this._vincularAccionesUsuarios(tbody);
                 return;
             }
             
@@ -188,11 +201,28 @@
             const fin = inicio + this.state.registrosPorPagina;
             
             tbody.innerHTML = usuarios.slice(inicio, fin).map(usuario => usuariosTemplates.usuarioRow(usuario)).join('');
+            this._vincularAccionesUsuarios(tbody);
             
             const totalRegistros = document.getElementById('totalRegistrosUsuarios');
             if (totalRegistros) {
                 totalRegistros.textContent = `${usuarios.length} usuario${usuarios.length !== 1 ? 's' : ''}`;
             }
+        }
+
+        _vincularAccionesUsuarios(container) {
+            container.querySelectorAll('[data-action]').forEach(btn => {
+                const action = btn.dataset.action;
+                const id = btn.dataset.id ? parseInt(btn.dataset.id) : null;
+                btn.addEventListener('click', () => {
+                    switch (action) {
+                        case 'verUsuario': this.verUsuario(id); break;
+                        case 'editarUsuario': this.editarUsuario(id); break;
+                        case 'cambiarPassword': this.cambiarPasswordUsuario(id); break;
+                        case 'eliminarUsuario': this.confirmarEliminarUsuario(id); break;
+                        case 'recargarUsuarios': this.cargarUsuarios(); break;
+                    }
+                });
+            });
         }
 
         // ============ ESTADÍSTICAS ============

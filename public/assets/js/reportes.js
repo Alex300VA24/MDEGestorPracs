@@ -57,7 +57,30 @@
         // ============ EVENT LISTENERS ============
         
         configurarEventListeners() {
-            // Los botones de reportes se manejan mediante onclick en el HTML
+            // Delegación de eventos para botones con data-action
+            document.querySelectorAll('[data-action]').forEach(btn => {
+                const action = btn.dataset.action;
+                btn.addEventListener('click', () => {
+                    switch (action) {
+                        case 'generarReportePracticantesActivos': this.generarReportePracticantesActivos(); break;
+                        case 'generarReportePracticantesCompletados': this.generarReportePracticantesCompletados(); break;
+                        case 'generarReportePorArea': this.generarReportePorArea(); break;
+                        case 'generarReportePorUniversidad': this.generarReportePorUniversidad(); break;
+                        case 'generarReporteAsistenciaPracticante': this.generarReporteAsistenciaPracticante(); break;
+                        case 'generarReporteAsistenciaDia': this.generarReporteAsistenciaDia(); break;
+                        case 'generarReporteAsistenciaMensual': this.generarReporteAsistenciaMensual(); break;
+                        case 'generarReporteAsistenciaAnual': this.generarReporteAsistenciaAnual(); break;
+                        case 'estadisticasGenerales': this.generarReporteEstadisticasGenerales(); break;
+                        case 'promedioHoras': this.generarReportePromedioHoras(); break;
+                        case 'comparativoAreas': this.generarReporteComparativoAreas(); break;
+                        case 'reporteCompleto': this.generarReporteCompleto(); break;
+                        case 'exportarExcel': this.exportarExcel(); break;
+                        case 'exportarPDF': this.exportarPDF(); break;
+                        case 'imprimirReporte': this.imprimirReporte(); break;
+                    }
+                });
+            });
+
             // Aquí solo configuramos los botones de exportación si existen
             const addListener = (element, event, handler, options) => {
                 if (!element) return;

@@ -142,8 +142,9 @@
                     }
                 }
                 
-                this.state.practicantesCache = response.data;
-                this.state.totalRegistros = response.data.length;
+                const datosVisibles = this._filtrarPorArea(response.data);
+                this.state.practicantesCache = datosVisibles;
+                this.state.totalRegistros = datosVisibles.length;
                 this.state.paginaActual = 1;
                 
                 console.log('Practicantes con documentos:', response.data.map(p => ({
@@ -152,7 +153,7 @@
                 })));
                 
                 // Renderizar tabla
-                this.renderizarTablaDocumentos(response.data);
+                this.renderizarTablaDocumentos(datosVisibles);
                 this.renderizarPaginacion();
                 
             } catch (error) {
@@ -202,6 +203,20 @@
 
         // ============ TABLA Y PAGINACIÓN ============
         
+        _filtrarPorArea(practicantes) {
+            const nombreArea = sessionStorage.getItem('nombreArea');
+            const areaIDUsuario = parseInt(sessionStorage.getItem('areaID')) || null;
+            const esRRHH = nombreArea === 'Gerencia de Recursos Humanos';
+
+            if (esRRHH) return practicantes;
+
+            return practicantes.filter(p => {
+                if (areaIDUsuario && p.AreaID) return p.AreaID === areaIDUsuario;
+                const areaPracticante = p.NombreArea || p.Area;
+                return areaPracticante === nombreArea;
+            });
+        }
+
         renderizarTablaDocumentos(practicantes) {
             const tbody = document.querySelector('#tablaDocumentos tbody');
             if (!tbody) return;
@@ -214,25 +229,11 @@
             }
 
             const nombreArea = sessionStorage.getItem('nombreArea');
-            const areaIDUsuario = parseInt(sessionStorage.getItem('areaID')) || null;
             const esRRHH = nombreArea === 'Gerencia de Recursos Humanos';
-            
-            const practicantesFiltrados = esRRHH 
-                ? practicantes 
-                : practicantes.filter(p => {
-                    if (areaIDUsuario && p.AreaID) return p.AreaID === areaIDUsuario;
-                    const areaPracticante = p.NombreArea || p.Area;
-                    return areaPracticante === nombreArea;
-                });
-
-            if (practicantesFiltrados.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="text-center">No hay practicantes en tu área</td></tr>';
-                return;
-            }
 
             const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina;
             const fin = inicio + this.state.registrosPorPagina;
-            const practicantesPaginados = practicantesFiltrados.slice(inicio, fin);
+            const practicantesPaginados = practicantes.slice(inicio, fin);
 
             practicantesPaginados.forEach(p => {
                 const fila = this.crearFilaDocumento(p, esRRHH);
@@ -253,6 +254,7 @@
             const tieneDNI = !!documentos.DNI;
             const tieneCarnet = !!documentos.Carnet_Vacunacion;
             const tieneCarta = !!documentos.Carta_Presentacion;
+            const docsCompletos = tieneCV && tieneDNI && tieneCarnet;
 
             fila.innerHTML = `
                 <td>${p.DNI || '-'}</td>
@@ -266,6 +268,7 @@
                 <td>${tieneCarta ? '<i class="fas fa-check-circle text-green-500"></i>' : '<i class="fas fa-minus-circle text-slate-400"></i>'}</td>
                 <td class="action-buttons">
                     ${esRRHH ? `<button class="btn-success btn-subir-docs" title="Subir Documentos" data-id="${p.PracticanteID}"><i class="fas fa-upload"></i></button>` : ''}
+                    ${docsCompletos ? `<button class="btn-warning btn-generar-carta-tabla" title="Generar Carta de Aceptaci\u00F3n" data-id="${p.PracticanteID}" data-solicitud="${p.solicitudID || ''}"><i class="fas fa-file-contract"></i></button>` : ''}
                     <button class="btn-primary btn-ver-solicitud" title="Ver Solicitud" data-id="${p.PracticanteID}"><i class="fas fa-eye"></i></button>
                 </td>
             `;
@@ -274,6 +277,16 @@
                 const btnSubir = fila.querySelector('.btn-subir-docs');
                 if (btnSubir) {
                     btnSubir.addEventListener('click', () => this.abrirModalSubirDocumento(p.PracticanteID));
+                }
+            }
+
+            if (docsCompletos) {
+                const btnCarta = fila.querySelector('.btn-generar-carta-tabla');
+                if (btnCarta) {
+                    btnCarta.addEventListener('click', () => {
+                        this.state.solicitudIDActual = parseInt(btnCarta.dataset.solicitud);
+                        this.abrirDialogCarta();
+                    });
                 }
             }
 
@@ -291,6 +304,12 @@
             const controlesDiv = document.getElementById('controlesPaginacionDocumentos');
             
             if (!infoDiv || !controlesDiv) return;
+
+            if (this.state.totalRegistros === 0) {
+                infoDiv.textContent = 'Mostrando 0-0 de 0 registros';
+                controlesDiv.innerHTML = '';
+                return;
+            }
             
             const inicio = (this.state.paginaActual - 1) * this.state.registrosPorPagina + 1;
             const fin = Math.min(this.state.paginaActual * this.state.registrosPorPagina, this.state.totalRegistros);
@@ -298,23 +317,28 @@
             
             let html = '';
             
-            html += `<button class="pagination-btn" onclick="_docIrPagina(${this.state.paginaActual - 1})" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual - 1}" ${this.state.paginaActual === 1 ? 'disabled' : ''}>
                 <i class="fas fa-chevron-left"></i>
             </button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= this.state.paginaActual - 2 && i <= this.state.paginaActual + 2)) {
-                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" onclick="_docIrPagina(${i})">${i}</button>`;
+                    html += `<button class="pagination-btn ${i === this.state.paginaActual ? 'active' : ''}" data-page="${i}">${i}</button>`;
                 } else if (i === this.state.paginaActual - 3 || i === this.state.paginaActual + 3) {
                     html += `<span class="pagination-ellipsis">...</span>`;
                 }
             }
             
-            html += `<button class="pagination-btn" onclick="_docIrPagina(${this.state.paginaActual + 1})" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
+            html += `<button class="pagination-btn" data-page="${this.state.paginaActual + 1}" ${this.state.paginaActual === totalPaginas ? 'disabled' : ''}>
                 <i class="fas fa-chevron-right"></i>
             </button>`;
             
             controlesDiv.innerHTML = html;
+
+            controlesDiv.querySelectorAll('.pagination-btn').forEach(btn => {
+                const pagina = parseInt(btn.dataset.page);
+                btn.addEventListener('click', () => this.irPagina(pagina));
+            });
         }
 
         irPagina(pagina) {
@@ -352,10 +376,11 @@
                 const response = await api.filtrarPracticantes(filtros);
 
                 if (response.success) {
-                    this.state.practicantesCache = response.data || [];
-                    this.state.totalRegistros = this.state.practicantesCache.length;
+                    const datosVisibles = this._filtrarPorArea(response.data || []);
+                    this.state.practicantesCache = datosVisibles;
+                    this.state.totalRegistros = datosVisibles.length;
                     this.state.paginaActual = 1;
-                    this.renderizarTablaDocumentos(this.state.practicantesCache);
+                    this.renderizarTablaDocumentos(datosVisibles);
                     this.renderizarPaginacion();
                 }
             } catch (error) {
@@ -949,12 +974,13 @@
                     <div style="text-align: center; padding: 20px;">
                         <p style="color: #666;">No hay documentos registrados para esta solicitud.</p>
                         ${practicanteID ? `
-                            <button class="btn-info" onclick="_docVerHistorial(${practicanteID})" style="margin-top: 10px;">
+                            <button class="btn-info btn-historial-docs" data-id="${practicanteID}" style="margin-top: 10px;">
                                 <i class="fas fa-history"></i> Ver Historial de Solicitudes
                             </button>
                         ` : ''}
                     </div>
                 `;
+                this._vincularAccionesDocumentos(contenedor);
                 return;
             }
 
@@ -992,7 +1018,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <h4 style="margin: 0;">Documentos de Solicitud ID #${solicitudID || 'N/A'}</h4>
                     ${practicanteID ? `
-                        <button class="btn-info" onclick="_docVerHistorial(${practicanteID})" style="padding: 8px 15px;">
+                        <button class="btn-info btn-historial-docs" data-id="${practicanteID}" style="padding: 8px 15px;">
                             <i class="fas fa-history"></i> Ver Historial
                         </button>
                     ` : ''}
@@ -1019,10 +1045,10 @@
                                         ${obligatorio ? 'Obligatorio' : 'Opcional'}
                                     </td>
                                     <td>
-                                        <button class="btn-view" onclick="_docVerArchivo('${doc.archivo}')">
+                                        <button class="btn-view btn-ver-archivo" data-archivo="${doc.archivo}">
                                             <i class="fas fa-eye"></i> Ver
                                         </button>
-                                        <button class="btn-delete" onclick="_docEliminarDoc(${doc.documentoID}, '${normalizar(doc.tipo)}')">
+                                        <button class="btn-delete btn-eliminar-doc" data-id="${doc.documentoID}" data-tipo="${normalizar(doc.tipo)}">
                                             <i class="fas fa-trash"></i> Eliminar
                                         </button>
                                     </td>
@@ -1034,17 +1060,16 @@
 
                 <div class="enviar-solicitud-container" style="margin-top: 20px; text-align: center;">
                     <button id="btnEnviarSolicitudArea" 
-                            class="btn-info" 
+                            class="btn-info btn-enviar-solicitud-area" 
                             ${todosCompletos && (!solicitudEnviada || solicitudRechazada) ? '' : 'disabled'}
-                            onclick="_docAbrirEnviar(${solicitudID})">
+                            data-id="${solicitudID}">
                         <i class="fas fa-${solicitudEnviada && !solicitudRechazada ? 'check' : 'paper-plane'}"></i> 
                         ${solicitudEnviada && !solicitudRechazada ? 'Solicitud Enviada' : 'Enviar Solicitud a Área'}
                     </button>
                     <button id="btnGenerarCarta" 
-                            class="btn-success" 
+                            class="btn-success btn-generar-carta" 
                             ${solicitudAprobada ? '' : 'disabled'}
-                            style="margin-left: 10px;"
-                            onclick="_docAbrirDialogCarta()">
+                            style="margin-left: 10px;">
                         <i class="fas fa-file-contract"></i> Generar Carta de Aceptación
                     </button>
                     ${
@@ -1063,6 +1088,30 @@
             `;
 
             contenedor.innerHTML = tabla;
+            this._vincularAccionesDocumentos(contenedor);
+        }
+
+        _vincularAccionesDocumentos(contenedor) {
+            contenedor.querySelectorAll('.btn-historial-docs').forEach(btn => {
+                const id = parseInt(btn.dataset.id);
+                btn.addEventListener('click', () => this.mostrarHistorialSolicitudes(id));
+            });
+            contenedor.querySelectorAll('.btn-ver-archivo').forEach(btn => {
+                const archivo = btn.dataset.archivo;
+                btn.addEventListener('click', () => this.verDocumento(archivo));
+            });
+            contenedor.querySelectorAll('.btn-eliminar-doc').forEach(btn => {
+                const docId = parseInt(btn.dataset.id);
+                const tipo = btn.dataset.tipo;
+                btn.addEventListener('click', () => this.eliminarDocumento(docId, tipo));
+            });
+            contenedor.querySelectorAll('.btn-enviar-solicitud-area:not([disabled])').forEach(btn => {
+                const id = parseInt(btn.dataset.id);
+                btn.addEventListener('click', () => this.abrirModalEnviarSolicitud(id));
+            });
+            contenedor.querySelectorAll('.btn-generar-carta:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', () => this.abrirDialogCarta());
+            });
         }
 
         // ============ HISTORIAL DE SOLICITUDES ============

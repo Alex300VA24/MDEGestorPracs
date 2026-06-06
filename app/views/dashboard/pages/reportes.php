@@ -112,7 +112,7 @@
                 <i class="fas fa-chart-pie text-purple-500"></i> Reportes Estadísticos
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteEstadisticasGenerales()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="estadisticasGenerales">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
                             <i class="fas fa-chart-line text-blue-600"></i>
@@ -122,7 +122,7 @@
                     <small class="text-slate-400 text-xs">Dashboard completo</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReportePromedioHoras()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="promedioHoras">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center group-hover:bg-violet-200 transition-colors">
                             <i class="fas fa-chart-bar text-violet-600"></i>
@@ -132,7 +132,7 @@
                     <small class="text-slate-400 text-xs">Análisis de horas</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteComparativoAreas()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="comparativoAreas">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition-colors">
                             <i class="fas fa-balance-scale text-orange-600"></i>
@@ -142,7 +142,7 @@
                     <small class="text-slate-400 text-xs">Rendimiento departamentos</small>
                 </button>
 
-                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" onclick="generarReporteCompleto()">
+                <button class="p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 transition-all text-left group" data-action="reporteCompleto">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center group-hover:bg-red-200 transition-colors">
                             <i class="fas fa-file-pdf text-red-600"></i>
@@ -167,13 +167,13 @@
                 <div id="tablaResultados"></div>
             </div>
             <div class="p-4 border-t border-slate-200 flex justify-end gap-2">
-                <button class="btn-success btn-sm" onclick="exportarExcel()">
+                <button class="btn-success btn-sm" data-action="exportarExcel">
                     <i class="fas fa-file-excel"></i> Excel
                 </button>
-                <button class="btn-primary btn-sm" onclick="exportarPDF()">
+                <button class="btn-primary btn-sm" data-action="exportarPDF">
                     <i class="fas fa-file-pdf"></i> PDF
                 </button>
-                <button class="btn-secondary btn-sm" onclick="imprimirReporte()">
+                <button class="btn-secondary btn-sm" data-action="imprimirReporte">
                     <i class="fas fa-print"></i> Imprimir
                 </button>
             </div>
