@@ -10,9 +10,14 @@ use App\Security\InputValidator;
 class PracticanteService extends BaseService implements PracticanteServiceInterface
 {
 
-    public function __construct(PracticanteRepositoryInterface $repository)
-    {
+    private ReniecService $reniecService;
+
+    public function __construct(
+        PracticanteRepositoryInterface $repository,
+        ReniecService $reniecService
+    ) {
         $this->repository = $repository;
+        $this->reniecService = $reniecService;
     }
 
     /**
@@ -60,6 +65,14 @@ class PracticanteService extends BaseService implements PracticanteServiceInterf
             if (empty($nombresData['nombres']) || empty($nombresData['apellidoPaterno'])) {
                 throw new \Exception("Nombres y apellido paterno son requeridos");
             }
+
+            // Validar contra RENIEC
+            $this->reniecService->validarCoincidencia(
+                $datos['DNI'],
+                $nombresData['nombres'],
+                $nombresData['apellidoPaterno'],
+                $nombresData['apellidoMaterno']
+            );
 
             // Validar campos adicionales si es necesario
             if (empty($datos['Carrera'])) {

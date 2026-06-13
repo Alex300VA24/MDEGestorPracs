@@ -31,9 +31,14 @@ class UsuarioService extends BaseService implements UsuarioServiceInterface
         'password'
     ];
 
-    public function __construct(UsuarioRepositoryInterface $repository)
-    {
+    private ReniecService $reniecService;
+
+    public function __construct(
+        UsuarioRepositoryInterface $repository,
+        ReniecService $reniecService
+    ) {
         $this->repository = $repository;
+        $this->reniecService = $reniecService;
     }
 
     /**
@@ -145,6 +150,14 @@ class UsuarioService extends BaseService implements UsuarioServiceInterface
 
         // Validar formato de datos
         $this->validateUserData($data, false);
+
+        // Validar contra RENIEC
+        $this->reniecService->validarCoincidencia(
+            $data['dni'],
+            $data['nombres'],
+            $data['apellidoPaterno'],
+            $data['apellidoMaterno']
+        );
 
         // Procesar datos
         $data = $this->prepareUserData($data);
