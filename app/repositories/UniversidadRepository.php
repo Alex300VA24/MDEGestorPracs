@@ -12,7 +12,7 @@ class UniversidadRepository extends BaseRepository implements UniversidadReposit
     protected $table = 'Universidad';
     protected $primaryKey = 'UniversidadID';
 
-    public function listarTodos()
+    public function listarTodos(): array
     {
         try {
             $query = "SELECT UniversidadID, NombreUniversidad, Activo, FechaCreacion 
@@ -28,7 +28,7 @@ class UniversidadRepository extends BaseRepository implements UniversidadReposit
         }
     }
 
-    public function crear($nombreUniversidad)
+    public function crear(string $nombreUniversidad)
     {
         try {
             $query = "INSERT INTO Universidad (NombreUniversidad) VALUES (:nombreUniversidad)";
@@ -43,7 +43,7 @@ class UniversidadRepository extends BaseRepository implements UniversidadReposit
         }
     }
 
-    public function existe($nombreUniversidad)
+    public function existe(string $nombreUniversidad): bool
     {
         try {
             $query = "SELECT COUNT(*) as total FROM Universidad WHERE NombreUniversidad = :nombre AND Activo = 1";

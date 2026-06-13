@@ -12,7 +12,7 @@ class CarreraRepository extends BaseRepository implements CarreraRepositoryInter
     protected $table = 'Carrera';
     protected $primaryKey = 'CarreraID';
 
-    public function listarTodos()
+    public function listarTodos(): array
     {
         try {
             $query = "SELECT CarreraID, NombreCarrera, Activo, FechaCreacion 
@@ -28,7 +28,7 @@ class CarreraRepository extends BaseRepository implements CarreraRepositoryInter
         }
     }
 
-    public function crear($nombreCarrera)
+    public function crear(string $nombreCarrera)
     {
         try {
             $query = "INSERT INTO Carrera (NombreCarrera) VALUES (:nombreCarrera)";
@@ -43,7 +43,7 @@ class CarreraRepository extends BaseRepository implements CarreraRepositoryInter
         }
     }
 
-    public function existe($nombreCarrera)
+    public function existe(string $nombreCarrera): bool
     {
         try {
             $query = "SELECT COUNT(*) as total FROM Carrera WHERE NombreCarrera = :nombre AND Activo = 1";

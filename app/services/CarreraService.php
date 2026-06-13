@@ -13,7 +13,7 @@ class CarreraService extends BaseService implements CarreraServiceInterface
         $this->repository = $repository;
     }
 
-    public function listarTodos()
+    public function listarTodos(): array
     {
         return $this->executeOperation(
             fn() => $this->repository->listarTodos(),
@@ -21,7 +21,7 @@ class CarreraService extends BaseService implements CarreraServiceInterface
         );
     }
 
-    public function crear($nombreCarrera)
+    public function crear(string $nombreCarrera)
     {
         if (empty(trim($nombreCarrera))) {
             throw new Exception("El nombre de la carrera es requerido");
@@ -30,7 +30,7 @@ class CarreraService extends BaseService implements CarreraServiceInterface
         $nombre = trim($nombreCarrera);
 
         if ($this->repository->existe($nombre)) {
-            throw new Exception("La carrera ya existe");
+            throw new Exception("La carrera ya existe", 409);
         }
 
         return $this->executeOperation(

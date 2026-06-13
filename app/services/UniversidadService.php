@@ -13,7 +13,7 @@ class UniversidadService extends BaseService implements UniversidadServiceInterf
         $this->repository = $repository;
     }
 
-    public function listarTodos()
+    public function listarTodos(): array
     {
         return $this->executeOperation(
             fn() => $this->repository->listarTodos(),
@@ -21,7 +21,7 @@ class UniversidadService extends BaseService implements UniversidadServiceInterf
         );
     }
 
-    public function crear($nombreUniversidad)
+    public function crear(string $nombreUniversidad)
     {
         if (empty(trim($nombreUniversidad))) {
             throw new Exception("El nombre de la universidad es requerido");
@@ -30,7 +30,7 @@ class UniversidadService extends BaseService implements UniversidadServiceInterf
         $nombre = trim($nombreUniversidad);
 
         if ($this->repository->existe($nombre)) {
-            throw new Exception("La universidad ya existe");
+            throw new Exception("La universidad ya existe", 409);
         }
 
         return $this->executeOperation(

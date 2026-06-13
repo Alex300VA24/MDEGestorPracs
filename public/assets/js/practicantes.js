@@ -519,7 +519,7 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                     mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: response.message });
                 }
             } catch (error) {
-                mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: 'Error al crear la carrera' });
+                mostrarAlerta({ tipo: 'warning', titulo: 'Aviso', mensaje: error.message || 'Error al crear la carrera' });
             }
         }
 
@@ -560,7 +560,7 @@ const btnCerrarEnvio = document.getElementById('btnCerrarEnvioSolicitudPractican
                     mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: response.message });
                 }
             } catch (error) {
-                mostrarAlerta({ tipo: 'error', titulo: 'Error', mensaje: 'Error al crear la universidad' });
+                mostrarAlerta({ tipo: 'warning', titulo: 'Aviso', mensaje: error.message || 'Error al crear la universidad' });
             }
         }
 
